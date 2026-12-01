@@ -3,26 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>LuxyWin Hub</title>
+    <title>LuxyWin</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         :root {
-            --bg: #121216;
-            --surface: #1c1c24;
-            --surface-2: #252530;
-            --purple: #7c3aed;
-            --purple-light: #a855f7;
-            --gold: #f59e0b;
+            --bg: #0d0e12;
+            --surface: #161821;
+            --surface-2: #1f222e;
+            --border: rgba(255, 255, 255, 0.08);
+            --accent: #8b5cf6;
+            --accent-glow: rgba(139, 92, 246, 0.45);
+            --gold: #fbbf24;
             --text: #ffffff;
-            --muted: #8e8e9e;
-            --win: #22c55e;
+            --muted: #8a8f9e;
+            --win: #10b981;
             --lose: #ef4444;
         }
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
             user-select: none;
             -webkit-tap-highlight-color: transparent;
         }
@@ -30,7 +31,7 @@
             background-color: var(--bg);
             color: var(--text);
             min-height: 100vh;
-            padding: 12px 14px 92px 14px;
+            padding: 12px 14px 94px 14px;
             overflow-x: hidden;
         }
 
@@ -39,6 +40,10 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            background: var(--surface);
+            padding: 10px 12px;
+            border-radius: 18px;
+            border: 1px solid var(--border);
             margin-bottom: 14px;
         }
         .profile-block {
@@ -46,15 +51,10 @@
             align-items: center;
             gap: 10px;
         }
-        .avatar-wrap {
-            position: relative;
-            width: 40px;
-            height: 40px;
-        }
         .avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
+            width: 38px;
+            height: 38px;
+            border-radius: 13px;
             background: linear-gradient(135deg, #6366f1, #a855f7);
             display: flex;
             align-items: center;
@@ -62,23 +62,23 @@
             font-weight: 800;
             font-size: 16px;
             overflow: hidden;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
         }
         .avatar img { width: 100%; height: 100%; object-fit: cover; }
         .bal-info { display: flex; flex-direction: column; }
-        .bal-label { font-size: 11px; color: var(--muted); }
+        .bal-label { font-size: 11px; color: var(--muted); font-weight: 500; }
         .bal-row {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
             font-size: 16px;
             font-weight: 800;
-            margin-top: 1px;
         }
         .add-star-btn {
-            background: #2b2b36;
-            border: 1px solid rgba(255,255,255,0.12);
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+            border: none;
             color: #fff;
-            padding: 6px 12px;
+            padding: 8px 14px;
             border-radius: 12px;
             font-size: 12px;
             font-weight: 700;
@@ -86,7 +86,9 @@
             display: flex;
             align-items: center;
             gap: 5px;
+            box-shadow: 0 4px 14px var(--accent-glow);
         }
+        .add-star-btn:active { transform: scale(0.96); }
 
         /* --- LIVE ЛЕНТА --- */
         .live-bar {
@@ -98,20 +100,21 @@
         .live-tag {
             writing-mode: vertical-rl;
             transform: rotate(180deg);
-            font-size: 11px;
+            font-size: 10px;
             font-weight: 800;
             color: var(--muted);
             display: flex;
             align-items: center;
             gap: 4px;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
         }
         .live-dot {
             width: 6px;
             height: 6px;
-            background: #22c55e;
+            background: var(--win);
             border-radius: 50%;
-            box-shadow: 0 0 6px #22c55e;
+            box-shadow: 0 0 8px var(--win);
         }
         .live-track {
             display: flex;
@@ -120,124 +123,107 @@
             flex: 1;
         }
         .live-item {
-            min-width: 52px;
-            height: 52px;
-            border-radius: 13px;
+            min-width: 54px;
+            height: 54px;
+            border-radius: 14px;
+            background: var(--surface);
+            border: 1px solid var(--border);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            font-size: 22px;
             position: relative;
             animation: popIn 0.35s ease;
         }
+        .live-item svg { width: 26px; height: 26px; }
         .live-item span {
             font-size: 9px;
             font-weight: 800;
-            background: rgba(0,0,0,0.45);
-            padding: 1px 4px;
-            border-radius: 4px;
+            color: var(--gold);
             margin-top: 2px;
         }
-        @keyframes popIn { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes popIn { from { transform: scale(0.75); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
         /* --- БАННЕРЫ НА ГЛАВНОЙ --- */
         .banner {
             position: relative;
-            height: 98px;
-            border-radius: 18px;
-            padding: 14px 16px;
+            height: 106px;
+            border-radius: 20px;
+            padding: 15px 16px;
             margin-bottom: 12px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             overflow: hidden;
             cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.12);
             transition: transform 0.12s ease;
         }
         .banner:active { transform: scale(0.98); }
 
         .banner-rocket {
-            background: linear-gradient(110deg, #4f86f7 0%, #60a5fa 55%, #3b82f6 100%);
+            background: radial-gradient(circle at 85% 30%, #60a5fa 0%, #2563eb 55%, #1e3a8a 100%);
         }
         .banner-cases {
-            background: linear-gradient(110deg, #f59e0b 0%, #fbbf24 55%, #ea580c 100%);
+            background: radial-gradient(circle at 85% 30%, #fbbf24 0%, #d97706 55%, #78350f 100%);
         }
         .banner-hub {
-            background: linear-gradient(110deg, #6d28d9 0%, #7c3aed 55%, #4f46e5 100%);
+            background: radial-gradient(circle at 85% 30%, #a855f7 0%, #6d28d9 55%, #3b0764 100%);
         }
 
         .badge-pill {
             display: inline-flex;
             align-items: center;
-            gap: 4px;
-            background: #ffffff;
-            color: #111;
+            gap: 5px;
+            background: rgba(13, 14, 18, 0.65);
+            backdrop-filter: blur(6px);
+            color: #fff;
             font-size: 10px;
-            font-weight: 900;
-            padding: 3px 8px;
-            border-radius: 8px;
+            font-weight: 800;
+            padding: 4px 9px;
+            border-radius: 9px;
             width: fit-content;
             text-transform: uppercase;
             z-index: 2;
+            border: 1px solid rgba(255,255,255,0.12);
         }
-        .badge-pill.green { color: #16a34a; }
-        .badge-pill.fire { color: #ea580c; }
 
         .banner-title {
-            font-size: 17px;
+            font-size: 18px;
             font-weight: 900;
             letter-spacing: 0.4px;
             text-transform: uppercase;
-            display: flex;
-            align-items: center;
-            gap: 6px;
             z-index: 2;
-            text-shadow: 0 2px 6px rgba(0,0,0,0.25);
+            text-shadow: 0 2px 10px rgba(0,0,0,0.4);
+        }
+        .banner-sub {
+            font-size: 11px;
+            color: rgba(255,255,255,0.8);
+            font-weight: 500;
+            z-index: 2;
         }
 
-        /* Декор баннеров */
+        /* 3D SVG иллюстрации на баннерах */
+        .banner-art {
+            position: absolute;
+            right: 8px;
+            bottom: -4px;
+            width: 115px;
+            height: 115px;
+            pointer-events: none;
+            filter: drop-shadow(0 8px 16px rgba(0,0,0,0.45));
+        }
         .deco-mult {
             position: absolute;
-            background: #22c55e;
+            background: rgba(16, 185, 129, 0.9);
             color: #fff;
-            font-size: 11px;
+            font-size: 10px;
             font-weight: 900;
-            padding: 2px 7px;
-            border-radius: 6px;
-            transform: rotate(12deg);
-            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+            padding: 3px 7px;
+            border-radius: 7px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+            z-index: 2;
         }
-        .deco-rocket {
-            position: absolute;
-            right: 22px;
-            top: 12px;
-            font-size: 56px;
-            transform: rotate(-10deg);
-            filter: drop-shadow(0 6px 12px rgba(0,0,0,0.3));
-        }
-        .deco-cards {
-            position: absolute;
-            right: 12px;
-            top: 8px;
-            display: flex;
-            gap: 6px;
-            transform: rotate(-8deg);
-        }
-        .mini-game-card {
-            width: 58px;
-            height: 82px;
-            border-radius: 12px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-            font-weight: 800;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.35);
-            border: 1px solid rgba(255,255,255,0.25);
-        }
-        .mini-game-card span { font-size: 10px; margin-top: 4px; }
 
         /* --- КАРТОЧКИ FREE24 / FREE --- */
         .free-grid {
@@ -246,8 +232,8 @@
             gap: 12px;
         }
         .free-card {
-            height: 150px;
-            border-radius: 18px;
+            height: 156px;
+            border-radius: 20px;
             padding: 14px;
             position: relative;
             overflow: hidden;
@@ -256,37 +242,39 @@
             align-items: center;
             justify-content: space-between;
             cursor: pointer;
-            border: 1px solid rgba(255,255,255,0.08);
+            border: 1px solid var(--border);
         }
         .free-card:active { transform: scale(0.97); }
         .free-24 {
-            background: radial-gradient(circle at center, #453512 0%, #191714 100%);
+            background: radial-gradient(circle at 50% 40%, #423111 0%, #14141a 100%);
         }
         .free-gift {
-            background: radial-gradient(circle at center, #3b1d54 0%, #17141f 100%);
+            background: radial-gradient(circle at 50% 40%, #391a54 0%, #14141a 100%);
         }
         .free-title {
-            font-size: 19px;
+            font-size: 18px;
             font-weight: 900;
             font-style: italic;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.6px;
             z-index: 2;
         }
-        .free-emoji {
-            font-size: 56px;
+        .free-art {
+            width: 68px;
+            height: 68px;
             z-index: 2;
-            filter: drop-shadow(0 6px 14px rgba(0,0,0,0.5));
+            filter: drop-shadow(0 8px 14px rgba(0,0,0,0.55));
         }
         .free-sub {
             font-size: 11px;
             font-weight: 700;
-            background: rgba(255,255,255,0.12);
-            padding: 3px 10px;
-            border-radius: 8px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 4px 10px;
+            border-radius: 9px;
             z-index: 2;
         }
 
-        /* --- ЭКРАНЫ ИГР И ВКЛАДОК --- */
+        /* --- ВНУТРЕННИЕ ЭКРАНЫ --- */
         .screen { display: none; }
         .screen.active { display: block; animation: fadeUp 0.2s ease; }
         @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
@@ -299,7 +287,7 @@
         }
         .back-btn {
             background: var(--surface);
-            border: 1px solid rgba(255,255,255,0.1);
+            border: 1px solid var(--border);
             color: #fff;
             padding: 8px 14px;
             border-radius: 12px;
@@ -307,16 +295,15 @@
             font-size: 13px;
             cursor: pointer;
         }
-
         .panel-box {
             background: var(--surface);
             border-radius: 20px;
             padding: 16px;
-            border: 1px solid rgba(255,255,255,0.07);
+            border: 1px solid var(--border);
             text-align: center;
         }
 
-        /* Кнопки ставок и действий */
+        /* Ставки и кнопки */
         .bets-row {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -326,38 +313,45 @@
         .bet-chip {
             background: var(--bg);
             color: #fff;
-            border: 1px solid #2e2e3a;
-            padding: 9px 0;
-            border-radius: 10px;
+            border: 1px solid var(--border);
+            padding: 10px 0;
+            border-radius: 11px;
             font-weight: 700;
             font-size: 13px;
             cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
         }
         .bet-chip.active {
-            border-color: var(--purple-light);
-            background: rgba(124, 58, 237, 0.2);
-            color: #d8b4fe;
+            border-color: var(--accent);
+            background: rgba(139, 92, 246, 0.2);
+            color: #ddd6fe;
         }
         .action-btn {
             width: 100%;
             padding: 15px;
             border-radius: 14px;
             border: none;
-            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
             color: #fff;
             font-size: 15px;
             font-weight: 800;
             cursor: pointer;
+            box-shadow: 0 4px 16px var(--accent-glow);
         }
         .action-btn.win-state {
-            background: linear-gradient(135deg, #22c55e, #16a34a);
+            background: linear-gradient(135deg, #10b981, #059669);
+            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.4);
         }
 
         /* Ракетка */
         .rocket-stage {
-            height: 170px;
-            background: radial-gradient(circle at bottom left, #1e293b, #0d0d12);
+            height: 175px;
+            background: radial-gradient(circle at bottom left, #1e293b, #090a0f);
             border-radius: 16px;
+            border: 1px solid var(--border);
             position: relative;
             display: flex;
             flex-direction: column;
@@ -367,9 +361,16 @@
             margin: 10px 0;
         }
         .rocket-mult { font-size: 42px; font-weight: 900; z-index: 2; }
-        .rocket-ship { font-size: 36px; position: absolute; bottom: 16px; left: 20px; transition: transform 0.1s linear; }
+        .rocket-ship {
+            width: 46px;
+            height: 46px;
+            position: absolute;
+            bottom: 14px;
+            left: 18px;
+            transition: transform 0.1s linear;
+        }
 
-        /* Mines 5x5 */
+        /* Mines */
         .mines-grid {
             display: grid;
             grid-template-columns: repeat(5, 1fr);
@@ -379,35 +380,36 @@
         .mine-cell {
             aspect-ratio: 1;
             background: var(--surface-2);
-            border-radius: 11px;
-            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            border: 1px solid var(--border);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 22px;
             cursor: pointer;
         }
-        .mine-cell.safe { background: rgba(34, 197, 94, 0.2); border-color: #22c55e; }
-        .mine-cell.boom { background: rgba(239, 68, 68, 0.25); border-color: #ef4444; }
+        .mine-cell svg { width: 24px; height: 24px; }
+        .mine-cell.safe { background: rgba(16, 185, 129, 0.2); border-color: var(--win); }
+        .mine-cell.boom { background: rgba(239, 68, 68, 0.25); border-color: var(--lose); }
 
         /* Кейсы */
         .case-row {
             background: var(--surface-2);
-            border-radius: 14px;
-            padding: 12px;
+            border-radius: 16px;
+            padding: 12px 14px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             margin-top: 10px;
+            border: 1px solid var(--border);
             text-align: left;
         }
 
-        /* --- НИЖНЕЕ МЕНЮ (КАК НА СКРИНЕ) --- */
+        /* --- НИЖНЕЕ МЕНЮ --- */
         .bottom-nav {
             position: fixed;
             bottom: 0; left: 0; right: 0;
-            background: #181820;
-            border-top: 1px solid rgba(255,255,255,0.06);
+            background: #14151c;
+            border-top: 1px solid var(--border);
             display: grid;
             grid-template-columns: repeat(5, 1fr);
             align-items: center;
@@ -428,7 +430,7 @@
             position: relative;
         }
         .nav-item.active { color: #fff; }
-        .nav-icon { font-size: 20px; }
+        .nav-item svg { width: 21px; height: 21px; }
 
         .nav-center {
             background: linear-gradient(135deg, #8b5cf6, #6d28d9);
@@ -436,13 +438,13 @@
             border-radius: 16px;
             padding: 8px 4px;
             margin: 0 4px;
-            box-shadow: 0 4px 14px rgba(124, 58, 237, 0.45);
+            box-shadow: 0 4px 14px var(--accent-glow);
         }
         .badge-count {
             position: absolute;
             top: -2px;
             right: 16px;
-            background: #ef4444;
+            background: var(--lose);
             color: #fff;
             font-size: 9px;
             font-weight: 800;
@@ -454,42 +456,64 @@
             justify-content: center;
         }
 
-        /* Модалка */
+        /* --- МОДАЛКА ПОПОЛНЕНИЯ С ВЫБОРОМ КОЛИЧЕСТВА --- */
         .modal {
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(0,0,0,0.82);
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(4px);
             align-items: center;
             justify-content: center;
             z-index: 100;
-            padding: 20px;
+            padding: 18px;
         }
         .modal.open { display: flex; }
         .modal-card {
             background: var(--surface);
             padding: 20px;
-            border-radius: 20px;
+            border-radius: 22px;
             width: 100%;
-            max-width: 320px;
+            max-width: 340px;
             text-align: center;
-            border: 1px solid rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.12);
         }
-        .topup-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin: 14px 0;
-        }
-        .topup-chip {
+        .custom-amount-box {
+            display: flex;
+            align-items: center;
             background: var(--bg);
-            border: 1px solid var(--purple-light);
+            border: 1px solid var(--accent);
+            border-radius: 14px;
+            padding: 6px 12px;
+            margin: 14px 0 10px 0;
+        }
+        .custom-amount-input {
+            background: none;
+            border: none;
             color: #fff;
-            padding: 12px;
-            border-radius: 12px;
+            font-size: 20px;
             font-weight: 800;
+            width: 100%;
+            outline: none;
+            text-align: left;
+        }
+        .presets-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+        .preset-btn {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: #fff;
+            padding: 8px 0;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
             cursor: pointer;
         }
+        .preset-btn:active { background: var(--accent); }
     </style>
 </head>
 <body>
@@ -497,23 +521,33 @@
     <!-- ШАПКА -->
     <div class="header">
         <div class="profile-block">
-            <div class="avatar-wrap">
-                <div class="avatar" id="userAvatar">L</div>
-            </div>
+            <div class="avatar" id="userAvatar">L</div>
             <div class="bal-info">
                 <span class="bal-label">Ваш баланс</span>
                 <div class="bal-row">
-                    <span>⭐️</span>
+                    <!-- 3D Звезда -->
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                        <defs>
+                            <linearGradient id="starGrad" x1="2" y1="2" x2="22" y2="22">
+                                <stop offset="0%" stop-color="#fde047"/>
+                                <stop offset="100%" stop-color="#f59e0b"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M12 2L14.9 8.6L22 9.3L16.6 14L18.2 21L12 17.3L5.8 21L7.4 14L2 9.3L9.1 8.6L12 2Z" fill="url(#starGrad)"/>
+                    </svg>
                     <span id="balanceDisplay">0</span>
                 </div>
             </div>
         </div>
-        <button class="add-star-btn" onclick="openTopup()">+ Пополнить</button>
+        <button class="add-star-btn" onclick="openTopup()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 5v14M5 12h14"/></svg>
+            Пополнить
+        </button>
     </div>
 
-    <!-- ================= ЭКРАН 1: ГЛАВНАЯ (ЛОББИ) ================= -->
+    <!-- ================= ЭКРАН 1: ГЛАВНАЯ ================= -->
     <div id="screen-home" class="screen active">
-        <!-- Live лента дропов -->
+        <!-- Live лента -->
         <div class="live-bar">
             <div class="live-tag"><span class="live-dot"></span>Live</div>
             <div class="live-track" id="liveTrack"></div>
@@ -521,62 +555,146 @@
 
         <!-- Баннер 1: РАКЕТКА -->
         <div class="banner banner-rocket" onclick="openScreen('rocket')">
-            <div class="badge-pill fire">🔥 ХИТ</div>
-            <div class="banner-title">🚀 РАКЕТКА</div>
-            <div class="deco-mult" style="top: 14px; right: 115px;">x6.41</div>
-            <div class="deco-mult" style="bottom: 16px; right: 125px;">x3.44</div>
-            <div class="deco-mult" style="top: 38px; right: 12px;">x4.02</div>
-            <div class="deco-rocket">🚀</div>
+            <div class="badge-pill">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="#f97316"><path d="M13.5 2C13.5 2 19 6.5 19 13C19 17.4 15.6 21 11.5 21C7.4 21 4 17.4 4 13C4 10.2 5.5 7.7 7.5 6C7.5 6 7 9.5 9.5 10.5C9.5 10.5 8.5 5 13.5 2Z"/></svg>
+                ХИТ
+            </div>
+            <div>
+                <div class="banner-title">РАКЕТКА</div>
+                <div class="banner-sub">Успей забрать до взрыва</div>
+            </div>
+            <div class="deco-mult" style="top: 14px; right: 112px; transform: rotate(-8deg);">x6.41</div>
+            <div class="deco-mult" style="bottom: 18px; right: 118px; transform: rotate(6deg);">x3.44</div>
+            <div class="deco-mult" style="top: 42px; right: 10px; transform: rotate(-10deg);">x4.02</div>
+            <!-- 3D Ракета SVG -->
+            <svg class="banner-art" viewBox="0 0 120 120" fill="none">
+                <defs>
+                    <linearGradient id="rBody" x1="30" y1="20" x2="90" y2="90">
+                        <stop offset="0%" stop-color="#ffffff"/>
+                        <stop offset="100%" stop-color="#cbd5e1"/>
+                    </linearGradient>
+                    <linearGradient id="rNose" x1="60" y1="10" x2="95" y2="45">
+                        <stop offset="0%" stop-color="#f43f5e"/>
+                        <stop offset="100%" stop-color="#be123c"/>
+                    </linearGradient>
+                    <linearGradient id="rFire" x1="20" y1="80" x2="45" y2="105">
+                        <stop offset="0%" stop-color="#fde047"/>
+                        <stop offset="100%" stop-color="#ea580c"/>
+                    </linearGradient>
+                </defs>
+                <path d="M24 96C16 90 22 76 32 72L48 88C44 98 30 104 24 96Z" fill="url(#rFire)"/>
+                <path d="M38 62L22 66L34 82L48 74Z" fill="#e11d48"/>
+                <path d="M58 82L54 98L38 86L46 72Z" fill="#e11d48"/>
+                <path d="M40 72C40 48 64 24 94 22C92 52 68 76 44 76L40 72Z" fill="url(#rBody)"/>
+                <path d="M74 26C81 24 88 22 94 22C94 28 92 35 90 42L74 26Z" fill="url(#rNose)"/>
+                <circle cx="67" cy="49" r="10" fill="#1e293b" stroke="#94a3b8" stroke-width="3"/>
+                <circle cx="65" cy="47" r="4" fill="#38bdf8"/>
+            </svg>
         </div>
 
         <!-- Баннер 2: КЕЙСЫ -->
         <div class="banner banner-cases" onclick="openScreen('cases')">
-            <div class="badge-pill">🎁 ДРОП</div>
-            <div class="banner-title">📦 КЕЙСЫ И БОКСЫ</div>
-            <div class="deco-cards">
-                <div class="mini-game-card" style="background: linear-gradient(135deg, #f59e0b, #b45309);">📦<span>5 ⭐️</span></div>
-                <div class="mini-game-card" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);">💎<span>20 ⭐️</span></div>
-                <div class="mini-game-card" style="background: linear-gradient(135deg, #ec4899, #9d174d);">👑<span>50 ⭐️</span></div>
+            <div class="badge-pill">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2L15 9L22 9.5L16.5 14.5L18 21.5L12 17.5L6 21.5L7.5 14.5L2 9.5L9 9L12 2Z"/></svg>
+                ДРОП
             </div>
+            <div>
+                <div class="banner-title">КЕЙСЫ И БОКСЫ</div>
+                <div class="banner-sub">Выигрыш до 200 звёзд</div>
+            </div>
+            <!-- 3D Сейф-кейс SVG -->
+            <svg class="banner-art" viewBox="0 0 120 120" fill="none">
+                <defs>
+                    <linearGradient id="boxGrad" x1="20" y1="25" x2="100" y2="100">
+                        <stop offset="0%" stop-color="#fef08a"/>
+                        <stop offset="50%" stop-color="#f59e0b"/>
+                        <stop offset="100%" stop-color="#92400e"/>
+                    </linearGradient>
+                </defs>
+                <rect x="24" y="34" width="72" height="62" rx="14" fill="url(#boxGrad)" stroke="#fde68a" stroke-width="2"/>
+                <rect x="24" y="54" width="72" height="10" fill="#78350f" opacity="0.45"/>
+                <rect x="52" y="47" width="16" height="24" rx="5" fill="#1e1b18" stroke="#fde047" stroke-width="2"/>
+                <circle cx="60" cy="59" r="3" fill="#fde047"/>
+            </svg>
         </div>
 
-        <!-- Баннер 3: PLAY HUB (Mines & Рулетка) -->
+        <!-- Баннер 3: PLAY HUB (Mines) -->
         <div class="banner banner-hub" onclick="openScreen('mines')">
-            <div class="badge-pill green">✦ NEW</div>
-            <div class="banner-title">🎮 PLAY HUB</div>
-            <div class="deco-cards">
-                <div class="mini-game-card" style="background: linear-gradient(135deg, #10b981, #047857);">🎯<span>Wheel</span></div>
-                <div class="mini-game-card" style="background: linear-gradient(135deg, #8b5cf6, #5b21b6);">🔮<span>Plinko</span></div>
-                <div class="mini-game-card" style="background: linear-gradient(135deg, #0ea5e9, #0369a1);">💣<span>Mines</span></div>
+            <div class="badge-pill">
+                <span style="color:#10b981;">●</span> NEW
             </div>
+            <div>
+                <div class="banner-title">MINES HUB</div>
+                <div class="banner-sub">Открывай кристаллы и множь ставку</div>
+            </div>
+            <!-- 3D Сетка Mines SVG -->
+            <svg class="banner-art" viewBox="0 0 120 120" fill="none">
+                <g transform="rotate(-10 60 60)">
+                    <rect x="22" y="24" width="24" height="24" rx="6" fill="#38bdf8"/>
+                    <rect x="50" y="24" width="24" height="24" rx="6" fill="#818cf8"/>
+                    <rect x="78" y="24" width="24" height="24" rx="6" fill="#38bdf8"/>
+                    <rect x="22" y="52" width="24" height="24" rx="6" fill="#818cf8"/>
+                    <rect x="50" y="52" width="24" height="24" rx="6" fill="#10b981"/>
+                    <rect x="78" y="52" width="24" height="24" rx="6" fill="#818cf8"/>
+                    <rect x="22" y="80" width="24" height="24" rx="6" fill="#38bdf8"/>
+                    <rect x="50" y="80" width="24" height="24" rx="6" fill="#818cf8"/>
+                    <rect x="78" y="80" width="24" height="24" rx="6" fill="#f43f5e"/>
+                </g>
+            </svg>
         </div>
 
-        <!-- Две квадратные карточки FREE24 и FREE -->
+        <!-- Карточки FREE24 и FREE -->
         <div class="free-grid">
             <div class="free-card free-24" onclick="claimFree24()">
                 <div class="free-title">FREE24</div>
-                <div class="free-emoji">💍</div>
+                <!-- 3D Золотое кольцо с кристаллом SVG -->
+                <svg class="free-art" viewBox="0 0 80 80" fill="none">
+                    <defs>
+                        <linearGradient id="goldRing" x1="15" y1="25" x2="65" y2="70">
+                            <stop offset="0%" stop-color="#fef08a"/>
+                            <stop offset="50%" stop-color="#f59e0b"/>
+                            <stop offset="100%" stop-color="#b45309"/>
+                        </linearGradient>
+                    </defs>
+                    <circle cx="40" cy="48" r="20" stroke="url(#goldRing)" stroke-width="7"/>
+                    <polygon points="40,12 52,24 40,34 28,24" fill="#38bdf8" stroke="#bae6fd" stroke-width="1.5"/>
+                </svg>
                 <div class="free-sub" id="free24Timer">Забрать +3 ⭐️</div>
             </div>
+
             <div class="free-card free-gift" onclick="openScreen('cases')">
-                <div class="free-title">FREE</div>
-                <div class="free-emoji">🎁</div>
-                <div class="free-sub">Бонус кейс</div>
+                <div class="free-title">BONUS</div>
+                <!-- 3D Подарочный бокс SVG -->
+                <svg class="free-art" viewBox="0 0 80 80" fill="none">
+                    <rect x="16" y="32" width="48" height="36" rx="8" fill="#a855f7"/>
+                    <rect x="12" y="24" width="56" height="12" rx="4" fill="#c084fc"/>
+                    <rect x="35" y="24" width="10" height="44" fill="#fde047"/>
+                    <path d="M40 24C32 14 22 16 26 24H40Z" fill="#fde047"/>
+                    <path d="M40 24C48 14 58 16 54 24H40Z" fill="#fde047"/>
+                </svg>
+                <div class="free-sub">Открыть кейс</div>
             </div>
         </div>
     </div>
 
-    <!-- ================= ЭКРАН 2: ИГРА РАКЕТКА ================= -->
+    <!-- ================= ЭКРАН 2: РАКЕТКА ================= -->
     <div id="screen-rocket" class="screen">
         <div class="back-bar">
             <button class="back-btn" onclick="openScreen('home')">← Назад</button>
-            <h3>🚀 Ракетка</h3>
+            <h3>Ракетка</h3>
         </div>
         <div class="panel-box">
             <div class="rocket-stage">
                 <div class="rocket-mult" id="rocketMult">1.00x</div>
                 <div id="rocketStatus" style="font-size: 12px; color: var(--muted); margin-top: 4px;">Успей забрать до взрыва</div>
-                <div class="rocket-ship" id="rocketShip">🚀</div>
+                <div class="rocket-ship" id="rocketShip">
+                    <svg width="46" height="46" viewBox="0 0 120 120" fill="none">
+                        <path d="M24 96C16 90 22 76 32 72L48 88C44 98 30 104 24 96Z" fill="#f59e0b"/>
+                        <path d="M40 72C40 48 64 24 94 22C92 52 68 76 44 76L40 72Z" fill="#f8fafc"/>
+                        <path d="M74 26C81 24 88 22 94 22C94 28 92 35 90 42L74 26Z" fill="#f43f5e"/>
+                        <circle cx="67" cy="49" r="9" fill="#0f172a"/>
+                    </svg>
+                </div>
             </div>
             <div class="bets-row" id="rocketBets">
                 <button class="bet-chip active" onclick="setRocketBet(1, this)">1 ⭐️</button>
@@ -588,11 +706,11 @@
         </div>
     </div>
 
-    <!-- ================= ЭКРАН 3: ИГРА MINES ================= -->
+    <!-- ================= ЭКРАН 3: MINES ================= -->
     <div id="screen-mines" class="screen">
         <div class="back-bar">
             <button class="back-btn" onclick="openScreen('home')">← Назад</button>
-            <h3>💣 Mines (Сапёр)</h3>
+            <h3>Mines (Сапёр)</h3>
         </div>
         <div class="panel-box">
             <div style="display:flex; justify-content:space-between; font-size:13px; color:var(--muted);">
@@ -614,64 +732,64 @@
     <div id="screen-cases" class="screen">
         <div class="back-bar">
             <button class="back-btn" onclick="openScreen('home')">← Назад</button>
-            <h3>📦 Кейсы</h3>
+            <h3>Кейсы</h3>
         </div>
         <div class="panel-box">
             <div class="case-row">
                 <div style="display:flex; align-items:center; gap:12px;">
-                    <span style="font-size:32px;">📦</span>
-                    <div><b>Стартовый</b><div style="font-size:12px; color:var(--muted);">Дроп: 1 – 15 ⭐️</div></div>
+                    <svg width="38" height="38" viewBox="0 0 80 80" fill="none"><rect x="14" y="22" width="52" height="44" rx="10" fill="#f59e0b"/><rect x="34" y="34" width="12" height="16" rx="4" fill="#1e1b18"/></svg>
+                    <div><b>Стартовый бокс</b><div style="font-size:12px; color:var(--muted);">Дроп: 2 – 15 ⭐️</div></div>
                 </div>
                 <button class="action-btn" style="width:auto; padding:10px 16px;" onclick="openCase('starter', 5)">5 ⭐️</button>
             </div>
             <div class="case-row">
                 <div style="display:flex; align-items:center; gap:12px;">
-                    <span style="font-size:32px;">💎</span>
-                    <div><b>Неоновый</b><div style="font-size:12px; color:var(--muted);">Дроп: 5 – 60 ⭐️</div></div>
+                    <svg width="38" height="38" viewBox="0 0 80 80" fill="none"><rect x="14" y="22" width="52" height="44" rx="10" fill="#3b82f6"/><polygon points="40,30 50,42 40,54 30,42" fill="#bae6fd"/></svg>
+                    <div><b>Неоновый бокс</b><div style="font-size:12px; color:var(--muted);">Дроп: 10 – 60 ⭐️</div></div>
                 </div>
                 <button class="action-btn" style="width:auto; padding:10px 16px;" onclick="openCase('neon', 20)">20 ⭐️</button>
             </div>
             <div class="case-row">
                 <div style="display:flex; align-items:center; gap:12px;">
-                    <span style="font-size:32px;">👑</span>
-                    <div><b>Королевский</b><div style="font-size:12px; color:var(--muted);">Дроп: 15 – 200 ⭐️</div></div>
+                    <svg width="38" height="38" viewBox="0 0 80 80" fill="none"><rect x="14" y="22" width="52" height="44" rx="10" fill="#a855f7"/><path d="M24 50L28 32L40 42L52 32L56 50H24Z" fill="#fde047"/></svg>
+                    <div><b>Королевский бокс</b><div style="font-size:12px; color:var(--muted);">Дроп: 25 – 200 ⭐️</div></div>
                 </div>
                 <button class="action-btn" style="width:auto; padding:10px 16px;" onclick="openCase('royal', 50)">50 ⭐️</button>
             </div>
         </div>
     </div>
 
-    <!-- ================= ВТОРОСТЕПЕННЫЕ ВКЛАДКИ МЕНЮ ================= -->
+    <!-- ================= ДОПОЛНИТЕЛЬНЫЕ ВКЛАДКИ ================= -->
     <div id="screen-inventory" class="screen">
         <div class="panel-box">
-            <h3>🎒 Инвентарь</h3>
-            <p style="font-size:13px; color:var(--muted); margin:12px 0;">Здесь хранятся выигранные подарки и NFT-стикеры.</p>
-            <div id="invList" style="font-size:13px; color:var(--muted);">Пока пусто — открой кейс!</div>
+            <h3>Инвентарь</h3>
+            <p style="font-size:13px; color:var(--muted); margin:12px 0;">Здесь отображаются твои активные бонусы и призы.</p>
+            <div style="font-size:13px; color:var(--muted);">Пока пусто — открой любой кейс!</div>
         </div>
     </div>
 
     <div id="screen-invite" class="screen">
         <div class="panel-box">
-            <h3>👥 Пригласить друзей</h3>
-            <p style="font-size:13px; color:var(--muted); margin:10px 0;">Получай 10% от пополнений приглашённых друзей!</p>
-            <button class="action-btn" onclick="shareInvite()">📤 Отправить ссылку другу</button>
+            <h3>Пригласить друзей</h3>
+            <p style="font-size:13px; color:var(--muted); margin:10px 0;">Делись ссылкой и получай бонусы за каждого приглашённого друга!</p>
+            <button class="action-btn" onclick="shareInvite()">Отправить ссылку другу</button>
         </div>
     </div>
 
     <div id="screen-rating" class="screen">
         <div class="panel-box">
-            <h3>🏆 Топ игроков</h3>
-            <div style="text-align:left; margin-top:12px; display:flex; flex-direction:column; gap:10px; font-size:14px;">
-                <div style="display:flex; justify-content:space-between;"><span>🥇 Alex_Star</span><b>14 250 ⭐️</b></div>
-                <div style="display:flex; justify-content:space-between;"><span>🥈 CryptoKing</span><b>9 840 ⭐️</b></div>
-                <div style="display:flex; justify-content:space-between;"><span>🥉 Dima_Win</span><b>6 120 ⭐️</b></div>
+            <h3>Топ игроков</h3>
+            <div style="text-align:left; margin-top:14px; display:flex; flex-direction:column; gap:12px; font-size:14px;">
+                <div style="display:flex; justify-content:space-between;"><span>1. Alex_Star</span><b style="color:var(--gold);">14 250 ⭐️</b></div>
+                <div style="display:flex; justify-content:space-between;"><span>2. CryptoKing</span><b style="color:var(--gold);">9 840 ⭐️</b></div>
+                <div style="display:flex; justify-content:space-between;"><span>3. Dima_Win</span><b style="color:var(--gold);">6 120 ⭐️</b></div>
             </div>
         </div>
     </div>
 
     <div id="screen-rewards" class="screen">
         <div class="panel-box">
-            <h3>🎁 Награды</h3>
+            <h3>Награды</h3>
             <div class="case-row">
                 <div><b>Ежедневный бонус</b><div style="font-size:12px; color:var(--muted);">+3 ⭐️ раз в 24 часа</div></div>
                 <button class="action-btn" style="width:auto; padding:8px 14px;" onclick="claimFree24()">Забрать</button>
@@ -679,43 +797,51 @@
         </div>
     </div>
 
-    <!-- НИЖНЕЕ МЕНЮ (5 КНОПОК) -->
+    <!-- НИЖНЕЕ МЕНЮ (ВЕКТОРНЫЕ ИКОНКИ) -->
     <nav class="bottom-nav">
         <button class="nav-item" onclick="navTo('inventory', this)">
-            <span class="nav-icon">📦</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
             <span>Инвентарь</span>
         </button>
         <button class="nav-item" onclick="navTo('invite', this)">
-            <span class="nav-icon">👥</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             <span>Пригласить</span>
         </button>
         <button class="nav-item nav-center active" onclick="navTo('home', this)">
-            <span class="nav-icon">🏠</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
             <span>Главная</span>
         </button>
         <button class="nav-item" onclick="navTo('rating', this)">
-            <span class="nav-icon">🏆</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
             <span>Рейтинг</span>
         </button>
         <button class="nav-item" onclick="navTo('rewards', this)">
             <span class="badge-count" id="rewardBadge">1</span>
-            <span class="nav-icon">🎁</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
             <span>Награды</span>
         </button>
     </nav>
 
-    <!-- МОДАЛКА ПОПОЛНЕНИЯ -->
+    <!-- МОДАЛКА ПОПОЛНЕНИЯ С ВЫБОРОМ ЛЮБОГО КОЛИЧЕСТВА ЗВЁЗД -->
     <div class="modal" id="topupModal">
         <div class="modal-card">
             <h3>Пополнение баланса</h3>
-            <p style="font-size:12px; color:var(--muted); margin-top:4px;">Оплата через Telegram Stars в боте</p>
-            <div class="topup-grid">
-                <button class="topup-chip" onclick="buyInBot(1)">+1 ⭐️</button>
-                <button class="topup-chip" onclick="buyInBot(50)">+50 ⭐️</button>
-                <button class="topup-chip" onclick="buyInBot(100)">+100 ⭐️</button>
-                <button class="topup-chip" onclick="buyInBot(250)">+250 ⭐️</button>
+            <p style="font-size:12px; color:var(--muted); margin-top:4px;">Введи любое количество Telegram Stars</p>
+
+            <div class="custom-amount-box">
+                <input type="number" id="starAmountInput" class="custom-amount-input" value="50" min="1" max="10000" oninput="syncPayBtnText()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2L14.9 8.6L22 9.3L16.6 14L18.2 21L12 17.3L5.8 21L7.4 14L2 9.3L9.1 8.6L12 2Z"/></svg>
             </div>
-            <button style="background:none; border:none; color:var(--muted); cursor:pointer;" onclick="closeTopup()">Закрыть</button>
+
+            <div class="presets-row">
+                <button class="preset-btn" onclick="setStarInput(1)">1 ⭐️</button>
+                <button class="preset-btn" onclick="setStarInput(25)">25 ⭐️</button>
+                <button class="preset-btn" onclick="setStarInput(100)">100 ⭐️</button>
+                <button class="preset-btn" onclick="setStarInput(500)">500 ⭐️</button>
+            </div>
+
+            <button class="action-btn" id="confirmPayBtn" onclick="buyCustomStars()">Оплатить 50 ⭐️</button>
+            <button style="background:none; border:none; color:var(--muted); cursor:pointer; margin-top:12px; font-size:13px;" onclick="closeTopup()">Отмена</button>
         </div>
     </div>
 
@@ -763,34 +889,50 @@
             openScreen(name);
         }
 
-        // Пополнение и рефералка
+        // Пополнение произвольного количества звёзд
         function openTopup() { document.getElementById('topupModal').classList.add('open'); }
         function closeTopup() { document.getElementById('topupModal').classList.remove('open'); }
-        function buyInBot(amount) {
+        function setStarInput(val) {
+            document.getElementById('starAmountInput').value = val;
+            syncPayBtnText();
+        }
+        function syncPayBtnText() {
+            const val = parseInt(document.getElementById('starAmountInput').value || '0', 10);
+            document.getElementById('confirmPayBtn').innerText = val > 0 ? `Оплатить ${val} ⭐️` : 'Введи сумму';
+        }
+        function buyCustomStars() {
+            const amount = parseInt(document.getElementById('starAmountInput').value || '0', 10);
+            if (amount < 1) {
+                tg.showAlert("Минимальная сумма пополнения — 1 ⭐️");
+                return;
+            }
             tg.openTelegramLink(`https://t.me/${BOT_USERNAME}?start=pay_${amount}`);
             tg.close();
         }
+
         function shareInvite() {
             const link = `https://t.me/${BOT_USERNAME}?start=ref_${user?.id || 1}`;
-            tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent('Залетай в LuxyWin и забирай бонус ⭐️!')}`);
+            tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent('Залетай в LuxyWin и забирай бонус!')}`);
         }
 
-        // Live-лента
+        // Live-лента с SVG иконками
+        const svgDiamond = `<svg viewBox="0 0 24 24" fill="#38bdf8"><polygon points="12,2 21,9 12,22 3,9"/></svg>`;
+        const svgStar = `<svg viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2L14.9 8.6L22 9.3L16.6 14L18.2 21L12 17.3L5.8 21L7.4 14L2 9.3L9.1 8.6L12 2Z"/></svg>`;
+        const svgCrown = `<svg viewBox="0 0 24 24" fill="#a855f7"><path d="M3 18L5 7L12 12L19 7L21 18H3Z"/></svg>`;
+        const svgRocket = `<svg viewBox="0 0 24 24" fill="#f43f5e"><path d="M12 2C16 6 18 11 18 16H6C6 11 8 6 12 2Z"/></svg>`;
+
         const livePool = [
-            { emoji: "🔔", bg: "#eab308", val: "15⭐️" },
-            { emoji: "💎", bg: "#06b6d4", val: "40⭐️" },
-            { emoji: "🍭", bg: "#ec4899", val: "10⭐️" },
-            { emoji: "⛄️", bg: "#f97316", val: "25⭐️" },
-            { emoji: "👑", bg: "#8b5cf6", val: "100⭐️" },
-            { emoji: "🚀", bg: "#3b82f6", val: "x4.2" }
+            { svg: svgStar, val: "15⭐️" },
+            { svg: svgDiamond, val: "40⭐️" },
+            { svg: svgCrown, val: "100⭐️" },
+            { svg: svgRocket, val: "x4.2" }
         ];
         function pushLiveItem() {
             const track = document.getElementById('liveTrack');
             const item = livePool[Math.floor(Math.random() * livePool.length)];
             const div = document.createElement('div');
             div.className = 'live-item';
-            div.style.background = item.bg;
-            div.innerHTML = `${item.emoji}<span>${item.val}</span>`;
+            div.innerHTML = `${item.svg}<span>${item.val}</span>`;
             track.prepend(div);
             if (track.children.length > 7) track.lastChild.remove();
         }
@@ -800,17 +942,16 @@
         // Бесплатный бонус FREE24
         function claimFree24() {
             const last = parseInt(localStorage.getItem('luxy_free24') || '0', 10);
-            const now = Date.now();
-            if (now - last < 86400000) {
+            if (Date.now() - last < 86400000) {
                 tg.showAlert("Бонус уже получен! Возвращайся через 24 часа.");
                 return;
             }
-            localStorage.setItem('luxy_free24', now);
+            localStorage.setItem('luxy_free24', Date.now());
             updateBalance(balance + 3);
             document.getElementById('free24Timer').innerText = "Получено ✓";
             document.getElementById('rewardBadge').style.display = "none";
             tg.HapticFeedback?.notificationOccurred('success');
-            tg.showAlert("🎉 Начислено +3 бесплатные звезды!");
+            tg.showAlert("Начислено +3 бесплатные звезды!");
         }
 
         // --- РАКЕТКА ---
@@ -843,7 +984,7 @@
             rRun = true; rMult = 1.00;
             rCrash = Math.random() < 0.12 ? 1.03 : Math.min(15, 0.95 / (1 - Math.random()));
             multEl.style.color = '#fff';
-            ship.innerText = '🚀';
+            ship.style.opacity = '1';
             btn.classList.add('win-state');
             rTimer = setInterval(() => {
                 rMult += 0.02 + rMult * 0.012;
@@ -851,8 +992,8 @@
                     clearInterval(rTimer); rRun = false;
                     multEl.innerText = `${rCrash.toFixed(2)}x`;
                     multEl.style.color = 'var(--lose)';
-                    ship.innerText = '💥';
-                    document.getElementById('rocketStatus').innerText = 'Улетела!';
+                    ship.style.opacity = '0.2';
+                    document.getElementById('rocketStatus').innerText = 'Ракета улетела!';
                     btn.classList.remove('win-state');
                     btn.innerText = `ЗАПУСТИТЬ (${rBet} ⭐️)`;
                     tg.HapticFeedback?.notificationOccurred('error');
@@ -880,7 +1021,7 @@
             for (let i = 0; i < 25; i++) {
                 const cell = document.createElement('div');
                 cell.className = 'mine-cell';
-                cell.innerText = '❓';
+                cell.innerHTML = `<svg viewBox="0 0 24 24" fill="#475569"><circle cx="12" cy="12" r="3"/></svg>`;
                 cell.onclick = () => clickMineCell(i, cell);
                 grid.appendChild(cell);
             }
@@ -895,7 +1036,7 @@
                 btn.classList.remove('win-state');
                 btn.innerText = `НАЧАТЬ ИГРУ (${mBet} ⭐️)`;
                 tg.HapticFeedback?.notificationOccurred('success');
-                tg.showAlert(`💎 Выигрыш: +${win} ⭐️!`);
+                tg.showAlert(`Выигрыш: +${win} ⭐️!`);
                 return;
             }
             if (mActive) return;
@@ -915,7 +1056,7 @@
             if (!mActive || cell.classList.contains('safe')) return;
             if (mBombs.includes(idx)) {
                 cell.classList.add('boom');
-                cell.innerText = '💣';
+                cell.innerHTML = `<svg viewBox="0 0 24 24" fill="#ef4444"><circle cx="12" cy="13" r="7"/><path d="M12 6V2M15 4L17 2" stroke="#fbbf24" stroke-width="2"/></svg>`;
                 mActive = false;
                 const btn = document.getElementById('minesBtn');
                 btn.classList.remove('win-state');
@@ -923,7 +1064,7 @@
                 tg.HapticFeedback?.notificationOccurred('error');
             } else {
                 cell.classList.add('safe');
-                cell.innerText = '💎';
+                cell.innerHTML = svgDiamond;
                 mOpened++;
                 const mult = (1 + mOpened * 0.25).toFixed(2);
                 document.getElementById('minesMult').innerText = `${mult}x`;
@@ -941,7 +1082,7 @@
             const win = rewards[Math.floor(Math.random() * rewards.length)];
             updateBalance(balance + win);
             tg.HapticFeedback?.notificationOccurred('success');
-            tg.showAlert(`🎉 Из кейса выпало: +${win} ⭐️!`);
+            tg.showAlert(`Из кейса выпало: +${win} ⭐️!`);
         }
     </script>
 </body>
