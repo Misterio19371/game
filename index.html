@@ -602,205 +602,7 @@
         .mine-cell.safe { background: rgba(16, 185, 129, 0.2); border-color: var(--win); }
         .mine-cell.boom { background: rgba(239, 68, 68, 0.25); border-color: var(--lose); }
 
-        /* --- КЕЙСЫ В СТИЛЕ РЕФЕРЕНСА --- */
-        .cases-grid-2x2 {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-        }
-        .case-card-v2 {
-            position: relative;
-            border-radius: 22px;
-            overflow: hidden;
-            background: #14151c;
-            border: 2px solid rgba(255,255,255,0.12);
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            transition: transform 0.14s ease, box-shadow 0.2s ease;
-        }
-        .case-card-v2:active { transform: scale(0.97); }
-
-        .case-card-v2.theme-gold {
-            border-color: #f59e0b;
-            box-shadow: 0 0 18px rgba(245, 158, 11, 0.22);
-            background: radial-gradient(circle at 50% 42%, #3a2a0d 0%, #14151c 75%);
-        }
-        .case-card-v2.theme-purple {
-            border-color: #a855f7;
-            box-shadow: 0 0 18px rgba(168, 85, 247, 0.22);
-            background: radial-gradient(circle at 50% 42%, #31174a 0%, #14151c 75%);
-        }
-        .case-card-v2.theme-green {
-            border-color: #10b981;
-            box-shadow: 0 0 18px rgba(16, 185, 129, 0.22);
-            background: radial-gradient(circle at 50% 42%, #0f3629 0%, #14151c 75%);
-        }
-        .case-card-v2.theme-ice {
-            border-color: #38bdf8;
-            box-shadow: 0 0 18px rgba(56, 189, 248, 0.22);
-            background: radial-gradient(circle at 50% 42%, #132c44 0%, #14151c 75%);
-        }
-
-        .case-snow-cap {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 16px;
-            background: linear-gradient(180deg, #f0f9ff 0%, #bae6fd 100%);
-            border-bottom-left-radius: 14px;
-            border-bottom-right-radius: 14px;
-            box-shadow: 0 2px 10px rgba(186, 230, 253, 0.45);
-            z-index: 4;
-            pointer-events: none;
-        }
-        .case-limited-ribbon {
-            position: absolute;
-            top: 10px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
-            border: 1px solid #bfdbfe;
-            color: #ffffff;
-            font-size: 9.5px;
-            font-weight: 900;
-            letter-spacing: 0.5px;
-            padding: 4px 10px;
-            border-radius: 8px;
-            white-space: nowrap;
-            z-index: 5;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.55);
-            text-transform: uppercase;
-        }
-
-        .case-art-zone {
-            position: relative;
-            height: 152px;
-            padding: 12px 10px 8px 10px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: space-between;
-            overflow: hidden;
-        }
-        .case-watermark {
-            position: absolute;
-            top: 48%;
-            left: 50%;
-            transform: translate(-50%, -50%) rotate(-12deg);
-            font-size: 32px;
-            font-weight: 900;
-            font-style: italic;
-            letter-spacing: 1px;
-            color: rgba(255, 255, 255, 0.055);
-            pointer-events: none;
-            white-space: nowrap;
-            z-index: 1;
-        }
-        .case-top-title {
-            position: relative;
-            z-index: 3;
-            font-size: 18px;
-            font-weight: 900;
-            font-style: italic;
-            letter-spacing: 0.4px;
-            text-transform: uppercase;
-            text-shadow: 0 3px 12px rgba(0,0,0,0.65);
-        }
-        .case-top-title.gold-txt { color: #fde047; }
-        .case-top-title.mint-txt { color: #6ee7b7; }
-        .case-top-title.violet-txt { color: #e9d5ff; }
-
-        .case-visual-holder {
-            position: relative;
-            z-index: 2;
-            width: 96px;
-            height: 96px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            filter: drop-shadow(0 8px 14px rgba(0,0,0,0.55));
-        }
-        .case-visual-holder img,
-        .case-visual-holder svg {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-        }
-
-        .case-footer-bar {
-            background: #1b1d28;
-            border-top: 1px solid rgba(255,255,255,0.07);
-            padding: 9px 10px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 6px;
-            z-index: 3;
-        }
-        .case-footer-label {
-            font-size: 11px;
-            font-weight: 700;
-            color: #d1d5db;
-            line-height: 1.1;
-        }
-        .case-pill-btn {
-            border: none;
-            border-radius: 10px;
-            padding: 5px 9px;
-            font-size: 11px;
-            font-weight: 900;
-            color: #fff;
-            display: inline-flex;
-            align-items: center;
-            gap: 3px;
-            white-space: nowrap;
-            cursor: pointer;
-        }
-        .case-pill-btn.amber { background: linear-gradient(135deg, #f59e0b, #d97706); }
-        .case-pill-btn.violet { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
-        .case-pill-btn.emerald { background: linear-gradient(135deg, #10b981, #059669); }
-        .case-pill-btn.sky { background: linear-gradient(135deg, #38bdf8, #0284c7); }
-
-        /* Окно рулетки кейса */
-        .spinner-box {
-            margin-top: 14px;
-            background: var(--surface-2);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 14px;
-            display: none;
-        }
-        .spinner-box.active { display: block; animation: popIn 0.25s ease; }
-        .spinner-track {
-            display: flex;
-            justify-content: center;
-            gap: 8px;
-            margin: 10px 0;
-        }
-        .spin-slot {
-            flex: 1;
-            background: var(--bg);
-            border: 1.5px solid var(--border);
-            border-radius: 12px;
-            padding: 10px 4px;
-            font-size: 14px;
-            font-weight: 900;
-            color: var(--gold);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 4px;
-            transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
-        }
-        .spin-slot.winner {
-            transform: scale(1.06);
-            border-color: var(--win);
-            background: rgba(16, 185, 129, 0.18);
-            color: #6ee7b7;
-        }
-
+        /* Кейсы */
         .case-row {
             background: var(--surface-2);
             border-radius: 16px;
@@ -1118,7 +920,7 @@
         </div>
     </div>
 
-    <!-- ================= ЭКРАН 4: КЕЙСЫ В СТИЛЕ РЕФЕРЕНСА ================= -->
+    <!-- ================= ЭКРАН 4: КЕЙСЫ ================= -->
     <div id="screen-cases" class="screen">
         <div class="back-bar">
             <div class="back-left">
@@ -1126,68 +928,27 @@
                 <h3>Кейсы</h3>
             </div>
         </div>
-
         <div class="panel-box">
-            <div class="cases-grid-2x2">
-                <!-- Кейс 1: FREE24 -->
-                <div class="case-card-v2 theme-gold" onclick="spinCaseCard('free24', 0)">
-                    <div class="case-art-zone">
-                        <div class="case-watermark">FREE24</div>
-                        <div class="case-top-title gold-txt">FREE24</div>
-                        <div class="case-visual-holder" id="caseVisual-free24"></div>
-                    </div>
-                    <div class="case-footer-bar">
-                        <div class="case-footer-label">Free<br>24h</div>
-                        <button type="button" class="case-pill-btn amber">FREE</button>
-                    </div>
+            <div class="case-row">
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <svg width="42" height="42" viewBox="0 0 80 80" fill="none"><rect x="14" y="22" width="52" height="44" rx="10" fill="#f59e0b"/><rect x="34" y="34" width="12" height="16" rx="4" fill="#1e1b18"/></svg>
+                    <div><b>Стартовый бокс</b><div style="font-size:12px; color:var(--muted);">Дроп: 2 – 15 <span class="star-slot" data-size="12"></span></div></div>
                 </div>
-
-                <!-- Кейс 2: FREE -->
-                <div class="case-card-v2 theme-purple" onclick="spinCaseCard('free', 0)">
-                    <div class="case-art-zone">
-                        <div class="case-watermark">FREE</div>
-                        <div class="case-top-title violet-txt">FREE</div>
-                        <div class="case-visual-holder" id="caseVisual-free"></div>
-                    </div>
-                    <div class="case-footer-bar">
-                        <div class="case-footer-label">Free</div>
-                        <button type="button" class="case-pill-btn violet">FREE</button>
-                    </div>
-                </div>
-
-                <!-- Кейс 3: FARM -->
-                <div class="case-card-v2 theme-green" onclick="spinCaseCard('farm', 15)">
-                    <div class="case-art-zone">
-                        <div class="case-watermark">FARM</div>
-                        <div class="case-top-title mint-txt">FARM</div>
-                        <div class="case-visual-holder" id="caseVisual-farm"></div>
-                    </div>
-                    <div class="case-footer-bar">
-                        <div class="case-footer-label">Дроп<br>до 60</div>
-                        <button type="button" class="case-pill-btn emerald">15 <span class="star-slot" data-size="12"></span></button>
-                    </div>
-                </div>
-
-                <!-- Кейс 4: ЛИМИТИРОВАН -->
-                <div class="case-card-v2 theme-ice" onclick="spinCaseCard('limited', 50)">
-                    <div class="case-snow-cap"></div>
-                    <div class="case-limited-ribbon">❄ ЛИМИТИРОВАН</div>
-                    <div class="case-art-zone" style="padding-top: 26px;">
-                        <div class="case-watermark">LIMITED</div>
-                        <div class="case-visual-holder" id="caseVisual-limited"></div>
-                    </div>
-                    <div class="case-footer-bar">
-                        <div class="case-footer-label">Дроп<br>до 200</div>
-                        <button type="button" class="case-pill-btn sky">50 <span class="star-slot" data-size="12"></span></button>
-                    </div>
-                </div>
+                <button class="action-btn" style="width:auto; padding:10px 16px;" onclick="openCase('starter', 5)">5 <span class="star-slot" data-size="15"></span></button>
             </div>
-
-            <!-- Панель прокрутки призов при открытии кейса -->
-            <div class="spinner-box" id="caseSpinnerBox">
-                <div id="caseSpinnerLabel" style="font-size:12px; font-weight:700; color:var(--muted);">Открываем кейс...</div>
-                <div class="spinner-track" id="caseSpinnerTrack"></div>
-                <div id="caseSpinnerResult" style="font-size:14px; font-weight:800; color:var(--win); min-height:20px;"></div>
+            <div class="case-row">
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <svg width="42" height="42" viewBox="0 0 80 80" fill="none"><rect x="14" y="22" width="52" height="44" rx="10" fill="#3b82f6"/><polygon points="40,30 50,42 40,54 30,42" fill="#bae6fd"/></svg>
+                    <div><b>Неоновый бокс</b><div style="font-size:12px; color:var(--muted);">Дроп: 10 – 60 <span class="star-slot" data-size="12"></span></div></div>
+                </div>
+                <button class="action-btn" style="width:auto; padding:10px 16px;" onclick="openCase('neon', 20)">20 <span class="star-slot" data-size="15"></span></button>
+            </div>
+            <div class="case-row">
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <svg width="42" height="42" viewBox="0 0 80 80" fill="none"><rect x="14" y="22" width="52" height="44" rx="10" fill="#a855f7"/><path d="M24 50L28 32L40 42L52 32L56 50H24Z" fill="#fde047"/></svg>
+                    <div><b>Королевский бокс</b><div style="font-size:12px; color:var(--muted);">Дроп: 25 – 200 <span class="star-slot" data-size="12"></span></div></div>
+                </div>
+                <button class="action-btn" style="width:auto; padding:10px 16px;" onclick="openCase('royal', 50)">50 <span class="star-slot" data-size="15"></span></button>
             </div>
         </div>
     </div>
@@ -1281,16 +1042,6 @@
         // ================= ИМЯ ФАЙЛА КАРТИНКИ ЗВЕЗДЫ В GITHUB =================
         const STAR_IMAGE_FILE = "star.png";
 
-        // Файлы картинок кейсов в репозитории GitHub (если загружены — подставятся вместо SVG)
-        const CASE_IMAGES = {
-            free24: "case_free24.png",
-            free: "case_free.png",
-            farm: "case_farm.png",
-            limited: "case_limited.png"
-        };
-
-        let isRocketReady = false;
-
         function fallbackStarSvg(size = 15) {
             return `<svg class="tg-star-ico" width="${size}" height="${size}" viewBox="0 0 100 100" fill="none">
                 <defs>
@@ -1330,9 +1081,9 @@
                 slot.innerHTML = starHtml(size);
             });
             if (typeof syncPayBtnText === 'function') syncPayBtnText();
+            if (typeof updateRocketButtonUI === 'function') updateRocketButtonUI();
             if (typeof syncMinesBtnText === 'function') syncMinesBtnText();
-            if (isRocketReady && typeof updateRocketButtonUI === 'function') updateRocketButtonUI();
-            if (isRocketReady && typeof renderPlayerBets === 'function') renderPlayerBets();
+            if (typeof renderPlayerBets === 'function') renderPlayerBets();
         }
         refreshAllStarSlots();
 
@@ -1689,7 +1440,7 @@
         updateSmoothOnline();
         setInterval(updateSmoothOnline, 1800);
 
-        let gamePhase = 'waiting';
+        let gamePhase = 'waiting'; // 'waiting' (10с приём ставок) | 'flying' (полёт, ставки закрыты) | 'crashed' (раунд завершён)
         let rMult = 1.00;
         let rCrash = 2.00;
         let waitTimeLeft = WAIT_DURATION_SEC;
@@ -1815,6 +1566,7 @@
                 btn.disabled = true;
                 btn.innerText = 'Раунд завершён — ждём старт';
             } else {
+                // Фаза ожидания (10 секунд): можно поставить ставку до истечения таймера
                 if (myActiveBet) {
                     btn.classList.add('queued-state');
                     btn.disabled = true;
@@ -1833,6 +1585,7 @@
         }
 
         function handleRocketAction() {
+            // Забрать выигрыш во время полёта
             if (gamePhase === 'flying' && myActiveBet && myActiveBet.status === 'playing') {
                 const win = Math.round(myActiveBet.stake * rMult);
                 updateBalance(balance + win);
@@ -1846,6 +1599,7 @@
                 return;
             }
 
+            // Поставить ставку можно только в течение 10-секундного отсчёта до старта
             if (gamePhase === 'waiting' && !myActiveBet && waitTimeLeft > 0) {
                 if (balance < rBet) { openTopup(); return; }
                 updateBalance(balance - rBet);
@@ -1946,9 +1700,6 @@
             roundTransitionTimer = setTimeout(startWaitingPhase, 2800);
         }
 
-        isRocketReady = true;
-        refreshAllStarSlots();
-
         setInterval(() => {
             if (gamePhase === 'waiting') {
                 waitTimeLeft = Math.max(0, +(waitTimeLeft - 0.1).toFixed(1));
@@ -1984,6 +1735,7 @@
             }
         }, 100);
 
+        // При входе открываем либо уже начатый раунд, либо уже законченный раунд
         (function initLiveRocketOnEntry() {
             setRandomRocketArt(shipEl);
             if (Math.random() < 0.55) {
@@ -2182,119 +1934,15 @@
         }
         renderMinesGrid();
 
-        // ================= КЕЙСЫ В СТИЛЕ РЕФЕРЕНСА =================
-        const CASE_FALLBACK_SVG = {
-            free24: `<svg viewBox="0 0 110 110" fill="none">
-                <defs><linearGradient id="cGold1" x1="15" y1="20" x2="95" y2="95"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs>
-                <ellipse cx="44" cy="64" rx="22" ry="16" transform="rotate(-22 44 64)" stroke="url(#cGold1)" stroke-width="8"/>
-                <rect x="52" y="34" width="32" height="22" rx="6" transform="rotate(18 52 34)" fill="url(#cGold1)" stroke="#fde68a" stroke-width="1.5"/>
-                <polygon points="34,26 40,34 34,42 28,34" fill="#e0f2fe"/>
-            </svg>`,
-            free: `<svg viewBox="0 0 110 110" fill="none">
-                <path d="M28 54C28 34 42 24 58 24C74 24 86 34 86 52L82 72H32L28 54Z" fill="#ec4899" stroke="#f9a8d4" stroke-width="2"/>
-                <path d="M35 46H81L77 59H39L35 46Z" fill="#1e1b2e"/>
-                <path d="M34 26L42 14L48 25Z" fill="#f472b6"/>
-                <path d="M76 26L68 14L62 25Z" fill="#f472b6"/>
-                <rect x="64" y="54" width="34" height="30" rx="6" fill="#f8fafc"/>
-                <rect x="64" y="54" width="34" height="9" rx="3" fill="#ef4444"/>
-            </svg>`,
-            farm: `<svg viewBox="0 0 110 110" fill="none">
-                <circle cx="55" cy="62" r="24" fill="#22c55e"/>
-                <circle cx="44" cy="40" r="8" fill="#22c55e"/><circle cx="44" cy="40" r="4" fill="#fff"/><circle cx="44" cy="40" r="2" fill="#000"/>
-                <circle cx="66" cy="40" r="8" fill="#22c55e"/><circle cx="66" cy="40" r="4" fill="#fff"/><circle cx="66" cy="40" r="2" fill="#000"/>
-                <path d="M40 68C46 75 64 75 70 68" stroke="#be123c" stroke-width="3.5" stroke-linecap="round"/>
-                <path d="M55 56C47 48 36 56 55 74C74 56 63 48 55 56Z" fill="#ec4899" stroke="#fde047" stroke-width="2"/>
-                <circle cx="28" cy="76" r="11" stroke="#e2e8f0" stroke-width="4" fill="none"/><polygon points="28,60 35,66 28,72 21,66" fill="#38bdf8"/>
-            </svg>`,
-            limited: `<svg viewBox="0 0 110 110" fill="none">
-                <circle cx="55" cy="66" r="22" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
-                <path d="M33 56C33 38 77 38 77 56L80 68H30L33 56Z" fill="#1e293b"/>
-                <circle cx="55" cy="63" r="10" fill="#fde68a"/><circle cx="55" cy="65" r="4" fill="#1e293b"/>
-                <polygon points="22,42 30,52 22,62 14,52" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5"/>
-                <polygon points="88,44 96,54 88,64 80,54" fill="#7dd3fc" stroke="#e0f2fe" stroke-width="1.5"/>
-            </svg>`
-        };
-
-        function initCaseVisuals() {
-            Object.keys(CASE_FALLBACK_SVG).forEach(key => {
-                const holder = document.getElementById(`caseVisual-${key}`);
-                if (!holder) return;
-                const file = CASE_IMAGES[key];
-                const img = document.createElement('img');
-                img.src = file;
-                img.alt = key;
-                img.onerror = () => { holder.innerHTML = CASE_FALLBACK_SVG[key]; };
-                holder.innerHTML = '';
-                holder.appendChild(img);
-            });
-        }
-        initCaseVisuals();
-
-        let isCaseSpinning = false;
-        const CASE_PRIZE_POOLS = {
-            free24: [1, 2, 3, 5, 8],
-            free: [1, 2, 4, 6, 10],
-            farm: [5, 10, 15, 30, 60],
-            limited: [20, 40, 75, 120, 200]
-        };
-
-        function spinCaseCard(caseKey, price) {
-            if (isCaseSpinning) return;
-
-            if (caseKey === 'free24') {
-                const last = parseInt(localStorage.getItem('luxy_free24') || '0', 10);
-                if (Date.now() - last < 86400000) {
-                    tg.showAlert("FREE24 уже получен! Возвращайся через 24 часа.");
-                    return;
-                }
-            }
-
-            if (price > 0) {
-                if (balance < price) { openTopup(); return; }
-                updateBalance(balance - price);
-            }
-
-            isCaseSpinning = true;
-            const pool = CASE_PRIZE_POOLS[caseKey] || [2, 5, 10];
-            const finalWin = pool[Math.floor(Math.random() * pool.length)];
-
-            const box = document.getElementById('caseSpinnerBox');
-            const label = document.getElementById('caseSpinnerLabel');
-            const track = document.getElementById('caseSpinnerTrack');
-            const res = document.getElementById('caseSpinnerResult');
-
-            box.classList.add('active');
-            label.innerText = `Открываем кейс ${caseKey.toUpperCase()}...`;
-            res.innerText = '';
-
-            let ticks = 0;
-            const totalTicks = 12;
-            const interval = setInterval(() => {
-                ticks++;
-                const slots = [];
-                for (let i = 0; i < 3; i++) {
-                    const val = ticks === totalTicks && i === 1
-                        ? finalWin
-                        : pool[Math.floor(Math.random() * pool.length)];
-                    const winCls = ticks === totalTicks && i === 1 ? 'winner' : '';
-                    slots.push(`<div class="spin-slot ${winCls}">+${val} ${starHtml(14)}</div>`);
-                }
-                track.innerHTML = slots.join('');
-
-                if (ticks >= totalTicks) {
-                    clearInterval(interval);
-                    if (caseKey === 'free24') {
-                        localStorage.setItem('luxy_free24', Date.now());
-                        document.getElementById('free24Timer').innerText = "Получено ✓";
-                        document.getElementById('rewardBadge').style.display = "none";
-                    }
-                    updateBalance(balance + finalWin);
-                    label.innerText = `Кейс ${caseKey.toUpperCase()} открыт`;
-                    res.innerHTML = `Выпало: +${finalWin} ${starHtml(15)}!`;
-                    isCaseSpinning = false;
-                    tg.HapticFeedback?.notificationOccurred('success');
-                }
-            }, 85);
+        // ================= КЕЙСЫ =================
+        function openCase(type, price) {
+            if (balance < price) { openTopup(); return; }
+            updateBalance(balance - price);
+            const rewards = type === 'starter' ? [2, 5, 10, 15] : type === 'neon' ? [10, 20, 35, 60] : [25, 50, 100, 200];
+            const win = rewards[Math.floor(Math.random() * rewards.length)];
+            updateBalance(balance + win);
+            tg.HapticFeedback?.notificationOccurred('success');
+            tg.showAlert(`Из кейса выпало: +${win} звёзд!`);
         }
     </script>
 </body>
