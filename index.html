@@ -35,6 +35,14 @@
             overflow-x: hidden;
         }
 
+        /* Иконка валюты (звезды) */
+        .tg-star-ico {
+            display: inline-block;
+            vertical-align: -0.15em;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
         /* --- ШАПКА --- */
         .header {
             display: flex;
@@ -63,8 +71,9 @@
             font-size: 16px;
             overflow: hidden;
             box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+            flex-shrink: 0;
         }
-        .avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .bal-info { display: flex; flex-direction: column; }
         .bal-label { font-size: 11px; color: var(--muted); font-weight: 500; }
         .bal-row {
@@ -135,12 +144,15 @@
             animation: popIn 0.35s ease;
             padding: 4px;
         }
-        .live-item img, .live-item svg { width: 28px; height: 28px; object-fit: contain; }
+        .live-item > img, .live-item > svg { width: 26px; height: 26px; object-fit: contain; }
         .live-item span {
             font-size: 9px;
             font-weight: 800;
             color: var(--gold);
-            margin-top: 2px;
+            margin-top: 3px;
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
         }
         @keyframes popIn { from { transform: scale(0.75); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
@@ -265,6 +277,9 @@
             padding: 4px 10px;
             border-radius: 9px;
             z-index: 2;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
         }
 
         /* --- ВНУТРЕННИЕ ЭКРАНЫ --- */
@@ -304,6 +319,7 @@
             display: flex;
             align-items: center;
             gap: 5px;
+            transition: transform 0.25s ease;
         }
         .panel-box {
             background: var(--surface);
@@ -330,6 +346,10 @@
             font-weight: 700;
             font-size: 13px;
             cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
         }
         .bet-chip.active {
             border-color: var(--accent);
@@ -348,14 +368,28 @@
             cursor: pointer;
             box-shadow: 0 4px 16px rgba(37, 99, 235, 0.4);
             transition: transform 0.1s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
         }
         .action-btn:active { transform: scale(0.98); }
         .action-btn.win-state {
             background: linear-gradient(135deg, #10b981, #059669);
             box-shadow: 0 4px 16px rgba(16, 185, 129, 0.45);
         }
+        .action-btn.queued-state {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            box-shadow: 0 4px 16px rgba(245, 158, 11, 0.4);
+        }
+        .action-btn.locked-state {
+            background: #272b3a;
+            color: #9ca3af;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
 
-        /* --- СЦЕНА РАКЕТКИ (КАК НА СКРИНШОТАХ) --- */
+        /* --- СЦЕНА РАКЕТКИ --- */
         .rocket-stage {
             height: 215px;
             background: radial-gradient(circle at 50% 45%, #161822 0%, #0b0c10 100%);
@@ -407,7 +441,7 @@
             object-fit: contain;
         }
 
-        /* Лента последних X внизу под полем (как на скрине) */
+        /* Лента последних X внизу под полем */
         .history-strip {
             display: flex;
             align-items: center;
@@ -429,7 +463,6 @@
             color: #e2e8f0;
             animation: popIn 0.25s ease;
         }
-        /* Цветовая подсветка капсул как на скринах */
         .hist-pill.low {
             border-color: rgba(239, 68, 68, 0.7);
             background: rgba(239, 68, 68, 0.12);
@@ -476,7 +509,7 @@
             display: flex;
             flex-direction: column;
             gap: 7px;
-            max-height: 215px;
+            max-height: 290px;
             overflow-y: auto;
         }
         .player-bet-row {
@@ -489,6 +522,7 @@
             border: 1px solid transparent;
             font-size: 12px;
             transition: all 0.2s ease;
+            animation: popIn 0.25s ease;
         }
         .player-bet-row.me {
             border-color: rgba(139, 92, 246, 0.5);
@@ -504,21 +538,30 @@
         .p-info {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 9px;
         }
         .p-ava {
-            width: 26px;
-            height: 26px;
-            border-radius: 8px;
+            width: 30px;
+            height: 30px;
+            border-radius: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 800;
-            font-size: 11px;
+            font-size: 12px;
             color: #fff;
+            overflow: hidden;
+            flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+        }
+        .p-ava img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
         }
         .p-name { font-weight: 700; color: #fff; }
-        .p-stake { font-size: 11px; color: var(--muted); }
+        .p-stake { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 3px; }
         .p-status {
             font-weight: 800;
             font-size: 12px;
@@ -526,6 +569,9 @@
             border-radius: 8px;
             background: rgba(255,255,255,0.06);
             color: var(--muted);
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
         }
         .player-bet-row.cashed .p-status {
             background: rgba(16, 185, 129, 0.2);
@@ -675,6 +721,10 @@
             font-size: 12px;
             font-weight: 700;
             cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
         }
     </style>
 </head>
@@ -685,17 +735,9 @@
         <div class="profile-block">
             <div class="avatar" id="userAvatar">L</div>
             <div class="bal-info">
-                <span class="bal-label">Ваш баланс</span>
+                <span class="bal-label" id="userNameLabel">Ваш баланс</span>
                 <div class="bal-row">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                        <defs>
-                            <linearGradient id="starGrad" x1="2" y1="2" x2="22" y2="22">
-                                <stop offset="0%" stop-color="#fde047"/>
-                                <stop offset="100%" stop-color="#f59e0b"/>
-                            </linearGradient>
-                        </defs>
-                        <path d="M12 2L14.9 8.6L22 9.3L16.6 14L18.2 21L12 17.3L5.8 21L7.4 14L2 9.3L9.1 8.6L12 2Z" fill="url(#starGrad)"/>
-                    </svg>
+                    <span class="star-slot" data-size="19"></span>
                     <span id="balanceDisplay">0</span>
                 </div>
             </div>
@@ -717,7 +759,7 @@
         <div class="banner banner-rocket" onclick="openScreen('rocket')">
             <div class="badge-pill">
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="#f97316"><path d="M13.5 2C13.5 2 19 6.5 19 13C19 17.4 15.6 21 11.5 21C7.4 21 4 17.4 4 13C4 10.2 5.5 7.7 7.5 6C7.5 6 7 9.5 9.5 10.5C9.5 10.5 8.5 5 13.5 2Z"/></svg>
-                ХИТ
+                LIVE • <span id="homeRocketMult">1.00x</span>
             </div>
             <div>
                 <div class="banner-title">РАКЕТКА</div>
@@ -725,13 +767,13 @@
             </div>
             <div class="deco-mult" style="top: 14px; right: 112px; transform: rotate(-8deg);">x6.41</div>
             <div class="deco-mult" style="bottom: 18px; right: 118px; transform: rotate(6deg);">x3.44</div>
-            <img class="banner-art" id="bannerRocketImg" src="r1.png" onerror="this.outerHTML=SVG_ROCKET_BANNER" alt="rocket">
+            <img class="banner-art" id="bannerRocketImg" src="r1.png" alt="rocket">
         </div>
 
         <!-- Баннер 2: КЕЙСЫ -->
         <div class="banner banner-cases" onclick="openScreen('cases')">
             <div class="badge-pill">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2L15 9L22 9.5L16.5 14.5L18 21.5L12 17.5L6 21.5L7.5 14.5L2 9.5L9 9L12 2Z"/></svg>
+                <span class="star-slot" data-size="12"></span>
                 ДРОП
             </div>
             <div>
@@ -790,7 +832,7 @@
                     <circle cx="40" cy="48" r="20" stroke="url(#goldRing)" stroke-width="7"/>
                     <polygon points="40,12 52,24 40,34 28,24" fill="#38bdf8" stroke="#bae6fd" stroke-width="1.5"/>
                 </svg>
-                <div class="free-sub" id="free24Timer">Забрать +3 ⭐️</div>
+                <div class="free-sub" id="free24Timer">Забрать +3 <span class="star-slot" data-size="13"></span></div>
             </div>
 
             <div class="free-card free-gift" onclick="openScreen('cases')">
@@ -807,7 +849,7 @@
         </div>
     </div>
 
-    <!-- ================= ЭКРАН 2: РАКЕТКА + ЛИНИЯ ВЗЛЁТА + ИСТОРИЯ X ================= -->
+    <!-- ================= ЭКРАН 2: РАКЕТКА ================= -->
     <div id="screen-rocket" class="screen">
         <div class="back-bar">
             <div class="back-left">
@@ -816,40 +858,39 @@
             </div>
             <div class="online-pill">
                 <span class="live-dot"></span>
-                <span>18 в игре</span>
+                <span id="rocketOnlineBadge">28 в игре</span>
             </div>
         </div>
 
         <div class="panel-box">
-            <!-- Игровое поле с Canvas (звёзды, неоновая дуга, частицы взрыва) -->
             <div class="rocket-stage" id="rocketStage">
                 <canvas id="rocketCanvas"></canvas>
                 <div class="rocket-hud">
                     <div class="rocket-mult" id="rocketMult">1.00x</div>
-                    <div class="rocket-status-text" id="rocketStatus">Успей забрать до взрыва</div>
+                    <div class="rocket-status-text" id="rocketStatus">Подключение к раунду...</div>
                 </div>
                 <div class="rocket-ship" id="rocketShip"></div>
             </div>
 
-            <!-- Лента последних коэффициентов (как на скрине) -->
+            <!-- Лента последних коэффициентов -->
             <div class="history-strip" id="rocketHistory"></div>
 
             <!-- Выбор ставки -->
             <div class="bets-row" id="rocketBets">
-                <button class="bet-chip active" onclick="setRocketBet(1, this)">1 ⭐️</button>
-                <button class="bet-chip" onclick="setRocketBet(5, this)">5 ⭐️</button>
-                <button class="bet-chip" onclick="setRocketBet(15, this)">15 ⭐️</button>
-                <button class="bet-chip" onclick="setRocketBet(50, this)">50 ⭐️</button>
+                <button class="bet-chip active" onclick="setRocketBet(1, this)">1 <span class="star-slot" data-size="14"></span></button>
+                <button class="bet-chip" onclick="setRocketBet(5, this)">5 <span class="star-slot" data-size="14"></span></button>
+                <button class="bet-chip" onclick="setRocketBet(15, this)">15 <span class="star-slot" data-size="14"></span></button>
+                <button class="bet-chip" onclick="setRocketBet(50, this)">50 <span class="star-slot" data-size="14"></span></button>
             </div>
 
-            <button class="action-btn" id="rocketBtn" onclick="toggleRocket()">Сделать ставку (1 ⭐️)</button>
+            <button class="action-btn" id="rocketBtn" onclick="handleRocketAction()"></button>
         </div>
 
         <!-- Список активных игроков -->
         <div class="live-bets-card">
             <div class="live-bets-header">
-                <span>Активные ставки (<span id="activeBetsCount">0</span>)</span>
-                <span>Банк: <b id="roundBankTotal" style="color:var(--gold);">0 ⭐️</b></span>
+                <span>Участники раунда (<span id="activeBetsCount">0</span>)</span>
+                <span>Банк: <b id="roundBankTotal" style="color:var(--gold);">0</b></span>
             </div>
             <div class="player-bet-list" id="playerBetList"></div>
         </div>
@@ -870,12 +911,12 @@
             </div>
             <div class="mines-grid" id="minesGrid"></div>
             <div class="bets-row" id="minesBets">
-                <button class="bet-chip active" onclick="setMinesBet(1, this)">1 ⭐️</button>
-                <button class="bet-chip" onclick="setMinesBet(5, this)">5 ⭐️</button>
-                <button class="bet-chip" onclick="setMinesBet(10, this)">10 ⭐️</button>
-                <button class="bet-chip" onclick="setMinesBet(25, this)">25 ⭐️</button>
+                <button class="bet-chip active" onclick="setMinesBet(1, this)">1 <span class="star-slot" data-size="14"></span></button>
+                <button class="bet-chip" onclick="setMinesBet(5, this)">5 <span class="star-slot" data-size="14"></span></button>
+                <button class="bet-chip" onclick="setMinesBet(10, this)">10 <span class="star-slot" data-size="14"></span></button>
+                <button class="bet-chip" onclick="setMinesBet(25, this)">25 <span class="star-slot" data-size="14"></span></button>
             </div>
-            <button class="action-btn" id="minesBtn" onclick="handleMinesBtn()">НАЧАТЬ ИГРУ (1 ⭐️)</button>
+            <button class="action-btn" id="minesBtn" onclick="handleMinesBtn()"></button>
         </div>
     </div>
 
@@ -891,23 +932,23 @@
             <div class="case-row">
                 <div style="display:flex; align-items:center; gap:12px;">
                     <svg width="42" height="42" viewBox="0 0 80 80" fill="none"><rect x="14" y="22" width="52" height="44" rx="10" fill="#f59e0b"/><rect x="34" y="34" width="12" height="16" rx="4" fill="#1e1b18"/></svg>
-                    <div><b>Стартовый бокс</b><div style="font-size:12px; color:var(--muted);">Дроп: 2 – 15 ⭐️</div></div>
+                    <div><b>Стартовый бокс</b><div style="font-size:12px; color:var(--muted);">Дроп: 2 – 15 <span class="star-slot" data-size="12"></span></div></div>
                 </div>
-                <button class="action-btn" style="width:auto; padding:10px 16px;" onclick="openCase('starter', 5)">5 ⭐️</button>
+                <button class="action-btn" style="width:auto; padding:10px 16px;" onclick="openCase('starter', 5)">5 <span class="star-slot" data-size="15"></span></button>
             </div>
             <div class="case-row">
                 <div style="display:flex; align-items:center; gap:12px;">
                     <svg width="42" height="42" viewBox="0 0 80 80" fill="none"><rect x="14" y="22" width="52" height="44" rx="10" fill="#3b82f6"/><polygon points="40,30 50,42 40,54 30,42" fill="#bae6fd"/></svg>
-                    <div><b>Неоновый бокс</b><div style="font-size:12px; color:var(--muted);">Дроп: 10 – 60 ⭐️</div></div>
+                    <div><b>Неоновый бокс</b><div style="font-size:12px; color:var(--muted);">Дроп: 10 – 60 <span class="star-slot" data-size="12"></span></div></div>
                 </div>
-                <button class="action-btn" style="width:auto; padding:10px 16px;" onclick="openCase('neon', 20)">20 ⭐️</button>
+                <button class="action-btn" style="width:auto; padding:10px 16px;" onclick="openCase('neon', 20)">20 <span class="star-slot" data-size="15"></span></button>
             </div>
             <div class="case-row">
                 <div style="display:flex; align-items:center; gap:12px;">
                     <svg width="42" height="42" viewBox="0 0 80 80" fill="none"><rect x="14" y="22" width="52" height="44" rx="10" fill="#a855f7"/><path d="M24 50L28 32L40 42L52 32L56 50H24Z" fill="#fde047"/></svg>
-                    <div><b>Королевский бокс</b><div style="font-size:12px; color:var(--muted);">Дроп: 25 – 200 ⭐️</div></div>
+                    <div><b>Королевский бокс</b><div style="font-size:12px; color:var(--muted);">Дроп: 25 – 200 <span class="star-slot" data-size="12"></span></div></div>
                 </div>
-                <button class="action-btn" style="width:auto; padding:10px 16px;" onclick="openCase('royal', 50)">50 ⭐️</button>
+                <button class="action-btn" style="width:auto; padding:10px 16px;" onclick="openCase('royal', 50)">50 <span class="star-slot" data-size="15"></span></button>
             </div>
         </div>
     </div>
@@ -932,9 +973,9 @@
         <div class="panel-box">
             <h3>Топ игроков</h3>
             <div style="text-align:left; margin-top:14px; display:flex; flex-direction:column; gap:12px; font-size:14px;">
-                <div style="display:flex; justify-content:space-between;"><span>1. Alex_Star</span><b style="color:var(--gold);">14 250 ⭐️</b></div>
-                <div style="display:flex; justify-content:space-between;"><span>2. CryptoKing</span><b style="color:var(--gold);">9 840 ⭐️</b></div>
-                <div style="display:flex; justify-content:space-between;"><span>3. Dima_Win</span><b style="color:var(--gold);">6 120 ⭐️</b></div>
+                <div style="display:flex; justify-content:space-between;"><span>1. Alex_Star</span><b style="color:var(--gold);">14 250 <span class="star-slot" data-size="14"></span></b></div>
+                <div style="display:flex; justify-content:space-between;"><span>2. CryptoKing</span><b style="color:var(--gold);">9 840 <span class="star-slot" data-size="14"></span></b></div>
+                <div style="display:flex; justify-content:space-between;"><span>3. Dima_Win</span><b style="color:var(--gold);">6 120 <span class="star-slot" data-size="14"></span></b></div>
             </div>
         </div>
     </div>
@@ -943,7 +984,7 @@
         <div class="panel-box">
             <h3>Награды</h3>
             <div class="case-row">
-                <div><b>Ежедневный бонус</b><div style="font-size:12px; color:var(--muted);">+3 ⭐️ раз в 24 часа</div></div>
+                <div><b>Ежедневный бонус</b><div style="font-size:12px; color:var(--muted);">+3 <span class="star-slot" data-size="12"></span> раз в 24 часа</div></div>
                 <button class="action-btn" style="width:auto; padding:8px 14px;" onclick="claimFree24()">Забрать</button>
             </div>
         </div>
@@ -982,45 +1023,120 @@
 
             <div class="custom-amount-box">
                 <input type="number" id="starAmountInput" class="custom-amount-input" value="50" min="1" max="10000" oninput="syncPayBtnText()">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2L14.9 8.6L22 9.3L16.6 14L18.2 21L12 17.3L5.8 21L7.4 14L2 9.3L9.1 8.6L12 2Z"/></svg>
+                <span class="star-slot" data-size="24"></span>
             </div>
 
             <div class="presets-row">
-                <button class="preset-btn" onclick="setStarInput(1)">1 ⭐️</button>
-                <button class="preset-btn" onclick="setStarInput(25)">25 ⭐️</button>
-                <button class="preset-btn" onclick="setStarInput(100)">100 ⭐️</button>
-                <button class="preset-btn" onclick="setStarInput(500)">500 ⭐️</button>
+                <button class="preset-btn" onclick="setStarInput(1)">1 <span class="star-slot" data-size="13"></span></button>
+                <button class="preset-btn" onclick="setStarInput(25)">25 <span class="star-slot" data-size="13"></span></button>
+                <button class="preset-btn" onclick="setStarInput(100)">100 <span class="star-slot" data-size="13"></span></button>
+                <button class="preset-btn" onclick="setStarInput(500)">500 <span class="star-slot" data-size="13"></span></button>
             </div>
 
-            <button class="action-btn" id="confirmPayBtn" onclick="buyCustomStars()">Оплатить 50 ⭐️</button>
+            <button class="action-btn" id="confirmPayBtn" onclick="buyCustomStars()"></button>
             <button style="background:none; border:none; color:var(--muted); cursor:pointer; margin-top:12px; font-size:13px;" onclick="closeTopup()">Отмена</button>
         </div>
     </div>
 
     <script>
-        // Встроенные 3D SVG иконки
-        const SVG_ROCKET_FALLBACK = `<svg viewBox="0 0 120 120" fill="none"><path d="M24 96C16 90 22 76 32 72L48 88C44 98 30 104 24 96Z" fill="#f59e0b"/><path d="M38 62L22 66L34 82L48 74Z" fill="#e11d48"/><path d="M58 82L54 98L38 86L46 72Z" fill="#e11d48"/><path d="M40 72C40 48 64 24 94 22C92 52 68 76 44 76L40 72Z" fill="#f8fafc"/><path d="M74 26C81 24 88 22 94 22C94 28 92 35 90 42L74 26Z" fill="#f43f5e"/><circle cx="67" cy="49" r="10" fill="#1e293b" stroke="#94a3b8" stroke-width="3"/><circle cx="65" cy="47" r="4" fill="#38bdf8"/></svg>`;
-        const SVG_ROCKET_BANNER = `<svg class="banner-art" viewBox="0 0 120 120" fill="none"><path d="M24 96C16 90 22 76 32 72L48 88C44 98 30 104 24 96Z" fill="#f59e0b"/><path d="M40 72C40 48 64 24 94 22C92 52 68 76 44 76L40 72Z" fill="#f8fafc"/><path d="M74 26C81 24 88 22 94 22C94 28 92 35 90 42L74 26Z" fill="#f43f5e"/><circle cx="67" cy="49" r="10" fill="#1e293b"/></svg>`;
-        const SVG_DIAMOND = `<svg viewBox="0 0 24 24" fill="#38bdf8"><polygon points="12,2 21,9 12,22 3,9"/></svg>`;
-        const SVG_STAR = `<svg viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2L14.9 8.6L22 9.3L16.6 14L18.2 21L12 17.3L5.8 21L7.4 14L2 9.3L9.1 8.6L12 2Z"/></svg>`;
-        const SVG_CROWN = `<svg viewBox="0 0 24 24" fill="#a855f7"><path d="M3 18L5 7L12 12L19 7L21 18H3Z"/></svg>`;
-        const SVG_BOMB = `<svg viewBox="0 0 24 24" fill="#ef4444"><circle cx="12" cy="13" r="7"/><path d="M12 6V2M15 4L17 2" stroke="#fbbf24" stroke-width="2"/></svg>`;
+        // ================= ИМЯ ФАЙЛА КАРТИНКИ ЗВЕЗДЫ В GITHUB =================
+        const STAR_IMAGE_FILE = "star.png";
 
-        // Твои 7 ракет из репозитория GitHub
-        const ROCKETS = ["r1.png", "r2.png", "r3.png", "r4.png", "r5.png", "r6.png", "r9.png", "r10.png", "r11.png", "r12.png", "r13.png", "r14.png"];
+        function fallbackStarSvg(size = 15) {
+            return `<svg class="tg-star-ico" width="${size}" height="${size}" viewBox="0 0 100 100" fill="none">
+                <defs>
+                    <linearGradient id="tgStarMain" x1="12" y1="20" x2="90" y2="85" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#FFE600"/>
+                        <stop offset="55%" stop-color="#FFCA00"/>
+                        <stop offset="100%" stop-color="#F59E0B"/>
+                    </linearGradient>
+                    <linearGradient id="tgStarShade" x1="50" y1="10" x2="78" y2="95" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#F59E0B"/>
+                        <stop offset="100%" stop-color="#B45309"/>
+                    </linearGradient>
+                </defs>
+                <path d="M50 6C53.2 6 56.1 7.8 57.5 10.7L68.3 32.6L92.4 36.1C95.6 36.6 98.2 38.8 99.2 41.9C100.2 45 99.4 48.3 97.1 50.6L79.6 67.6L83.8 91.6C84.3 94.8 83 98 80.4 99.9C77.8 101.8 74.3 102.1 71.4 100.6L50 89.3L28.6 100.6C25.7 102.1 22.2 101.8 19.6 99.9C17 98 15.7 94.8 16.2 91.6L20.4 67.6L2.9 50.6C0.6 48.3 -0.2 45 0.8 41.9C1.8 38.8 4.4 36.6 7.6 36.1L31.7 32.6L42.5 10.7C43.9 7.8 46.8 6 50 6Z" fill="url(#tgStarShade)"/>
+                <path d="M50 6C53.2 6 56.1 7.8 57.5 10.7L68.3 32.6L92.4 36.1C95.6 36.6 98.2 38.8 99.2 41.9C100.2 45 99.4 48.3 97.1 50.6L74.5 72.5C63.5 81 51.5 88.2 38.5 95.3L28.6 100.6C25.7 102.1 22.2 101.8 19.6 99.9C17 98 15.7 94.8 16.2 91.6L20.4 67.6C21.2 63.1 25.1 59.5 29.5 57.5L51.8 47.4C53.4 46.6 53.1 44.2 51.3 44.4L23.5 48.1C16.2 49.1 8.8 46.6 3.6 41.4L2.9 50.6C0.6 48.3 -0.2 45 0.8 41.9C1.8 38.8 4.4 36.6 7.6 36.1L31.7 32.6L42.5 10.7C43.9 7.8 46.8 6 50 6Z" fill="url(#tgStarMain)"/>
+            </svg>`;
+        }
+
+        let isCustomStarLoaded = false;
+        const starProbe = new Image();
+        starProbe.onload = () => {
+            isCustomStarLoaded = true;
+            refreshAllStarSlots();
+        };
+        starProbe.src = STAR_IMAGE_FILE;
+
+        function starHtml(size = 15) {
+            if (isCustomStarLoaded) {
+                return `<img class="tg-star-ico" src="${STAR_IMAGE_FILE}" width="${size}" height="${size}" alt="star">`;
+            }
+            return fallbackStarSvg(size);
+        }
+
+        function refreshAllStarSlots() {
+            document.querySelectorAll('.star-slot').forEach(slot => {
+                const size = parseInt(slot.dataset.size || '15', 10);
+                slot.innerHTML = starHtml(size);
+            });
+            if (typeof syncPayBtnText === 'function') syncPayBtnText();
+            if (typeof updateRocketButtonUI === 'function') updateRocketButtonUI();
+            if (typeof syncMinesBtnText === 'function') syncMinesBtnText();
+            if (typeof renderPlayerBets === 'function') renderPlayerBets();
+        }
+        refreshAllStarSlots();
+
+        // ================= ПУЛ РАКЕТ (15 PNG + 6 ЦВЕТНЫХ SVG-ЗАПАСОК) =================
+        function buildColoredRocketSvg(bodyColor, noseColor, finColor, windowColor) {
+            return `<svg viewBox="0 0 120 120" fill="none">
+                <path d="M24 96C16 90 22 76 32 72L48 88C44 98 30 104 24 96Z" fill="#f59e0b"/>
+                <path d="M28 92C23 88 26 80 32 78L42 88C40 94 32 97 28 92Z" fill="#fde047"/>
+                <path d="M38 62L22 66L34 82L48 74Z" fill="${finColor}"/>
+                <path d="M58 82L54 98L38 86L46 72Z" fill="${finColor}"/>
+                <path d="M40 72C40 48 64 24 94 22C92 52 68 76 44 76L40 72Z" fill="${bodyColor}"/>
+                <path d="M74 26C81 24 88 22 94 22C94 28 92 35 90 42L74 26Z" fill="${noseColor}"/>
+                <circle cx="67" cy="49" r="10.5" fill="#0f172a" stroke="#cbd5e1" stroke-width="3"/>
+                <circle cx="65" cy="47" r="4" fill="${windowColor}"/>
+            </svg>`;
+        }
+
+        const SVG_ROCKET_VARIANTS = [
+            buildColoredRocketSvg("#f8fafc", "#f43f5e", "#e11d48", "#38bdf8"),
+            buildColoredRocketSvg("#e0e7ff", "#8b5cf6", "#6d28d9", "#22d3ee"),
+            buildColoredRocketSvg("#fef9c3", "#f59e0b", "#d97706", "#ef4444"),
+            buildColoredRocketSvg("#dcfce7", "#10b981", "#059669", "#fde047"),
+            buildColoredRocketSvg("#dbeafe", "#2563eb", "#1d4ed8", "#38bdf8"),
+            buildColoredRocketSvg("#ffe4e6", "#fb7185", "#be123c", "#facc15")
+        ];
+
+        const ROCKETS = Array.from({ length: 15 }, (_, i) => `r${i + 1}.png`);
+
+        function getRandomSvgRocket() {
+            return SVG_ROCKET_VARIANTS[Math.floor(Math.random() * SVG_ROCKET_VARIANTS.length)];
+        }
 
         function setRandomRocketArt(containerEl) {
             const file = ROCKETS[Math.floor(Math.random() * ROCKETS.length)];
             const img = document.createElement('img');
             img.src = file;
-            img.onerror = () => { containerEl.innerHTML = SVG_ROCKET_FALLBACK; };
+            img.onerror = () => { containerEl.innerHTML = getRandomSvgRocket(); };
             containerEl.innerHTML = '';
             containerEl.appendChild(img);
         }
 
         const bannerImg = document.getElementById('bannerRocketImg');
         bannerImg.src = ROCKETS[Math.floor(Math.random() * ROCKETS.length)];
-        setRandomRocketArt(document.getElementById('rocketShip'));
+        bannerImg.onerror = function() {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'banner-art';
+            wrapper.innerHTML = getRandomSvgRocket();
+            this.replaceWith(wrapper);
+        };
+
+        const SVG_DIAMOND = `<svg viewBox="0 0 24 24" fill="#38bdf8"><polygon points="12,2 21,9 12,22 3,9"/></svg>`;
+        const SVG_CROWN = `<svg viewBox="0 0 24 24" fill="#a855f7"><path d="M3 18L5 7L12 12L19 7L21 18H3Z"/></svg>`;
+        const SVG_BOMB = `<svg viewBox="0 0 24 24" fill="#ef4444"><circle cx="12" cy="13" r="7"/><path d="M12 6V2M15 4L17 2" stroke="#fbbf24" stroke-width="2"/></svg>`;
 
         const tg = window.Telegram.WebApp;
         tg.ready();
@@ -1029,12 +1145,92 @@
         const BOT_USERNAME = "LuxyWinbot";
         const user = tg.initDataUnsafe?.user;
         const myName = user ? user.first_name : "Ты (Игрок)";
-        if (user) {
-            if (user.photo_url) {
-                document.getElementById('userAvatar').innerHTML = `<img src="${user.photo_url}">`;
-            } else {
-                document.getElementById('userAvatar').innerText = user.first_name[0].toUpperCase();
+        const myPhotoUrl = user?.photo_url || null;
+
+        function setupUserAvatar() {
+            const avaEl = document.getElementById('userAvatar');
+            const initial = myName[0].toUpperCase();
+            if (user) {
+                document.getElementById('userNameLabel').innerText = myName;
             }
+            if (myPhotoUrl) {
+                const img = document.createElement('img');
+                img.src = myPhotoUrl;
+                img.onerror = () => { avaEl.innerText = initial; };
+                avaEl.innerHTML = '';
+                avaEl.appendChild(img);
+            } else {
+                avaEl.innerText = initial;
+            }
+        }
+        setupUserAvatar();
+
+        // ================= ГЕНЕРАТОР УНИКАЛЬНЫХ НИКНЕЙМОВ И АВАТАРОК =================
+        const NICK_BASES = [
+            "Alex", "Vlad", "Maks", "Dima", "Artem", "Sanya", "Nazar", "Denys", "Bogdan", "Kira",
+            "Alina", "Lera", "Misha", "Egor", "Stas", "Taras", "Oleg", "Yura", "Gleb", "Rostik",
+            "Zahar", "Timur", "Mark", "Lev", "Danil", "Vanya", "Kostya", "Ruslan", "Roma", "Ilya",
+            "Ghost", "Shadow", "Viper", "Storm", "Blaze", "Neon", "Frost", "Phoenix", "Apex", "Nova",
+            "King", "Lucky", "Sniper", "Wolf", "Tiger", "Falcon", "Drago", "Joker", "Flash", "Zeus",
+            "Вова", "Саня", "Димон", "Макс", "Артем", "Влад", "Кирилл", "Богдан", "Даня", "Никита",
+            "Алина", "Катя", "Даша", "Соня", "Лера", "Миша", "Рома", "Тимур", "Стас", "Жека"
+        ];
+        const NICK_PREFIXES = ["", "", "", "Mr_", "The", "Pro_", "Real", "xX_", "itz_", "Top_", "VIP_", "Dark", "Sky"];
+        const NICK_SUFFIXES = [
+            "", "_777", "_UA", "_Pro", "_Star", "_Win", "_GG", "_X", "_Top", "_01", "_99",
+            "_Bet", "_King", "_Luck", "24", "88", "_Play", "_VIP", "_Boss", "_Sky", "_Fox"
+        ];
+
+        const AVATAR_PALETTES = [
+            ["#6366f1", "#4338ca"], ["#ec4899", "#be185d"], ["#f59e0b", "#b45309"],
+            ["#10b981", "#047857"], ["#3b82f6", "#1d4ed8"], ["#8b5cf6", "#6d28d9"],
+            ["#f43f5e", "#be123c"], ["#14b8a6", "#0f766e"], ["#f97316", "#c2410c"],
+            ["#06b6d4", "#0e7490"], ["#84cc16", "#4d7c0f"], ["#a855f7", "#7e22ce"]
+        ];
+
+        function generateRandomNickname(usedSet) {
+            for (let attempt = 0; attempt < 25; attempt++) {
+                const base = NICK_BASES[Math.floor(Math.random() * NICK_BASES.length)];
+                const usePrefix = Math.random() < 0.28;
+                const prefix = usePrefix ? NICK_PREFIXES[Math.floor(Math.random() * NICK_PREFIXES.length)] : "";
+                let suffix = NICK_SUFFIXES[Math.floor(Math.random() * NICK_SUFFIXES.length)];
+                if (!prefix && !suffix && Math.random() < 0.5) {
+                    suffix = "_" + (10 + Math.floor(Math.random() * 89));
+                }
+                const nick = `${prefix}${base}${suffix}`;
+                if (!usedSet.has(nick)) {
+                    usedSet.add(nick);
+                    return nick;
+                }
+            }
+            const fallback = `Player_${100 + Math.floor(Math.random() * 899)}`;
+            usedSet.add(fallback);
+            return fallback;
+        }
+
+        function generateRandomAvatarUri(nick) {
+            const cleanLetter = nick.replace(/^[^a-zA-Zа-яА-Я0-9]+/, '')[0]?.toUpperCase() || "P";
+            const [c1, c2] = AVATAR_PALETTES[Math.floor(Math.random() * AVATAR_PALETTES.length)];
+            const styleType = Math.floor(Math.random() * 4);
+
+            let decor = "";
+            if (styleType === 0) {
+                decor = `<circle cx="32" cy="8" r="14" fill="#ffffff" fill-opacity="0.16"/><circle cx="8" cy="34" r="10" fill="#000000" fill-opacity="0.15"/>`;
+            } else if (styleType === 1) {
+                decor = `<rect x="3" y="3" width="34" height="34" rx="10" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.5"/>`;
+            } else if (styleType === 2) {
+                decor = `<polygon points="0,0 40,0 0,40" fill="#ffffff" fill-opacity="0.12"/>`;
+            } else {
+                decor = `<circle cx="20" cy="20" r="15" fill="none" stroke="#fde047" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+            }
+
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+                <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+                <rect width="40" height="40" rx="12" fill="url(#g)"/>
+                ${decor}
+                <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="800" font-size="17">${cleanLetter}</text>
+            </svg>`;
+            return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
         }
 
         // Баланс
@@ -1082,12 +1278,16 @@
         }
         function syncPayBtnText() {
             const val = parseInt(document.getElementById('starAmountInput').value || '0', 10);
-            document.getElementById('confirmPayBtn').innerText = val > 0 ? `Оплатить ${val} ⭐️` : 'Введи сумму';
+            document.getElementById('confirmPayBtn').innerHTML = val > 0
+                ? `Оплатить ${val} ${starHtml(16)}`
+                : 'Введи сумму';
         }
+        syncPayBtnText();
+
         function buyCustomStars() {
             const amount = parseInt(document.getElementById('starAmountInput').value || '0', 10);
             if (amount < 1) {
-                tg.showAlert("Минимальная сумма пополнения — 1 ⭐️");
+                tg.showAlert("Минимальная сумма пополнения — 1 звезда");
                 return;
             }
             tg.openTelegramLink(`https://t.me/${BOT_USERNAME}?start=pay_${amount}`);
@@ -1099,18 +1299,18 @@
         }
 
         // Live-лента сверху
-        const livePool = [
-            { svg: SVG_STAR, val: "15⭐️" },
-            { svg: SVG_DIAMOND, val: "40⭐️" },
-            { svg: SVG_CROWN, val: "100⭐️" },
-            { svg: SVG_STAR, val: "x4.2" }
-        ];
         function pushLiveItem() {
             const track = document.getElementById('liveTrack');
-            const item = livePool[Math.floor(Math.random() * livePool.length)];
+            const pool = [
+                { icon: starHtml(26), val: `15 ${starHtml(10)}` },
+                { icon: SVG_DIAMOND, val: `40 ${starHtml(10)}` },
+                { icon: SVG_CROWN, val: `100 ${starHtml(10)}` },
+                { icon: starHtml(26), val: "x4.2" }
+            ];
+            const item = pool[Math.floor(Math.random() * pool.length)];
             const div = document.createElement('div');
             div.className = 'live-item';
-            div.innerHTML = `${item.svg}<span>${item.val}</span>`;
+            div.innerHTML = `${item.icon}<span>${item.val}</span>`;
             track.prepend(div);
             if (track.children.length > 7) track.lastChild.remove();
         }
@@ -1159,10 +1359,10 @@
         const shipEl = document.getElementById('rocketShip');
 
         let cw = 320, ch = 215;
-        let flightProgress = 0; // 0..1
-        let isCrashed = false;
+        let flightProgress = 0;
         let explosionParticles = [];
         let shockwaveRadius = 0;
+        let lastCrashPt = { x: 160, y: 110 };
         let stars = [];
 
         function initStars() {
@@ -1196,7 +1396,7 @@
             explosionParticles = [];
             shockwaveRadius = 6;
             const colors = ['#ff4d4d', '#ff9f1c', '#fde047', '#ffffff', '#f43f5e'];
-            for (let i = 0; i < 42; i++) {
+            for (let i = 0; i < 45; i++) {
                 const angle = Math.random() * Math.PI * 2;
                 const speed = 1.5 + Math.random() * 5.5;
                 explosionParticles.push({
@@ -1212,7 +1412,6 @@
         }
 
         function getCurvePoint(t) {
-            // Плавная дуга от левого нижнего угла к центру-верху (как на скринах)
             const startX = 24;
             const startY = ch - 26;
             const endX = cw * 0.54;
@@ -1223,11 +1422,336 @@
             return { x, y };
         }
 
+        // ================= ПЛАВНЫЙ ОНЛАЙН И ЦИКЛ РАУНДА (10 СЕК ОТСЧЁТ) =================
+        const WAIT_DURATION_SEC = 10.0;
+        let smoothOnlineCount = 26 + Math.floor(Math.random() * 10);
+        let onlineDriftDirection = 1;
+
+        function updateSmoothOnline() {
+            if (Math.random() < 0.25) onlineDriftDirection *= -1;
+            const step = Math.random() < 0.78 ? 1 : 2;
+            smoothOnlineCount += step * onlineDriftDirection;
+
+            if (smoothOnlineCount > 46) { smoothOnlineCount = 45; onlineDriftDirection = -1; }
+            if (smoothOnlineCount < 18) { smoothOnlineCount = 19; onlineDriftDirection = 1; }
+
+            document.getElementById('rocketOnlineBadge').innerText = `${smoothOnlineCount} в игре`;
+        }
+        updateSmoothOnline();
+        setInterval(updateSmoothOnline, 1800);
+
+        let gamePhase = 'waiting'; // 'waiting' (10с приём ставок) | 'flying' (полёт, ставки закрыты) | 'crashed' (раунд завершён)
+        let rMult = 1.00;
+        let rCrash = 2.00;
+        let waitTimeLeft = WAIT_DURATION_SEC;
+        let roundTransitionTimer = null;
+
+        let rBet = 1;
+        let myActiveBet = null;
+        let roundPlayers = [];
+        let usedNicksInRound = new Set();
+
+        function pickRealisticStake() {
+            const r = Math.random();
+            if (r < 0.35) return [1, 2, 3, 5][Math.floor(Math.random() * 4)];
+            if (r < 0.72) return [10, 15, 20, 25][Math.floor(Math.random() * 4)];
+            if (r < 0.92) return [35, 50, 75, 100][Math.floor(Math.random() * 4)];
+            return [150, 200, 250][Math.floor(Math.random() * 3)];
+        }
+
+        function createGeneratedBot(idx, alreadyFlyingMult = null) {
+            const nick = generateRandomNickname(usedNicksInRound);
+            let status = 'playing';
+            let cashMult = null;
+            const targetMult = +(1.15 + Math.pow(Math.random(), 1.35) * 4.2).toFixed(2);
+
+            if (alreadyFlyingMult !== null && targetMult <= alreadyFlyingMult) {
+                status = 'cashed';
+                cashMult = targetMult;
+            }
+
+            return {
+                id: `bot_${Date.now()}_${idx}_${Math.random()}`,
+                name: nick,
+                avatarUrl: generateRandomAvatarUri(nick),
+                stake: pickRealisticStake(),
+                targetMult,
+                status,
+                cashMult,
+                isMe: false
+            };
+        }
+
+        function seedInitialBots(alreadyFlyingMult = null) {
+            usedNicksInRound = new Set();
+            roundPlayers = [];
+            const initialCount = 7 + Math.floor(Math.random() * 5);
+            for (let i = 0; i < initialCount; i++) {
+                roundPlayers.push(createGeneratedBot(i, alreadyFlyingMult));
+            }
+        }
+
+        function addRandomBotDuringWait() {
+            if (gamePhase !== 'waiting' || roundPlayers.length >= 16) return;
+            roundPlayers.unshift(createGeneratedBot(roundPlayers.length));
+            renderPlayerBets();
+        }
+
+        function renderPlayerBets() {
+            const list = document.getElementById('playerBetList');
+            const allEntries = [];
+
+            if (myActiveBet) {
+                allEntries.push({
+                    id: 'me',
+                    name: myName,
+                    avatarUrl: myPhotoUrl || generateRandomAvatarUri(myName),
+                    stake: myActiveBet.stake,
+                    status: myActiveBet.status,
+                    cashMult: myActiveBet.cashMult,
+                    isMe: true
+                });
+            }
+            allEntries.push(...roundPlayers);
+
+            const totalBank = allEntries.reduce((sum, p) => sum + p.stake, 0);
+            document.getElementById('activeBetsCount').innerText = allEntries.length;
+            document.getElementById('roundBankTotal').innerHTML = `${totalBank} ${starHtml(13)}`;
+
+            list.innerHTML = allEntries.map(p => {
+                let rowClass = 'player-bet-row';
+                if (p.isMe) rowClass += ' me';
+                if (p.status === 'cashed') rowClass += ' cashed';
+                if (p.status === 'lost') rowClass += ' lost';
+
+                let statusHtml = gamePhase === 'waiting' ? 'Приём ставки' : 'В полёте...';
+                if (p.status === 'cashed') {
+                    const winSum = Math.round(p.stake * p.cashMult);
+                    statusHtml = `x${p.cashMult.toFixed(2)} (+${winSum} ${starHtml(12)})`;
+                } else if (p.status === 'lost') {
+                    statusHtml = 'Сгорело';
+                }
+
+                return `
+                    <div class="${rowClass}">
+                        <div class="p-info">
+                            <div class="p-ava"><img src="${p.avatarUrl}" alt="ava"></div>
+                            <div>
+                                <div class="p-name">${p.name} ${p.isMe ? '(Вы)' : ''}</div>
+                                <div class="p-stake">Ставка: ${p.stake} ${starHtml(11)}</div>
+                            </div>
+                        </div>
+                        <div class="p-status">${statusHtml}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateRocketButtonUI() {
+            const btn = document.getElementById('rocketBtn');
+            btn.classList.remove('win-state', 'queued-state', 'locked-state');
+            btn.disabled = false;
+
+            if (gamePhase === 'flying') {
+                if (myActiveBet && myActiveBet.status === 'playing') {
+                    btn.classList.add('win-state');
+                    btn.innerHTML = `ЗАБРАТЬ ${Math.round(myActiveBet.stake * rMult)} ${starHtml(16)}`;
+                } else {
+                    btn.classList.add('locked-state');
+                    btn.disabled = true;
+                    btn.innerText = 'Раунд идёт — ставки закрыты';
+                }
+            } else if (gamePhase === 'crashed') {
+                btn.classList.add('locked-state');
+                btn.disabled = true;
+                btn.innerText = 'Раунд завершён — ждём старт';
+            } else {
+                // Фаза ожидания (10 секунд): можно поставить ставку до истечения таймера
+                if (myActiveBet) {
+                    btn.classList.add('queued-state');
+                    btn.disabled = true;
+                    btn.innerHTML = `Ставка принята (${myActiveBet.stake} ${starHtml(15)}) • ${Math.max(0, waitTimeLeft).toFixed(1)}с`;
+                } else {
+                    btn.innerHTML = `Поставить ${rBet} ${starHtml(15)} (${Math.max(0, waitTimeLeft).toFixed(1)}с)`;
+                }
+            }
+        }
+
+        function setRocketBet(v, b) {
+            rBet = v;
+            document.querySelectorAll('#rocketBets .bet-chip').forEach(c => c.classList.remove('active'));
+            b.classList.add('active');
+            updateRocketButtonUI();
+        }
+
+        function handleRocketAction() {
+            // Забрать выигрыш во время полёта
+            if (gamePhase === 'flying' && myActiveBet && myActiveBet.status === 'playing') {
+                const win = Math.round(myActiveBet.stake * rMult);
+                updateBalance(balance + win);
+                myActiveBet.status = 'cashed';
+                myActiveBet.cashMult = rMult;
+                renderPlayerBets();
+                updateRocketButtonUI();
+
+                document.getElementById('rocketStatus').innerHTML = `Вы забрали +${win} ${starHtml(12)} на x${rMult.toFixed(2)}!`;
+                tg.HapticFeedback?.notificationOccurred('success');
+                return;
+            }
+
+            // Поставить ставку можно только в течение 10-секундного отсчёта до старта
+            if (gamePhase === 'waiting' && !myActiveBet && waitTimeLeft > 0) {
+                if (balance < rBet) { openTopup(); return; }
+                updateBalance(balance - rBet);
+                myActiveBet = { stake: rBet, status: 'playing', cashMult: null };
+                renderPlayerBets();
+                updateRocketButtonUI();
+                tg.HapticFeedback?.selectionChanged();
+            }
+        }
+
+        function startWaitingPhase() {
+            if (roundTransitionTimer) {
+                clearTimeout(roundTransitionTimer);
+                roundTransitionTimer = null;
+            }
+            gamePhase = 'waiting';
+            waitTimeLeft = WAIT_DURATION_SEC;
+            rMult = 1.00;
+            flightProgress = 0;
+            myActiveBet = null;
+
+            setRandomRocketArt(shipEl);
+            shipEl.style.opacity = '1';
+            seedInitialBots(null);
+
+            document.getElementById('rocketMult').style.color = '#fff';
+            document.getElementById('rocketMult').innerText = '1.00x';
+            document.getElementById('rocketStatus').innerText = `До начала раунда: ${waitTimeLeft.toFixed(1)} сек (можно сделать ставку)`;
+            document.getElementById('homeRocketMult').innerText = `Старт ${waitTimeLeft.toFixed(0)}с`;
+            renderPlayerBets();
+            updateRocketButtonUI();
+        }
+
+        function startFlyingPhase(initialMult = 1.00, existingBotsSeeded = false) {
+            if (roundTransitionTimer) {
+                clearTimeout(roundTransitionTimer);
+                roundTransitionTimer = null;
+            }
+            gamePhase = 'flying';
+            waitTimeLeft = 0;
+            rMult = initialMult;
+            rCrash = Math.random() < 0.16
+                ? +(1.08 + Math.random() * 0.25).toFixed(2)
+                : +Math.min(18, Math.max(initialMult + 0.45, 0.96 / (1 - Math.random()))).toFixed(2);
+
+            if (!existingBotsSeeded) {
+                seedInitialBots(initialMult > 1.01 ? initialMult : null);
+            }
+
+            flightProgress = Math.min(0.85, (rMult - 1) / 3.5);
+            document.getElementById('rocketMult').style.color = '#fff';
+            document.getElementById('rocketMult').innerText = `${rMult.toFixed(2)}x`;
+            document.getElementById('rocketStatus').innerText = 'Раунд начался — ставки на этот полёт закрыты';
+            document.getElementById('homeRocketMult').innerText = `${rMult.toFixed(2)}x`;
+            renderPlayerBets();
+            updateRocketButtonUI();
+        }
+
+        function triggerCrashPhase(crashValue = null, isInitialCompletedView = false) {
+            if (roundTransitionTimer) {
+                clearTimeout(roundTransitionTimer);
+                roundTransitionTimer = null;
+            }
+            gamePhase = 'crashed';
+            waitTimeLeft = 0;
+
+            if (crashValue !== null) {
+                rCrash = crashValue;
+                rMult = crashValue;
+                seedInitialBots(null);
+            }
+
+            flightProgress = Math.min(0.85, Math.max(0.25, (rCrash - 1) / 3.5));
+            lastCrashPt = getCurvePoint(flightProgress);
+            shipEl.style.opacity = '0';
+            spawnExplosion(lastCrashPt.x + 12, lastCrashPt.y - 24);
+
+            if (!isInitialCompletedView) {
+                addRocketHistory(rCrash);
+            }
+
+            document.getElementById('rocketMult').innerText = `${rCrash.toFixed(2)}x`;
+            document.getElementById('rocketMult').style.color = 'var(--lose)';
+            document.getElementById('homeRocketMult').innerText = `💥 ${rCrash.toFixed(2)}x`;
+            document.getElementById('rocketStatus').innerText = '💥 Раунд завершён! Скоро новый отсчёт 10 сек';
+
+            if (myActiveBet && myActiveBet.status === 'playing') {
+                myActiveBet.status = 'lost';
+                tg.HapticFeedback?.notificationOccurred('error');
+            }
+            roundPlayers.forEach(p => {
+                if (p.status === 'playing') p.status = 'lost';
+            });
+
+            renderPlayerBets();
+            updateRocketButtonUI();
+
+            roundTransitionTimer = setTimeout(startWaitingPhase, 2800);
+        }
+
+        setInterval(() => {
+            if (gamePhase === 'waiting') {
+                waitTimeLeft = Math.max(0, +(waitTimeLeft - 0.1).toFixed(1));
+                if (Math.random() < 0.18) addRandomBotDuringWait();
+
+                document.getElementById('rocketStatus').innerText = `До начала раунда: ${waitTimeLeft.toFixed(1)} сек (можно сделать ставку)`;
+                document.getElementById('homeRocketMult').innerText = `Старт ${Math.ceil(waitTimeLeft)}с`;
+                updateRocketButtonUI();
+
+                if (waitTimeLeft <= 0) {
+                    startFlyingPhase(1.00, true);
+                }
+            } else if (gamePhase === 'flying') {
+                rMult += 0.018 + rMult * 0.011;
+                document.getElementById('homeRocketMult').innerText = `${rMult.toFixed(2)}x`;
+
+                let changed = false;
+                roundPlayers.forEach(p => {
+                    if (p.status === 'playing' && rMult >= p.targetMult) {
+                        p.status = 'cashed';
+                        p.cashMult = p.targetMult;
+                        changed = true;
+                    }
+                });
+                if (changed) renderPlayerBets();
+
+                if (rMult >= rCrash) {
+                    triggerCrashPhase();
+                } else {
+                    document.getElementById('rocketMult').innerText = `${rMult.toFixed(2)}x`;
+                    updateRocketButtonUI();
+                }
+            }
+        }, 100);
+
+        // При входе открываем либо уже начатый раунд, либо уже законченный раунд
+        (function initLiveRocketOnEntry() {
+            setRandomRocketArt(shipEl);
+            if (Math.random() < 0.55) {
+                const startM = +(1.18 + Math.random() * 1.15).toFixed(2);
+                startFlyingPhase(startM, false);
+            } else {
+                const finishedX = +(1.25 + Math.random() * 2.85).toFixed(2);
+                triggerCrashPhase(finishedX, true);
+            }
+        })();
+
+        // Отрисовка сцены 60 FPS
         function animateRocketScene() {
             ctx.clearRect(0, 0, cw, ch);
 
-            // 1. Фоновые звёзды (ускоряются в полёте)
-            const speedMult = rRun ? 3.2 : 0.7;
+            const speedMult = gamePhase === 'flying' ? 3.2 : 0.7;
             stars.forEach(s => {
                 s.x -= s.speed * speedMult;
                 s.y += s.speed * speedMult * 0.45;
@@ -1240,9 +1764,8 @@
                 ctx.fill();
             });
 
-            // 2. Линия взлёта (светящаяся неоновая дуга)
-            if (rRun || isCrashed) {
-                const targetT = rRun ? Math.min(1, (rMult - 1) / 3.5) : flightProgress;
+            if (gamePhase === 'flying' || gamePhase === 'crashed') {
+                const targetT = gamePhase === 'flying' ? Math.min(1, (rMult - 1) / 3.5) : flightProgress;
                 flightProgress += (targetT - flightProgress) * 0.14;
 
                 const startPt = getCurvePoint(0);
@@ -1250,7 +1773,6 @@
                 const ctrlX = startPt.x + (tipPt.x - startPt.x) * 0.55;
                 const ctrlY = startPt.y + 8;
 
-                // Свечение под линией
                 ctx.save();
                 ctx.beginPath();
                 ctx.moveTo(startPt.x, startPt.y);
@@ -1258,7 +1780,7 @@
                 ctx.lineWidth = 5;
                 ctx.lineCap = 'round';
 
-                if (isCrashed) {
+                if (gamePhase === 'crashed') {
                     ctx.strokeStyle = '#ef4444';
                     ctx.shadowColor = '#ef4444';
                 } else {
@@ -1273,8 +1795,7 @@
                 ctx.stroke();
                 ctx.restore();
 
-                // Светящаяся точка на конце линии
-                if (!isCrashed) {
+                if (gamePhase === 'flying') {
                     ctx.save();
                     ctx.beginPath();
                     ctx.arc(tipPt.x, tipPt.y, 4.5, 0, Math.PI * 2);
@@ -1283,25 +1804,20 @@
                     ctx.shadowBlur = 12;
                     ctx.fill();
                     ctx.restore();
-                }
 
-                // Позиционируем саму картинку ракеты над кончиком дуги
-                if (!isCrashed) {
                     const wobbleY = Math.sin(Date.now() * 0.009) * 3.5;
                     const angleDeg = -12 - flightProgress * 22;
                     shipEl.style.opacity = '1';
                     shipEl.style.transform = `translate(${tipPt.x - 18}px, ${tipPt.y - 54 + wobbleY}px) rotate(${angleDeg}deg)`;
                 }
             } else {
-                // В режиме ожидания ракета плавно парит в центре-низу
                 const idleX = cw * 0.5 - 34;
                 const idleY = ch * 0.52 + Math.sin(Date.now() * 0.005) * 4;
                 shipEl.style.opacity = '1';
                 shipEl.style.transform = `translate(${idleX}px, ${idleY}px) rotate(-8deg)`;
             }
 
-            // 3. Анимация взрыва при сгорании ставки
-            if (isCrashed) {
+            if (gamePhase === 'crashed') {
                 if (shockwaveRadius < 85) {
                     shockwaveRadius += 4.2;
                     ctx.save();
@@ -1317,7 +1833,7 @@
                     if (p.life <= 0) return;
                     p.x += p.vx;
                     p.y += p.vy;
-                    p.vy += 0.08; // лёгкая гравитация искр
+                    p.vy += 0.08;
                     p.life -= p.decay;
 
                     ctx.save();
@@ -1334,194 +1850,30 @@
 
             requestAnimationFrame(animateRocketScene);
         }
-
-        let lastCrashPt = { x: 160, y: 110 };
         requestAnimationFrame(animateRocketScene);
-
-        // ================= ИГРОВАЯ ЛОГИКА РАКЕТКИ + ИГРОКИ =================
-        let rBet = 1, rRun = false, rMult = 1.0, rCrash = 1.0, rTimer = null;
-        let roundPlayers = [];
-
-        const BOT_PROFILES = [
-            { name: "Alex_Star", color: "#6366f1" },
-            { name: "Vlad_UA", color: "#ec4899" },
-            { name: "CryptoKing", color: "#f59e0b" },
-            { name: "Maks_777", color: "#10b981" },
-            { name: "Dima_Win", color: "#3b82f6" },
-            { name: "Sanya_Pro", color: "#8b5cf6" },
-            { name: "Artem_X", color: "#f43f5e" },
-            { name: "Kira_Star", color: "#14b8a6" }
-        ];
-
-        function generateRoundPlayers(includeMe = false) {
-            const shuffled = [...BOT_PROFILES].sort(() => Math.random() - 0.5);
-            const count = 4 + Math.floor(Math.random() * 4);
-            const stakes = [1, 2, 5, 10, 15, 25, 50];
-
-            roundPlayers = shuffled.slice(0, count).map((p, idx) => ({
-                id: `bot_${idx}`,
-                name: p.name,
-                color: p.color,
-                stake: stakes[Math.floor(Math.random() * stakes.length)],
-                targetMult: +(1.15 + Math.random() * 2.8).toFixed(2),
-                status: 'playing',
-                cashMult: null,
-                isMe: false
-            }));
-
-            if (includeMe) {
-                roundPlayers.unshift({
-                    id: 'me',
-                    name: myName,
-                    color: '#8b5cf6',
-                    stake: rBet,
-                    targetMult: null,
-                    status: 'playing',
-                    cashMult: null,
-                    isMe: true
-                });
-            }
-            renderPlayerBets();
-        }
-
-        function renderPlayerBets() {
-            const list = document.getElementById('playerBetList');
-            const totalBank = roundPlayers.reduce((sum, p) => sum + p.stake, 0);
-            document.getElementById('activeBetsCount').innerText = roundPlayers.length;
-            document.getElementById('roundBankTotal').innerText = `${totalBank} ⭐️`;
-
-            list.innerHTML = roundPlayers.map(p => {
-                let rowClass = 'player-bet-row';
-                if (p.isMe) rowClass += ' me';
-                if (p.status === 'cashed') rowClass += ' cashed';
-                if (p.status === 'lost') rowClass += ' lost';
-
-                let statusText = 'В полёте...';
-                if (p.status === 'cashed') {
-                    const winSum = Math.round(p.stake * p.cashMult);
-                    statusText = `x${p.cashMult.toFixed(2)} (+${winSum} ⭐️)`;
-                } else if (p.status === 'lost') {
-                    statusText = 'Сгорело';
-                }
-
-                return `
-                    <div class="${rowClass}">
-                        <div class="p-info">
-                            <div class="p-ava" style="background:${p.color}">${p.name[0].toUpperCase()}</div>
-                            <div>
-                                <div class="p-name">${p.name} ${p.isMe ? '(Вы)' : ''}</div>
-                                <div class="p-stake">Ставка: ${p.stake} ⭐️</div>
-                            </div>
-                        </div>
-                        <div class="p-status">${statusText}</div>
-                    </div>
-                `;
-            }).join('');
-        }
-        generateRoundPlayers(false);
-
-        function setRocketBet(v, b) {
-            if (rRun) return;
-            rBet = v;
-            document.querySelectorAll('#rocketBets .bet-chip').forEach(c => c.classList.remove('active'));
-            b.classList.add('active');
-            document.getElementById('rocketBtn').innerText = `Сделать ставку (${v} ⭐️)`;
-        }
-
-        function toggleRocket() {
-            const btn = document.getElementById('rocketBtn');
-            const multEl = document.getElementById('rocketMult');
-
-            // Забираем выигрыш в полёте
-            if (rRun) {
-                clearInterval(rTimer);
-                rRun = false;
-                const win = Math.round(rBet * rMult);
-                updateBalance(balance + win);
-                addRocketHistory(rMult);
-
-                const me = roundPlayers.find(p => p.isMe);
-                if (me) {
-                    me.status = 'cashed';
-                    me.cashMult = rMult;
-                }
-                renderPlayerBets();
-
-                multEl.style.color = 'var(--win)';
-                document.getElementById('rocketStatus').innerText = `Выигрыш: +${win} ⭐️!`;
-                btn.classList.remove('win-state');
-                btn.innerText = `Сделать ставку (${rBet} ⭐️)`;
-                tg.HapticFeedback?.notificationOccurred('success');
-                return;
-            }
-
-            if (balance < rBet) { openTopup(); return; }
-            updateBalance(balance - rBet);
-
-            // Новый старт
-            setRandomRocketArt(shipEl);
-            isCrashed = false;
-            flightProgress = 0.02;
-            generateRoundPlayers(true);
-
-            rRun = true;
-            rMult = 1.00;
-            rCrash = Math.random() < 0.14 ? 1.04 : Math.min(15, 0.95 / (1 - Math.random()));
-            multEl.style.color = '#fff';
-            document.getElementById('rocketStatus').innerText = 'Ракета набирает высоту...';
-            btn.classList.add('win-state');
-
-            rTimer = setInterval(() => {
-                rMult += 0.02 + rMult * 0.012;
-
-                let listChanged = false;
-                roundPlayers.forEach(p => {
-                    if (!p.isMe && p.status === 'playing' && rMult >= p.targetMult) {
-                        p.status = 'cashed';
-                        p.cashMult = p.targetMult;
-                        listChanged = true;
-                    }
-                });
-                if (listChanged) renderPlayerBets();
-
-                if (rMult >= rCrash) {
-                    clearInterval(rTimer);
-                    rRun = false;
-                    isCrashed = true;
-
-                    // Прячем ракету и запускаем взрыв в её текущих координатах
-                    lastCrashPt = getCurvePoint(flightProgress);
-                    shipEl.style.opacity = '0';
-                    spawnExplosion(lastCrashPt.x + 12, lastCrashPt.y - 24);
-                    addRocketHistory(rCrash);
-
-                    multEl.innerText = `${rCrash.toFixed(2)}x`;
-                    multEl.style.color = 'var(--lose)';
-                    document.getElementById('rocketStatus').innerText = '💥 Взрыв! Ставка сгорела';
-
-                    roundPlayers.forEach(p => {
-                        if (p.status === 'playing') p.status = 'lost';
-                    });
-                    renderPlayerBets();
-
-                    btn.classList.remove('win-state');
-                    btn.innerText = `Сделать ставку (${rBet} ⭐️)`;
-                    tg.HapticFeedback?.notificationOccurred('error');
-                } else {
-                    multEl.innerText = `${rMult.toFixed(2)}x`;
-                    btn.innerText = `ЗАБРАТЬ ${Math.round(rBet * rMult)} ⭐️`;
-                }
-            }, 80);
-        }
 
         // ================= MINES =================
         let mBet = 1, mActive = false, mBombs = [], mOpened = 0;
+
+        function syncMinesBtnText() {
+            const btn = document.getElementById('minesBtn');
+            if (!mActive) {
+                btn.innerHTML = `НАЧАТЬ ИГРУ (${mBet} ${starHtml(15)})`;
+            } else if (mOpened === 0) {
+                btn.innerText = 'ВЫБЕРИ КЛЕТКУ';
+            } else {
+                const mult = (1 + mOpened * 0.25).toFixed(2);
+                btn.innerHTML = `ЗАБРАТЬ ${Math.round(mBet * mult)} ${starHtml(16)}`;
+            }
+        }
+        syncMinesBtnText();
+
         function setMinesBet(v, b) {
             if (mActive) return;
             mBet = v;
             document.querySelectorAll('#minesBets .bet-chip').forEach(c => c.classList.remove('active'));
             b.classList.add('active');
-            document.getElementById('minesBtn').innerText = `НАЧАТЬ ИГРУ (${v} ⭐️)`;
+            syncMinesBtnText();
         }
         function renderMinesGrid() {
             const grid = document.getElementById('minesGrid');
@@ -1542,9 +1894,9 @@
                 updateBalance(balance + win);
                 mActive = false;
                 btn.classList.remove('win-state');
-                btn.innerText = `НАЧАТЬ ИГРУ (${mBet} ⭐️)`;
+                syncMinesBtnText();
                 tg.HapticFeedback?.notificationOccurred('success');
-                tg.showAlert(`Выигрыш: +${win} ⭐️!`);
+                tg.showAlert(`Выигрыш: +${win} звёзд!`);
                 return;
             }
             if (mActive) return;
@@ -1557,7 +1909,7 @@
             }
             document.getElementById('minesMult').innerText = '1.00x';
             btn.classList.add('win-state');
-            btn.innerText = 'ВЫБЕРИ КЛЕТКУ';
+            syncMinesBtnText();
             renderMinesGrid();
         }
         function clickMineCell(idx, cell) {
@@ -1568,7 +1920,7 @@
                 mActive = false;
                 const btn = document.getElementById('minesBtn');
                 btn.classList.remove('win-state');
-                btn.innerText = `НАЧАТЬ ИГРУ (${mBet} ⭐️)`;
+                syncMinesBtnText();
                 tg.HapticFeedback?.notificationOccurred('error');
             } else {
                 cell.classList.add('safe');
@@ -1576,7 +1928,7 @@
                 mOpened++;
                 const mult = (1 + mOpened * 0.25).toFixed(2);
                 document.getElementById('minesMult').innerText = `${mult}x`;
-                document.getElementById('minesBtn').innerText = `ЗАБРАТЬ ${Math.round(mBet * mult)} ⭐️`;
+                syncMinesBtnText();
                 tg.HapticFeedback?.selectionChanged();
             }
         }
@@ -1590,7 +1942,7 @@
             const win = rewards[Math.floor(Math.random() * rewards.length)];
             updateBalance(balance + win);
             tg.HapticFeedback?.notificationOccurred('success');
-            tg.showAlert(`Из кейса выпало: +${win} ⭐️!`);
+            tg.showAlert(`Из кейса выпало: +${win} звёзд!`);
         }
     </script>
 </body>
