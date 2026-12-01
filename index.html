@@ -1289,6 +1289,8 @@
             limited: "case_limited.png"
         };
 
+        let isRocketReady = false;
+
         function fallbackStarSvg(size = 15) {
             return `<svg class="tg-star-ico" width="${size}" height="${size}" viewBox="0 0 100 100" fill="none">
                 <defs>
@@ -1328,9 +1330,9 @@
                 slot.innerHTML = starHtml(size);
             });
             if (typeof syncPayBtnText === 'function') syncPayBtnText();
-            if (typeof updateRocketButtonUI === 'function') updateRocketButtonUI();
             if (typeof syncMinesBtnText === 'function') syncMinesBtnText();
-            if (typeof renderPlayerBets === 'function') renderPlayerBets();
+            if (isRocketReady && typeof updateRocketButtonUI === 'function') updateRocketButtonUI();
+            if (isRocketReady && typeof renderPlayerBets === 'function') renderPlayerBets();
         }
         refreshAllStarSlots();
 
@@ -1943,6 +1945,9 @@
 
             roundTransitionTimer = setTimeout(startWaitingPhase, 2800);
         }
+
+        isRocketReady = true;
+        refreshAllStarSlots();
 
         setInterval(() => {
             if (gamePhase === 'waiting') {
