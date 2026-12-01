@@ -1331,7 +1331,6 @@
 
         <div class="case-heading-title" id="caseDetailTitle">Winter Кейс</div>
 
-        <!-- Горизонтальная лента рулетки с маркером по центру -->
         <div class="reel-window" id="reelWindow">
             <div class="reel-center-marker"></div>
             <div class="reel-track" id="reelTrack"></div>
@@ -1339,10 +1338,8 @@
 
         <div class="case-result-banner" id="caseDetailResult"></div>
 
-        <!-- Главная кнопка действия (открыть или пополнить баланс) -->
         <button class="action-btn" id="caseDetailActionBtn" onclick="handleCaseDetailAction()"></button>
 
-        <!-- Коллекции в этом кейсе -->
         <div class="collections-section-title">
             <div class="collections-title-left">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2.2">
@@ -1444,7 +1441,7 @@
     </div>
 
     <script>
-        // ================= ИНИЦИАЛИЗАЦИЯ СОСТОЯНИЙ =================
+        // ================= КОНСТАНТЫ И БАЛАНС (ОБЪЯВЛЯЕМ ДО ВЫЗОВОВ ФУНКЦИЙ) =================
         const STAR_IMAGE_FILE = "star.png";
         const CASE_IMAGES = {
             free24: "case_free24.png",
@@ -1453,7 +1450,6 @@
             limited: "case_limited.png"
         };
 
-        // Файлы картинок предметов (NFT/гифтов) по аналогии с r1.png..r15.png
         const ITEM_IMAGES = {
             tamagotchi: "nft1.png",
             frostMitts: "nft2.png",
@@ -1483,50 +1479,6 @@
             cyberFox: `<svg viewBox="0 0 100 100" fill="none"><polygon points="24,24 40,42 26,56" fill="#f97316"/><polygon points="76,24 60,42 74,56" fill="#f97316"/><circle cx="50" cy="56" r="24" fill="#fb923c"/><circle cx="41" cy="54" r="3.5" fill="#0f172a"/><circle cx="59" cy="54" r="3.5" fill="#0f172a"/></svg>`,
             iceDragon: `<svg viewBox="0 0 100 100" fill="none"><path d="M28 74C22 52 38 26 68 24C74 38 66 56 54 64L64 78H28Z" fill="#06b6d4" stroke="#a5f3fc" stroke-width="2.5"/><circle cx="58" cy="36" r="4" fill="#fde047"/></svg>`
         };
-
-        const tg = window.Telegram?.WebApp || {
-            ready() {},
-            expand() {},
-            close() {},
-            showAlert(msg) { alert(msg); },
-            openTelegramLink(url) { window.open(url, '_blank'); },
-            initDataUnsafe: {},
-            HapticFeedback: null
-        };
-        tg.ready();
-        tg.expand();
-
-        const BOT_USERNAME = "LuxyWinbot";
-        const user = tg.initDataUnsafe?.user;
-        const myName = user ? user.first_name : "Ты (Игрок)";
-        const myPhotoUrl = user?.photo_url || null;
-
-        let isCustomStarLoaded = false;
-        let isRocketReady = false;
-
-        // Состояние ракетки
-        const WAIT_DURATION_SEC = 10.0;
-        let gamePhase = 'waiting';
-        let rMult = 1.00;
-        let rCrash = 2.00;
-        let waitTimeLeft = WAIT_DURATION_SEC;
-        let roundTransitionTimer = null;
-        let rBet = 1;
-        let myActiveBet = null;
-        let roundPlayers = [];
-        let usedNicksInRound = new Set();
-        let rocketHistoryList = [4.77, 1.12, 2.96, 3.38, 2.19, 1.06, 2.21];
-
-        // Состояние Mines
-        let mBet = 1;
-        let mActive = false;
-        let mBombs = [];
-        let mOpened = 0;
-
-        // Состояние кейсов
-        let isCaseSpinning = false;
-        let selectedCaseKey = 'limited';
-        let lastWonItemId = null;
 
         const CASES_CONFIG = {
             free24: {
@@ -1583,6 +1535,66 @@
                 ]
             }
         };
+
+        const tg = window.Telegram?.WebApp || {
+            ready() {},
+            expand() {},
+            close() {},
+            showAlert(msg) { alert(msg); },
+            openTelegramLink(url) { window.open(url, '_blank'); },
+            initDataUnsafe: {},
+            HapticFeedback: null
+        };
+        tg.ready();
+        tg.expand();
+
+        const BOT_USERNAME = "LuxyWinbot";
+        const user = tg.initDataUnsafe?.user;
+        const myName = user ? user.first_name : "Ты (Игрок)";
+        const myPhotoUrl = user?.photo_url || null;
+
+        // Баланс объявляем раньше всех функций, которые его читают
+        const urlParams = new URLSearchParams(window.location.search);
+        const paramAdd = urlParams.get('add');
+        const paramBal = urlParams.get('bal');
+        let balance = parseInt(localStorage.getItem('luxy_balance') || '0', 10);
+
+        if (paramAdd !== null) {
+            balance += parseInt(paramAdd, 10);
+            localStorage.setItem('luxy_balance', balance);
+            window.history.replaceState({}, document.title, window.location.pathname);
+        } else if (paramBal !== null) {
+            balance = parseInt(paramBal, 10);
+            localStorage.setItem('luxy_balance', balance);
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+
+        let isCustomStarLoaded = false;
+        let isRocketReady = false;
+
+        // Состояние ракетки
+        const WAIT_DURATION_SEC = 10.0;
+        let gamePhase = 'waiting';
+        let rMult = 1.00;
+        let rCrash = 2.00;
+        let waitTimeLeft = WAIT_DURATION_SEC;
+        let roundTransitionTimer = null;
+        let rBet = 1;
+        let myActiveBet = null;
+        let roundPlayers = [];
+        let usedNicksInRound = new Set();
+        let rocketHistoryList = [4.77, 1.12, 2.96, 3.38, 2.19, 1.06, 2.21];
+
+        // Состояние Mines
+        let mBet = 1;
+        let mActive = false;
+        let mBombs = [];
+        let mOpened = 0;
+
+        // Состояние кейсов
+        let isCaseSpinning = false;
+        let selectedCaseKey = 'limited';
+        let lastWonItemId = null;
 
         function fallbackStarSvg(size = 15) {
             return `<svg class="tg-star-ico" width="${size}" height="${size}" viewBox="0 0 100 100" fill="none">
@@ -1764,22 +1776,6 @@
                 <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="800" font-size="17">${cleanLetter}</text>
             </svg>`;
             return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
-        }
-
-        // Баланс
-        const urlParams = new URLSearchParams(window.location.search);
-        const paramAdd = urlParams.get('add');
-        const paramBal = urlParams.get('bal');
-        let balance = parseInt(localStorage.getItem('luxy_balance') || '0', 10);
-
-        if (paramAdd !== null) {
-            balance += parseInt(paramAdd, 10);
-            localStorage.setItem('luxy_balance', balance);
-            window.history.replaceState({}, document.title, window.location.pathname);
-        } else if (paramBal !== null) {
-            balance = parseInt(paramBal, 10);
-            localStorage.setItem('luxy_balance', balance);
-            window.history.replaceState({}, document.title, window.location.pathname);
         }
 
         function updateBalance(val) {
@@ -2499,7 +2495,6 @@
         }
         initCaseVisuals();
 
-        // Отрисовка картинки предмета (с приоритетом nft*.png и запасным SVG)
         function createItemArtNode(itemId, altText = "") {
             const wrapper = document.createElement('span');
             wrapper.style.display = 'flex';
@@ -2557,7 +2552,7 @@
             });
 
             const centerX = (winWindow.clientWidth || 320) / 2;
-            const tilePitch = 82; // 74px + 8px gap
+            const tilePitch = 82;
             const defaultCenterOffset = centerX - (3 * tilePitch + 37);
             const finalTranslate = defaultCenterOffset - shiftOffsetPx;
             track.style.transform = `translateX(${finalTranslate}px)`;
@@ -2565,6 +2560,8 @@
 
         function renderCaseDetailScreen() {
             const cfg = CASES_CONFIG[selectedCaseKey] || CASES_CONFIG.limited;
+            const currentBalance = typeof balance === 'number' ? balance : 0;
+
             document.getElementById('caseDetailTopHeader').innerText = cfg.topLabel;
             document.getElementById('caseDetailTitle').innerText = cfg.title;
             document.getElementById('caseItemsCountLabel').innerText = `${cfg.items.length} предметов`;
@@ -2584,7 +2581,7 @@
                 btn.classList.add('locked-state');
                 btn.disabled = true;
                 btn.innerText = 'ОТКРЫВАЕМ КЕЙС...';
-            } else if (cfg.price > 0 && balance < cfg.price) {
+            } else if (cfg.price > 0 && currentBalance < cfg.price) {
                 btn.classList.add('topup-orange');
                 btn.innerHTML = `Пополнить баланс`;
             } else if (cfg.price > 0) {
