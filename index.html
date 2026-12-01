@@ -1278,10 +1278,8 @@
     </div>
 
     <script>
-        // ================= ИМЯ ФАЙЛА КАРТИНКИ ЗВЕЗДЫ В GITHUB =================
+        // ================= ИНИЦИАЛИЗАЦИЯ ВСЕХ СОСТОЯНИЙ (СВЕРХУ, ЧТОБЫ НЕ БЫЛО TDZ) =================
         const STAR_IMAGE_FILE = "star.png";
-
-        // Файлы картинок кейсов в репозитории GitHub (если загружены — подставятся вместо SVG)
         const CASE_IMAGES = {
             free24: "case_free24.png",
             free: "case_free.png",
@@ -1289,7 +1287,53 @@
             limited: "case_limited.png"
         };
 
+        const tg = window.Telegram?.WebApp || {
+            ready() {},
+            expand() {},
+            close() {},
+            showAlert(msg) { alert(msg); },
+            openTelegramLink(url) { window.open(url, '_blank'); },
+            initDataUnsafe: {},
+            HapticFeedback: null
+        };
+        tg.ready();
+        tg.expand();
+
+        const BOT_USERNAME = "LuxyWinbot";
+        const user = tg.initDataUnsafe?.user;
+        const myName = user ? user.first_name : "Ты (Игрок)";
+        const myPhotoUrl = user?.photo_url || null;
+
+        let isCustomStarLoaded = false;
         let isRocketReady = false;
+
+        // Состояние ракетки
+        const WAIT_DURATION_SEC = 10.0;
+        let gamePhase = 'waiting';
+        let rMult = 1.00;
+        let rCrash = 2.00;
+        let waitTimeLeft = WAIT_DURATION_SEC;
+        let roundTransitionTimer = null;
+        let rBet = 1;
+        let myActiveBet = null;
+        let roundPlayers = [];
+        let usedNicksInRound = new Set();
+        let rocketHistoryList = [4.77, 1.12, 2.96, 3.38, 2.19, 1.06, 2.21];
+
+        // Состояние Mines
+        let mBet = 1;
+        let mActive = false;
+        let mBombs = [];
+        let mOpened = 0;
+
+        // Состояние кейсов
+        let isCaseSpinning = false;
+        const CASE_PRIZE_POOLS = {
+            free24: [1, 2, 3, 5, 8],
+            free: [1, 2, 4, 6, 10],
+            farm: [5, 10, 15, 30, 60],
+            limited: [20, 40, 75, 120, 200]
+        };
 
         function fallbackStarSvg(size = 15) {
             return `<svg class="tg-star-ico" width="${size}" height="${size}" viewBox="0 0 100 100" fill="none">
@@ -1309,14 +1353,6 @@
             </svg>`;
         }
 
-        let isCustomStarLoaded = false;
-        const starProbe = new Image();
-        starProbe.onload = () => {
-            isCustomStarLoaded = true;
-            refreshAllStarSlots();
-        };
-        starProbe.src = STAR_IMAGE_FILE;
-
         function starHtml(size = 15) {
             if (isCustomStarLoaded) {
                 return `<img class="tg-star-ico" src="${STAR_IMAGE_FILE}" width="${size}" height="${size}" alt="star">`;
@@ -1335,6 +1371,13 @@
             if (isRocketReady && typeof renderPlayerBets === 'function') renderPlayerBets();
         }
         refreshAllStarSlots();
+
+        const starProbe = new Image();
+        starProbe.onload = () => {
+            isCustomStarLoaded = true;
+            refreshAllStarSlots();
+        };
+        starProbe.src = STAR_IMAGE_FILE;
 
         // ================= ПУЛ РАКЕТ (15 PNG + 6 ЦВЕТНЫХ SVG-ЗАПАСОК) =================
         function buildColoredRocketSvg(bodyColor, noseColor, finColor, windowColor) {
@@ -1386,15 +1429,6 @@
         const SVG_DIAMOND = `<svg viewBox="0 0 24 24" fill="#38bdf8"><polygon points="12,2 21,9 12,22 3,9"/></svg>`;
         const SVG_CROWN = `<svg viewBox="0 0 24 24" fill="#a855f7"><path d="M3 18L5 7L12 12L19 7L21 18H3Z"/></svg>`;
         const SVG_BOMB = `<svg viewBox="0 0 24 24" fill="#ef4444"><circle cx="12" cy="13" r="7"/><path d="M12 6V2M15 4L17 2" stroke="#fbbf24" stroke-width="2"/></svg>`;
-
-        const tg = window.Telegram.WebApp;
-        tg.ready();
-        tg.expand();
-
-        const BOT_USERNAME = "LuxyWinbot";
-        const user = tg.initDataUnsafe?.user;
-        const myName = user ? user.first_name : "Ты (Игрок)";
-        const myPhotoUrl = user?.photo_url || null;
 
         function setupUserAvatar() {
             const avaEl = document.getElementById('userAvatar');
@@ -1582,8 +1616,6 @@
         }
 
         // ================= ЛЕНТА ПОСЛЕДНИХ X ВНИЗУ РАКЕТКИ =================
-        let rocketHistoryList = [4.77, 1.12, 2.96, 3.38, 2.19, 1.06, 2.21];
-
         function renderRocketHistory() {
             const el = document.getElementById('rocketHistory');
             el.innerHTML = rocketHistoryList.map(val => {
@@ -1672,7 +1704,6 @@
         }
 
         // ================= ПЛАВНЫЙ ОНЛАЙН И ЦИКЛ РАУНДА (10 СЕК ОТСЧЁТ) =================
-        const WAIT_DURATION_SEC = 10.0;
         let smoothOnlineCount = 26 + Math.floor(Math.random() * 10);
         let onlineDriftDirection = 1;
 
@@ -1688,17 +1719,6 @@
         }
         updateSmoothOnline();
         setInterval(updateSmoothOnline, 1800);
-
-        let gamePhase = 'waiting';
-        let rMult = 1.00;
-        let rCrash = 2.00;
-        let waitTimeLeft = WAIT_DURATION_SEC;
-        let roundTransitionTimer = null;
-
-        let rBet = 1;
-        let myActiveBet = null;
-        let roundPlayers = [];
-        let usedNicksInRound = new Set();
 
         function pickRealisticStake() {
             const r = Math.random();
@@ -2101,8 +2121,6 @@
         requestAnimationFrame(animateRocketScene);
 
         // ================= MINES =================
-        let mBet = 1, mActive = false, mBombs = [], mOpened = 0;
-
         function syncMinesBtnText() {
             const btn = document.getElementById('minesBtn');
             if (!mActive) {
@@ -2229,14 +2247,6 @@
             });
         }
         initCaseVisuals();
-
-        let isCaseSpinning = false;
-        const CASE_PRIZE_POOLS = {
-            free24: [1, 2, 3, 5, 8],
-            free: [1, 2, 4, 6, 10],
-            farm: [5, 10, 15, 30, 60],
-            limited: [20, 40, 75, 120, 200]
-        };
 
         function spinCaseCard(caseKey, price) {
             if (isCaseSpinning) return;
