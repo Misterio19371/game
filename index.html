@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Star Roll Mini App</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --accent: #f59e0b;
+            --accent-hover: #d97706;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --win: #22c55e;
+            --lose: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            padding: 16px;
+        }
+
+        /* Верхняя панель */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card);
+            padding: 12px 16px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #000;
+        }
+
+        .balance-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(245, 158, 11, 0.15);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .plus-btn {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Игровое поле (рулетка) */
+        .game-container {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 20px 14px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: 16px;
+            position: relative;
+        }
+
+        .roulette-window {
+            position: relative;
+            width: 100%;
+            height: 100px;
+            overflow: hidden;
+            background: #0b1120;
+            border-radius: 14px;
+            border: 2px solid #334155;
+            margin: 16px 0;
+        }
+
+        /* Центральный указатель */
+        .pointer {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 3px;
+            background: var(--accent);
+            transform: translateX(-50%);
+            z-index: 10;
+            box-shadow: 0 0 10px var(--accent);
+        }
+
+        .roulette-track {
+            display: flex;
+            height: 100%;
+            align-items: center;
+            will-change: transform;
+        }
+
+        .slot-item {
+            min-width: 84px;
+            height: 80px;
+            margin: 0 4px;
+            background: #1e293b;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .slot-item.rare { border-color: #3b82f6; background: rgba(59, 130, 246, 0.15); }
+        .slot-item.epic { border-color: #a855f7; background: rgba(168, 85, 247, 0.15); }
+        .slot-item.legendary { border-color: #f59e0b; background: rgba(245, 158, 11, 0.2); }
+
+        .slot-mult { font-size: 16px; margin-top: 4px; }
+
+        /* Выбор ставки */
+        .bets-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .bet-btn {
+            background: #0f172a;
+            color: var(--text);
+            border: 1px solid #334155;
+            padding: 10px 0;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .bet-btn.active {
+            border-color: var(--accent);
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--accent);
+        }
+
+        /* Главная кнопка */
+        .spin-btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+            color: #000;
+            font-size: 17px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+            transition: transform 0.1s;
+        }
+
+        .spin-btn:active { transform: scale(0.98); }
+        .spin-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .status-text {
+            margin-top: 12px;
+            font-size: 14px;
+            min-height: 20px;
+            color: var(--muted);
+        }
+
+        /* Модальное окно пополнения */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.75);
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 20px;
+        }
+
+        .modal.open { display: flex; }
+
+        .modal-card {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 18px;
+            width: 100%;
+            max-width: 340px;
+            text-align: center;
+        }
+
+        .topup-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 16px 0;
+        }
+
+        .topup-btn {
+            background: #0f172a;
+            border: 1px solid var(--accent);
+            color: var(--text);
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="user-info">
+            <div class="avatar" id="userAvatar">U</div>
+            <span id="userName">Игрок</span>
+        </div>
+        <div class="balance-box">
+            <span id="balanceDisplay">100</span> ⭐️
+            <button class="plus-btn" onclick="openModal()">+</button>
+        </div>
+    </div>
+
+    <div class="game-container">
+        <h3>Звёздная рулетка</h3>
+        <p style="font-size: 13px; color: var(--muted); margin-top: 4px;">Выбери ставку и крути барабан</p>
+
+        <div class="roulette-window">
+            <div class="pointer"></div>
+            <div class="roulette-track" id="track"></div>
+        </div>
+
+        <div class="bets-grid">
+            <button class="bet-btn active" onclick="selectBet(10, this)">10 ⭐️</button>
+            <button class="bet-btn" onclick="selectBet(25, this)">25 ⭐️</button>
+            <button class="bet-btn" onclick="selectBet(50, this)">50 ⭐️</button>
+            <button class="bet-btn" onclick="selectBet(100, this)">100 ⭐️</button>
+        </div>
+
+        <button class="spin-btn" id="spinBtn" onclick="startSpin()">КРУТИТЬ ЗА 10 ⭐️</button>
+        <div class="status-text" id="statusText">Удачи в игре!</div>
+    </div>
+
+    <!-- Окно пополнения -->
+    <div class="modal" id="topupModal">
+        <div class="modal-card">
+            <h3>Пополнение звёзд</h3>
+            <p style="font-size: 13px; color: var(--muted); margin-top: 6px;">Выбери пакет Telegram Stars</p>
+            <div class="topup-options">
+                <button class="topup-btn" onclick="demoTopup(50)">+50 ⭐️</button>
+                <button class="topup-btn" onclick="demoTopup(100)">+100 ⭐️</button>
+                <button class="topup-btn" onclick="demoTopup(250)">+250 ⭐️</button>
+                <button class="topup-btn" onclick="demoTopup(500)">+500 ⭐️</button>
+            </div>
+            <button style="background: transparent; border: none; color: var(--muted); cursor: pointer;" onclick="closeModal()">Закрыть</button>
+        </div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
+
+        // Подставляем имя из профиля Telegram
+        const user = tg.initDataUnsafe?.user;
+        if (user) {
+            document.getElementById('userName').innerText = user.first_name;
+            document.getElementById('userAvatar').innerText = user.first_name[0].toUpperCase();
+        }
+
+        let balance = 100;
+        let currentBet = 10;
+        let isSpinning = false;
+
+        // Возможные призы (множители и шансы)
+        const itemsPool = [
+            { mult: 0, label: "Пусто", emoji: "💨", rarity: "", weight: 40 },
+            { mult: 0.5, label: "x0.5", emoji: "✨", rarity: "", weight: 25 },
+            { mult: 1.5, label: "x1.5", emoji: "⭐️", rarity: "rare", weight: 20 },
+            { mult: 2, label: "x2", emoji: "🌟", rarity: "epic", weight: 10 },
+            { mult: 5, label: "x5", emoji: "👑", rarity: "legendary", weight: 5 }
+        ];
+
+        const track = document.getElementById('track');
+
+        function getRandomItem() {
+            const totalWeight = itemsPool.reduce((sum, item) => sum + item.weight, 0);
+            let rand = Math.random() * totalWeight;
+            for (const item of itemsPool) {
+                if (rand < item.weight) return item;
+                rand -= item.weight;
+            }
+            return itemsPool[0];
+        }
+
+        function buildTrack(winItem) {
+            track.innerHTML = '';
+            track.style.transition = 'none';
+            track.style.transform = 'translateX(0px)';
+
+            // Генерируем 45 карточек, выигрышная будет на 38-й позиции
+            for (let i = 0; i < 45; i++) {
+                const item = (i === 38) ? winItem : getRandomItem();
+                const div = document.createElement('div');
+                div.className = `slot-item ${item.rarity}`;
+                div.innerHTML = `<div style="font-size:24px">${item.emoji}</div><div class="slot-mult">${item.label}</div>`;
+                track.appendChild(div);
+            }
+        }
+
+        function selectBet(amount, btn) {
+            if (isSpinning) return;
+            currentBet = amount;
+            document.querySelectorAll('.bet-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('spinBtn').innerText = `КРУТИТЬ ЗА ${amount} ⭐️`;
+        }
+
+        function updateBalance(newVal) {
+            balance = Math.round(newVal);
+            document.getElementById('balanceDisplay').innerText = balance;
+        }
+
+        function startSpin() {
+            if (isSpinning) return;
+            if (balance < currentBet) {
+                tg.HapticFeedback?.notificationOccurred('error');
+                openModal();
+                return;
+            }
+
+            isSpinning = true;
+            document.getElementById('spinBtn').disabled = true;
+            document.getElementById('statusText').innerText = "Крутим...";
+            updateBalance(balance - currentBet);
+
+            const winItem = getRandomItem();
+            buildTrack(winItem);
+
+            // Расчет сдвига до 38-го элемента
+            const itemWidth = 92; // 84px + 8px margin
+            const windowCenter = document.querySelector('.roulette-window').offsetWidth / 2;
+            const randomOffset = Math.floor(Math.random() * 40) - 20;
+            const targetX = (38 * itemWidth) - windowCenter + (itemWidth / 2) + randomOffset;
+
+            requestAnimationFrame(() => {
+                track.style.transition = 'transform 3.5s cubic-bezier(0.12, 0.8, 0.2, 1)';
+                track.style.transform = `translateX(-${targetX}px)`;
+            });
+
+            setTimeout(() => {
+                isSpinning = false;
+                document.getElementById('spinBtn').disabled = false;
+                const winAmount = Math.floor(currentBet * winItem.mult);
+
+                if (winAmount > 0) {
+                    updateBalance(balance + winAmount);
+                    document.getElementById('statusText').innerHTML = `<span style="color: var(--win)">Выигрыш: +${winAmount} ⭐️ (${winItem.label})!</span>`;
+                    tg.HapticFeedback?.notificationOccurred('success');
+                } else {
+                    document.getElementById('statusText').innerHTML = `<span style="color: var(--lose)">Не повезло! Попробуй ещё раз.</span>`;
+                    tg.HapticFeedback?.notificationOccurred('warning');
+                }
+            }, 3600);
+        }
+
+        function openModal() { document.getElementById('topupModal').classList.add('open'); }
+        function closeModal() { document.getElementById('topupModal').classList.remove('open'); }
+
+        function demoTopup(amount) {
+            // Пока не подключен бэкенд, пополнение работает в демо-режиме
+            updateBalance(balance + amount);
+            closeModal();
+            tg.HapticFeedback?.notificationOccurred('success');
+        }
+
+        // Инициализация начальной ленты
+        buildTrack(itemsPool[2]);
+    </script>
+</body>
+</html>
