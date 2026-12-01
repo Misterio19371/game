@@ -35,7 +35,6 @@
             overflow-x: hidden;
         }
 
-        /* Иконка валюты (звезды) */
         .tg-star-ico {
             display: inline-block;
             vertical-align: -0.15em;
@@ -388,6 +387,10 @@
             box-shadow: none;
             cursor: not-allowed;
         }
+        .action-btn.topup-orange {
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            box-shadow: 0 6px 18px rgba(249, 115, 22, 0.35);
+        }
 
         /* --- СЦЕНА РАКЕТКИ --- */
         .rocket-stage {
@@ -441,7 +444,6 @@
             object-fit: contain;
         }
 
-        /* Лента последних X внизу под полем */
         .history-strip {
             display: flex;
             align-items: center;
@@ -487,7 +489,6 @@
             box-shadow: 0 0 12px rgba(168, 85, 247, 0.4);
         }
 
-        /* Блок активных ставок игроков */
         .live-bets-card {
             background: var(--surface);
             border-radius: 20px;
@@ -602,7 +603,7 @@
         .mine-cell.safe { background: rgba(16, 185, 129, 0.2); border-color: var(--win); }
         .mine-cell.boom { background: rgba(239, 68, 68, 0.25); border-color: var(--lose); }
 
-        /* --- КЕЙСЫ В СТИЛЕ РЕФЕРЕНСА --- */
+        /* --- ВИТРИНА КЕЙСОВ --- */
         .cases-grid-2x2 {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -612,34 +613,31 @@
             position: relative;
             border-radius: 22px;
             overflow: hidden;
-            background: #14151c;
-            border: 2px solid rgba(255,255,255,0.12);
+            background: radial-gradient(circle at 50% 35%, #1c1f2e 0%, #0e1017 85%);
+            border: 1.5px solid rgba(139, 92, 246, 0.32);
             cursor: pointer;
             display: flex;
             flex-direction: column;
-            transition: transform 0.14s ease, box-shadow 0.2s ease;
+            transition: transform 0.14s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
         }
         .case-card-v2:active { transform: scale(0.97); }
 
         .case-card-v2.theme-gold {
-            border-color: #f59e0b;
-            box-shadow: 0 0 18px rgba(245, 158, 11, 0.22);
-            background: radial-gradient(circle at 50% 42%, #3a2a0d 0%, #14151c 75%);
+            border-color: rgba(251, 191, 36, 0.55);
+            background: radial-gradient(circle at 50% 35%, #2b2211 0%, #0d0e12 85%);
         }
         .case-card-v2.theme-purple {
-            border-color: #a855f7;
-            box-shadow: 0 0 18px rgba(168, 85, 247, 0.22);
-            background: radial-gradient(circle at 50% 42%, #31174a 0%, #14151c 75%);
+            border-color: rgba(168, 85, 247, 0.55);
+            background: radial-gradient(circle at 50% 35%, #251438 0%, #0d0e12 85%);
         }
         .case-card-v2.theme-green {
-            border-color: #10b981;
-            box-shadow: 0 0 18px rgba(16, 185, 129, 0.22);
-            background: radial-gradient(circle at 50% 42%, #0f3629 0%, #14151c 75%);
+            border-color: rgba(16, 185, 129, 0.55);
+            background: radial-gradient(circle at 50% 35%, #102a22 0%, #0d0e12 85%);
         }
         .case-card-v2.theme-ice {
-            border-color: #38bdf8;
-            box-shadow: 0 0 18px rgba(56, 189, 248, 0.22);
-            background: radial-gradient(circle at 50% 42%, #132c44 0%, #14151c 75%);
+            border-color: rgba(56, 189, 248, 0.6);
+            background: radial-gradient(circle at 50% 35%, #112438 0%, #0d0e12 85%);
         }
 
         .case-snow-cap {
@@ -647,36 +645,36 @@
             top: 0;
             left: 0;
             right: 0;
-            height: 16px;
-            background: linear-gradient(180deg, #f0f9ff 0%, #bae6fd 100%);
-            border-bottom-left-radius: 14px;
-            border-bottom-right-radius: 14px;
-            box-shadow: 0 2px 10px rgba(186, 230, 253, 0.45);
+            height: 14px;
+            background: linear-gradient(180deg, #e0f2fe 0%, #7dd3fc 100%);
+            border-bottom-left-radius: 12px;
+            border-bottom-right-radius: 12px;
+            box-shadow: 0 2px 10px rgba(56, 189, 248, 0.35);
             z-index: 4;
             pointer-events: none;
         }
         .case-limited-ribbon {
             position: absolute;
-            top: 10px;
+            top: 9px;
             left: 50%;
             transform: translateX(-50%);
-            background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
-            border: 1px solid #bfdbfe;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border: 1px solid rgba(191, 219, 254, 0.6);
             color: #ffffff;
-            font-size: 9.5px;
+            font-size: 9px;
             font-weight: 900;
             letter-spacing: 0.5px;
-            padding: 4px 10px;
+            padding: 3px 9px;
             border-radius: 8px;
             white-space: nowrap;
             z-index: 5;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.55);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.45);
             text-transform: uppercase;
         }
 
         .case-art-zone {
             position: relative;
-            height: 152px;
+            height: 150px;
             padding: 12px 10px 8px 10px;
             display: flex;
             flex-direction: column;
@@ -686,14 +684,14 @@
         }
         .case-watermark {
             position: absolute;
-            top: 48%;
+            top: 50%;
             left: 50%;
             transform: translate(-50%, -50%) rotate(-12deg);
-            font-size: 32px;
+            font-size: 30px;
             font-weight: 900;
             font-style: italic;
             letter-spacing: 1px;
-            color: rgba(255, 255, 255, 0.055);
+            color: rgba(255, 255, 255, 0.045);
             pointer-events: none;
             white-space: nowrap;
             z-index: 1;
@@ -701,12 +699,12 @@
         .case-top-title {
             position: relative;
             z-index: 3;
-            font-size: 18px;
+            font-size: 17px;
             font-weight: 900;
             font-style: italic;
             letter-spacing: 0.4px;
             text-transform: uppercase;
-            text-shadow: 0 3px 12px rgba(0,0,0,0.65);
+            text-shadow: 0 3px 12px rgba(0,0,0,0.75);
         }
         .case-top-title.gold-txt { color: #fde047; }
         .case-top-title.mint-txt { color: #6ee7b7; }
@@ -715,12 +713,12 @@
         .case-visual-holder {
             position: relative;
             z-index: 2;
-            width: 96px;
-            height: 96px;
+            width: 94px;
+            height: 94px;
             display: flex;
             align-items: center;
             justify-content: center;
-            filter: drop-shadow(0 8px 14px rgba(0,0,0,0.55));
+            filter: drop-shadow(0 8px 16px rgba(0,0,0,0.65));
         }
         .case-visual-holder img,
         .case-visual-holder svg {
@@ -730,8 +728,8 @@
         }
 
         .case-footer-bar {
-            background: #1b1d28;
-            border-top: 1px solid rgba(255,255,255,0.07);
+            background: rgba(20, 22, 32, 0.92);
+            border-top: 1px solid var(--border);
             padding: 9px 10px;
             display: flex;
             align-items: center;
@@ -743,7 +741,7 @@
             font-size: 11px;
             font-weight: 700;
             color: #d1d5db;
-            line-height: 1.1;
+            line-height: 1.15;
         }
         .case-pill-btn {
             border: none;
@@ -761,44 +759,187 @@
         .case-pill-btn.amber { background: linear-gradient(135deg, #f59e0b, #d97706); }
         .case-pill-btn.violet { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
         .case-pill-btn.emerald { background: linear-gradient(135deg, #10b981, #059669); }
-        .case-pill-btn.sky { background: linear-gradient(135deg, #38bdf8, #0284c7); }
+        .case-pill-btn.sky { background: linear-gradient(135deg, #38bdf8, #2563eb); }
 
-        /* Окно рулетки кейса */
-        .spinner-box {
-            margin-top: 14px;
-            background: var(--surface-2);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 14px;
-            display: none;
-        }
-        .spinner-box.active { display: block; animation: popIn 0.25s ease; }
-        .spinner-track {
-            display: flex;
-            justify-content: center;
-            gap: 8px;
-            margin: 10px 0;
-        }
-        .spin-slot {
-            flex: 1;
-            background: var(--bg);
-            border: 1.5px solid var(--border);
-            border-radius: 12px;
-            padding: 10px 4px;
-            font-size: 14px;
+        /* --- ЭКРАН КЕЙСА В СТИЛЕ РЕФЕРЕНСА + КАРТИНКИ (NFT) --- */
+        .case-heading-title {
+            font-size: 20px;
             font-weight: 900;
-            color: var(--gold);
-            display: inline-flex;
+            text-align: left;
+            margin-bottom: 12px;
+            letter-spacing: 0.2px;
+        }
+        .reel-window {
+            position: relative;
+            background: #23242b;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 12px 10px;
+            overflow: hidden;
+            margin-bottom: 14px;
+        }
+        .reel-center-marker {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 3px;
+            background: linear-gradient(180deg, #a855f7 0%, #6366f1 100%);
+            box-shadow: 0 0 12px rgba(168, 85, 247, 0.85);
+            z-index: 6;
+            pointer-events: none;
+        }
+        .reel-center-marker::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #c084fc;
+            border: 2px solid #14151c;
+        }
+        .reel-track {
+            display: flex;
+            gap: 8px;
+            will-change: transform;
+            transition: transform 0.08s linear;
+        }
+        .reel-tile {
+            flex: 0 0 74px;
+            height: 74px;
+            border-radius: 14px;
+            padding: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            border: 1.5px solid rgba(255, 255, 255, 0.14);
+        }
+        .reel-tile.bg-purple {
+            background: linear-gradient(145deg, #c084fc 0%, #7e22ce 100%);
+        }
+        .reel-tile.bg-gold {
+            background: linear-gradient(145deg, #fde047 0%, #eab308 100%);
+        }
+        .reel-tile.bg-blue {
+            background: linear-gradient(145deg, #60a5fa 0%, #2563eb 100%);
+        }
+        .reel-tile.bg-emerald {
+            background: linear-gradient(145deg, #34d399 0%, #059669 100%);
+        }
+        .reel-tile img, .reel-tile svg {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+        }
+        .reel-tile.won-center {
+            border-color: #ffffff;
+            box-shadow: 0 0 18px rgba(255, 255, 255, 0.75);
+            transform: scale(1.04);
+        }
+
+        .case-result-banner {
+            text-align: center;
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--win);
+            min-height: 20px;
+            margin-bottom: 10px;
+            display: flex;
             align-items: center;
             justify-content: center;
             gap: 4px;
-            transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
         }
-        .spin-slot.winner {
-            transform: scale(1.06);
+
+        .collections-section-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 14px;
+            font-weight: 800;
+            color: #e5e7eb;
+            margin: 18px 0 12px 0;
+        }
+        .collections-title-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .collections-grid-2col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .collection-nft-card {
+            background: #23242b;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 10px 10px 12px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: border-color 0.2s ease, transform 0.15s ease;
+        }
+        .collection-nft-card.highlighted-win {
             border-color: var(--win);
-            background: rgba(16, 185, 129, 0.18);
-            color: #6ee7b7;
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.35);
+            transform: translateY(-2px);
+        }
+        .collection-art-frame {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 14px;
+            border: 2px solid #b48a2c;
+            background: #17181f;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 10px;
+        }
+        .collection-art-frame.frame-blue { border-color: #3b82f6; }
+        .collection-art-frame.frame-purple { border-color: #a855f7; }
+        .collection-art-frame.frame-emerald { border-color: #10b981; }
+        .collection-art-frame img, .collection-art-frame svg {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55));
+        }
+        .collection-price-pill {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(15, 16, 22, 0.78);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            z-index: 2;
+        }
+        .collection-item-name {
+            margin-top: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #f3f4f6;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
         }
 
         .case-row {
@@ -953,7 +1094,6 @@
             <div class="live-track" id="liveTrack"></div>
         </div>
 
-        <!-- Баннер 1: РАКЕТКА -->
         <div class="banner banner-rocket" onclick="openScreen('rocket')">
             <div class="badge-pill">
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="#f97316"><path d="M13.5 2C13.5 2 19 6.5 19 13C19 17.4 15.6 21 11.5 21C7.4 21 4 17.4 4 13C4 10.2 5.5 7.7 7.5 6C7.5 6 7 9.5 9.5 10.5C9.5 10.5 8.5 5 13.5 2Z"/></svg>
@@ -968,7 +1108,6 @@
             <img class="banner-art" id="bannerRocketImg" src="r1.png" alt="rocket">
         </div>
 
-        <!-- Баннер 2: КЕЙСЫ -->
         <div class="banner banner-cases" onclick="openScreen('cases')">
             <div class="badge-pill">
                 <span class="star-slot" data-size="12"></span>
@@ -993,7 +1132,6 @@
             </svg>
         </div>
 
-        <!-- Баннер 3: MINES HUB -->
         <div class="banner banner-hub" onclick="openScreen('mines')">
             <div class="badge-pill"><span style="color:#10b981;">●</span> NEW</div>
             <div>
@@ -1015,7 +1153,6 @@
             </svg>
         </div>
 
-        <!-- Карточки FREE24 и BONUS -->
         <div class="free-grid">
             <div class="free-card free-24" onclick="claimFree24()">
                 <div class="free-title">FREE24</div>
@@ -1070,10 +1207,8 @@
                 <div class="rocket-ship" id="rocketShip"></div>
             </div>
 
-            <!-- Лента последних коэффициентов -->
             <div class="history-strip" id="rocketHistory"></div>
 
-            <!-- Выбор ставки -->
             <div class="bets-row" id="rocketBets">
                 <button class="bet-chip active" onclick="setRocketBet(1, this)">1 <span class="star-slot" data-size="14"></span></button>
                 <button class="bet-chip" onclick="setRocketBet(5, this)">5 <span class="star-slot" data-size="14"></span></button>
@@ -1084,7 +1219,6 @@
             <button class="action-btn" id="rocketBtn" onclick="handleRocketAction()"></button>
         </div>
 
-        <!-- Список активных игроков -->
         <div class="live-bets-card">
             <div class="live-bets-header">
                 <span>Участники раунда (<span id="activeBetsCount">0</span>)</span>
@@ -1118,19 +1252,22 @@
         </div>
     </div>
 
-    <!-- ================= ЭКРАН 4: КЕЙСЫ В СТИЛЕ РЕФЕРЕНСА ================= -->
+    <!-- ================= ЭКРАН 4: ВИТРИНА КЕЙСОВ ================= -->
     <div id="screen-cases" class="screen">
         <div class="back-bar">
             <div class="back-left">
                 <button class="back-btn" onclick="openScreen('home')">← Назад</button>
                 <h3>Кейсы</h3>
             </div>
+            <div class="online-pill">
+                <span class="live-dot"></span>
+                <span>4 кейса</span>
+            </div>
         </div>
 
         <div class="panel-box">
             <div class="cases-grid-2x2">
-                <!-- Кейс 1: FREE24 -->
-                <div class="case-card-v2 theme-gold" onclick="spinCaseCard('free24', 0)">
+                <div class="case-card-v2 theme-gold" onclick="openCaseDetail('free24')">
                     <div class="case-art-zone">
                         <div class="case-watermark">FREE24</div>
                         <div class="case-top-title gold-txt">FREE24</div>
@@ -1142,8 +1279,7 @@
                     </div>
                 </div>
 
-                <!-- Кейс 2: FREE -->
-                <div class="case-card-v2 theme-purple" onclick="spinCaseCard('free', 0)">
+                <div class="case-card-v2 theme-purple" onclick="openCaseDetail('free')">
                     <div class="case-art-zone">
                         <div class="case-watermark">FREE</div>
                         <div class="case-top-title violet-txt">FREE</div>
@@ -1155,8 +1291,7 @@
                     </div>
                 </div>
 
-                <!-- Кейс 3: FARM -->
-                <div class="case-card-v2 theme-green" onclick="spinCaseCard('farm', 15)">
+                <div class="case-card-v2 theme-green" onclick="openCaseDetail('farm')">
                     <div class="case-art-zone">
                         <div class="case-watermark">FARM</div>
                         <div class="case-top-title mint-txt">FARM</div>
@@ -1168,8 +1303,7 @@
                     </div>
                 </div>
 
-                <!-- Кейс 4: ЛИМИТИРОВАН -->
-                <div class="case-card-v2 theme-ice" onclick="spinCaseCard('limited', 50)">
+                <div class="case-card-v2 theme-ice" onclick="openCaseDetail('limited')">
                     <div class="case-snow-cap"></div>
                     <div class="case-limited-ribbon">❄ ЛИМИТИРОВАН</div>
                     <div class="case-art-zone" style="padding-top: 26px;">
@@ -1182,14 +1316,46 @@
                     </div>
                 </div>
             </div>
-
-            <!-- Панель прокрутки призов при открытии кейса -->
-            <div class="spinner-box" id="caseSpinnerBox">
-                <div id="caseSpinnerLabel" style="font-size:12px; font-weight:700; color:var(--muted);">Открываем кейс...</div>
-                <div class="spinner-track" id="caseSpinnerTrack"></div>
-                <div id="caseSpinnerResult" style="font-size:14px; font-weight:800; color:var(--win); min-height:20px;"></div>
-            </div>
         </div>
+    </div>
+
+    <!-- ================= ЭКРАН 5: ОТДЕЛЬНОЕ МЕНЮ КЕЙСА КАК НА РЕФЕРЕНСЕ ================= -->
+    <div id="screen-case-detail" class="screen">
+        <div class="back-bar">
+            <div class="back-left">
+                <button class="back-btn" onclick="openScreen('cases')">← К кейсам</button>
+                <h3 id="caseDetailTopHeader">Кейс</h3>
+            </div>
+            <div class="online-pill" id="caseDetailCostBadge">FREE</div>
+        </div>
+
+        <div class="case-heading-title" id="caseDetailTitle">Winter Кейс</div>
+
+        <!-- Горизонтальная лента рулетки с маркером по центру -->
+        <div class="reel-window" id="reelWindow">
+            <div class="reel-center-marker"></div>
+            <div class="reel-track" id="reelTrack"></div>
+        </div>
+
+        <div class="case-result-banner" id="caseDetailResult"></div>
+
+        <!-- Главная кнопка действия (открыть или пополнить баланс) -->
+        <button class="action-btn" id="caseDetailActionBtn" onclick="handleCaseDetailAction()"></button>
+
+        <!-- Коллекции в этом кейсе -->
+        <div class="collections-section-title">
+            <div class="collections-title-left">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2.2">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                    <line x1="12" y1="22.08" x2="12" y2="12"/>
+                </svg>
+                <span>Коллекции в этом кейсе</span>
+            </div>
+            <span id="caseItemsCountLabel" style="font-size:11px; color:var(--muted);">0 предметов</span>
+        </div>
+
+        <div class="collections-grid-2col" id="caseCollectionsGrid"></div>
     </div>
 
     <!-- ================= ДОПОЛНИТЕЛЬНЫЕ ВКЛАДКИ ================= -->
@@ -1278,13 +1444,44 @@
     </div>
 
     <script>
-        // ================= ИНИЦИАЛИЗАЦИЯ ВСЕХ СОСТОЯНИЙ (СВЕРХУ, ЧТОБЫ НЕ БЫЛО TDZ) =================
+        // ================= ИНИЦИАЛИЗАЦИЯ СОСТОЯНИЙ =================
         const STAR_IMAGE_FILE = "star.png";
         const CASE_IMAGES = {
             free24: "case_free24.png",
             free: "case_free.png",
             farm: "case_farm.png",
             limited: "case_limited.png"
+        };
+
+        // Файлы картинок предметов (NFT/гифтов) по аналогии с r1.png..r15.png
+        const ITEM_IMAGES = {
+            tamagotchi: "nft1.png",
+            frostMitts: "nft2.png",
+            winterPerfume: "nft3.png",
+            snowWand: "nft4.png",
+            berryCupcake: "nft5.png",
+            giftBox: "nft6.png",
+            resistanceDog: "nft7.png",
+            mightyArm: "nft8.png",
+            starCrown: "nft9.png",
+            neonGem: "nft10.png",
+            cyberFox: "nft11.png",
+            iceDragon: "nft12.png"
+        };
+
+        const ITEM_FALLBACK_SVG = {
+            tamagotchi: `<svg viewBox="0 0 80 80" fill="none"><rect x="20" y="18" width="40" height="48" rx="16" fill="#e0f2fe" stroke="#38bdf8" stroke-width="3"/><rect x="27" y="27" width="26" height="18" rx="5" fill="#bae6fd"/><circle cx="32" cy="53" r="3" fill="#f472b6"/><circle cx="40" cy="55" r="3" fill="#a855f7"/><circle cx="48" cy="53" r="3" fill="#38bdf8"/></svg>`,
+            frostMitts: `<svg viewBox="0 0 80 80" fill="none"><rect x="14" y="28" width="20" height="24" rx="8" fill="#7dd3fc" stroke="#e0f2fe" stroke-width="2"/><rect x="46" y="28" width="20" height="24" rx="8" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/><path d="M24 54C28 62 52 62 56 54" stroke="#f472b6" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+            winterPerfume: `<svg viewBox="0 0 80 80" fill="none"><rect x="24" y="26" width="32" height="38" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="2.5"/><rect x="33" y="14" width="14" height="12" rx="3" fill="#cbd5e1"/><polygon points="40,36 43,42 49,42 44,46 46,52 40,48 34,52 36,46 31,42 37,42" fill="#38bdf8"/></svg>`,
+            snowWand: `<svg viewBox="0 0 80 80" fill="none"><line x1="22" y1="62" x2="48" y2="36" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/><circle cx="52" cy="30" r="13" fill="#7dd3fc" stroke="#e0f2fe" stroke-width="2"/><path d="M52 21V39M43 30H61" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+            berryCupcake: `<svg viewBox="0 0 80 80" fill="none"><polygon points="24,44 56,44 50,66 30,66" fill="#10b981"/><path d="M22 42C22 30 58 30 58 42Z" fill="#d97706"/><polygon points="32,32 40,20 48,32" fill="#ef4444"/><circle cx="40" cy="20" r="4" fill="#ffffff"/></svg>`,
+            giftBox: `<svg viewBox="0 0 80 80" fill="none"><rect x="20" y="34" width="40" height="30" rx="6" fill="#15803d"/><rect x="17" y="26" width="46" height="10" rx="3" fill="#22c55e"/><rect x="36" y="26" width="8" height="38" fill="#ef4444"/></svg>`,
+            resistanceDog: `<svg viewBox="0 0 100 100" fill="none"><path d="M24 38C24 22 76 22 76 38L80 76C80 84 20 84 20 76Z" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/><circle cx="50" cy="54" r="18" fill="#e2e8f0"/><circle cx="43" cy="52" r="3" fill="#0f172a"/><circle cx="57" cy="52" r="3" fill="#0f172a"/><ellipse cx="50" cy="58" rx="5" ry="3.5" fill="#6366f1"/></svg>`,
+            mightyArm: `<svg viewBox="0 0 100 100" fill="none"><path d="M30 74C24 64 30 48 44 44L54 24L68 30L58 52C68 54 74 64 68 76H30Z" fill="#38bdf8" stroke="#bae6fd" stroke-width="2.5"/><path d="M36 56L52 48M40 66L58 58" stroke="#e0f2fe" stroke-width="2"/></svg>`,
+            starCrown: `<svg viewBox="0 0 100 100" fill="none"><path d="M20 70L26 36L50 52L74 36L80 70H20Z" fill="#fbbf24" stroke="#fef08a" stroke-width="2.5"/><circle cx="50" cy="30" r="6" fill="#38bdf8"/></svg>`,
+            neonGem: `<svg viewBox="0 0 100 100" fill="none"><polygon points="50,18 82,42 50,84 18,42" fill="#a855f7" stroke="#e9d5ff" stroke-width="2.5"/><polygon points="50,18 66,42 50,84 34,42" fill="#c084fc" opacity="0.65"/></svg>`,
+            cyberFox: `<svg viewBox="0 0 100 100" fill="none"><polygon points="24,24 40,42 26,56" fill="#f97316"/><polygon points="76,24 60,42 74,56" fill="#f97316"/><circle cx="50" cy="56" r="24" fill="#fb923c"/><circle cx="41" cy="54" r="3.5" fill="#0f172a"/><circle cx="59" cy="54" r="3.5" fill="#0f172a"/></svg>`,
+            iceDragon: `<svg viewBox="0 0 100 100" fill="none"><path d="M28 74C22 52 38 26 68 24C74 38 66 56 54 64L64 78H28Z" fill="#06b6d4" stroke="#a5f3fc" stroke-width="2.5"/><circle cx="58" cy="36" r="4" fill="#fde047"/></svg>`
         };
 
         const tg = window.Telegram?.WebApp || {
@@ -1328,11 +1525,63 @@
 
         // Состояние кейсов
         let isCaseSpinning = false;
-        const CASE_PRIZE_POOLS = {
-            free24: [1, 2, 3, 5, 8],
-            free: [1, 2, 4, 6, 10],
-            farm: [5, 10, 15, 30, 60],
-            limited: [20, 40, 75, 120, 200]
+        let selectedCaseKey = 'limited';
+        let lastWonItemId = null;
+
+        const CASES_CONFIG = {
+            free24: {
+                topLabel: "FREE24",
+                title: "FREE24 Кейс",
+                price: 0,
+                badge: "FREE • 24H",
+                items: [
+                    { id: "tamagotchi", name: "Pocket Pet", reward: 1, tileBg: "bg-purple", frameClass: "frame-purple" },
+                    { id: "frostMitts", name: "Frost Mitts", reward: 2, tileBg: "bg-gold", frameClass: "" },
+                    { id: "winterPerfume", name: "Winter Mist", reward: 3, tileBg: "bg-gold", frameClass: "frame-blue" },
+                    { id: "snowWand", name: "Ice Wand", reward: 5, tileBg: "bg-gold", frameClass: "frame-blue" },
+                    { id: "berryCupcake", name: "Berry Cake", reward: 8, tileBg: "bg-gold", frameClass: "frame-emerald" }
+                ]
+            },
+            free: {
+                topLabel: "FREE",
+                title: "FREE Кейс",
+                price: 0,
+                badge: "FREE",
+                items: [
+                    { id: "giftBox", name: "Mystery Box", reward: 1, tileBg: "bg-purple", frameClass: "frame-emerald" },
+                    { id: "tamagotchi", name: "Pocket Pet", reward: 2, tileBg: "bg-blue", frameClass: "frame-purple" },
+                    { id: "berryCupcake", name: "Berry Cake", reward: 4, tileBg: "bg-emerald", frameClass: "" },
+                    { id: "neonGem", name: "Neon Shard", reward: 6, tileBg: "bg-purple", frameClass: "frame-purple" },
+                    { id: "starCrown", name: "Star Crest", reward: 10, tileBg: "bg-gold", frameClass: "" }
+                ]
+            },
+            farm: {
+                topLabel: "FARM",
+                title: "FARM Кейс",
+                price: 15,
+                badge: "15",
+                items: [
+                    { id: "berryCupcake", name: "Berry Cake", reward: 5, tileBg: "bg-emerald", frameClass: "frame-emerald" },
+                    { id: "giftBox", name: "Mystery Box", reward: 10, tileBg: "bg-blue", frameClass: "frame-emerald" },
+                    { id: "cyberFox", name: "Cyber Fox", reward: 15, tileBg: "bg-gold", frameClass: "" },
+                    { id: "mightyArm", name: "Mighty Arm", reward: 30, tileBg: "bg-blue", frameClass: "frame-blue" },
+                    { id: "resistanceDog", name: "Resistance Dog", reward: 60, tileBg: "bg-gold", frameClass: "" }
+                ]
+            },
+            limited: {
+                topLabel: "ЛИМИТИРОВАН",
+                title: "Winter Кейс",
+                price: 50,
+                badge: "50",
+                items: [
+                    { id: "tamagotchi", name: "Tamagotchi", reward: 20, tileBg: "bg-purple", frameClass: "frame-blue" },
+                    { id: "frostMitts", name: "Frost Mitts", reward: 40, tileBg: "bg-gold", frameClass: "frame-blue" },
+                    { id: "winterPerfume", name: "Winter Perfume", reward: 75, tileBg: "bg-gold", frameClass: "frame-blue" },
+                    { id: "snowWand", name: "Snow Wand", reward: 120, tileBg: "bg-gold", frameClass: "frame-blue" },
+                    { id: "resistanceDog", name: "Resistance Dog", reward: 200, tileBg: "bg-gold", frameClass: "" },
+                    { id: "mightyArm", name: "Mighty Arm", reward: 160, tileBg: "bg-emerald", frameClass: "" }
+                ]
+            }
         };
 
         function fallbackStarSvg(size = 15) {
@@ -1367,6 +1616,7 @@
             });
             if (typeof syncPayBtnText === 'function') syncPayBtnText();
             if (typeof syncMinesBtnText === 'function') syncMinesBtnText();
+            if (typeof renderCaseDetailScreen === 'function') renderCaseDetailScreen();
             if (isRocketReady && typeof updateRocketButtonUI === 'function') updateRocketButtonUI();
             if (isRocketReady && typeof renderPlayerBets === 'function') renderPlayerBets();
         }
@@ -1379,7 +1629,7 @@
         };
         starProbe.src = STAR_IMAGE_FILE;
 
-        // ================= ПУЛ РАКЕТ (15 PNG + 6 ЦВЕТНЫХ SVG-ЗАПАСОК) =================
+        // ================= ПУЛ РАКЕТ =================
         function buildColoredRocketSvg(bodyColor, noseColor, finColor, windowColor) {
             return `<svg viewBox="0 0 120 120" fill="none">
                 <path d="M24 96C16 90 22 76 32 72L48 88C44 98 30 104 24 96Z" fill="#f59e0b"/>
@@ -1448,7 +1698,7 @@
         }
         setupUserAvatar();
 
-        // ================= ГЕНЕРАТОР УНИКАЛЬНЫХ НИКНЕЙМОВ И АВАТАРОК =================
+        // ================= ГЕНЕРАТОР НИКНЕЙМОВ И АВАТАРОК =================
         const NICK_BASES = [
             "Alex", "Vlad", "Maks", "Dima", "Artem", "Sanya", "Nazar", "Denys", "Bogdan", "Kira",
             "Alina", "Lera", "Misha", "Egor", "Stas", "Taras", "Oleg", "Yura", "Gleb", "Rostik",
@@ -1536,6 +1786,7 @@
             balance = Math.max(0, Math.round(val));
             localStorage.setItem('luxy_balance', balance);
             document.getElementById('balanceDisplay').innerText = balance;
+            if (typeof renderCaseDetailScreen === 'function') renderCaseDetailScreen();
         }
         updateBalance(balance);
 
@@ -1544,6 +1795,7 @@
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
             document.getElementById(`screen-${name}`).classList.add('active');
             if (name === 'rocket') resizeRocketCanvas();
+            if (name === 'case-detail') renderCaseDetailScreen();
             tg.HapticFeedback?.selectionChanged();
         }
         function navTo(name, btn) {
@@ -1634,7 +1886,7 @@
             renderRocketHistory();
         }
 
-        // ================= CANVAS АНИМАЦИЯ: ЗВЁЗДЫ, ДУГА ВЗЛЁТА И ВЗРЫВ =================
+        // ================= CANVAS АНИМАЦИЯ РАКЕТКИ =================
         const canvas = document.getElementById('rocketCanvas');
         const ctx = canvas.getContext('2d');
         const shipEl = document.getElementById('rocketShip');
@@ -1703,7 +1955,7 @@
             return { x, y };
         }
 
-        // ================= ПЛАВНЫЙ ОНЛАЙН И ЦИКЛ РАУНДА (10 СЕК ОТСЧЁТ) =================
+        // ================= ПЛАВНЫЙ ОНЛАЙН И ЦИКЛ РАУНДА =================
         let smoothOnlineCount = 26 + Math.floor(Math.random() * 10);
         let onlineDriftDirection = 1;
 
@@ -2015,7 +2267,6 @@
             }
         })();
 
-        // Отрисовка сцены 60 FPS
         function animateRocketScene() {
             ctx.clearRect(0, 0, cw, ch);
 
@@ -2200,7 +2451,7 @@
         }
         renderMinesGrid();
 
-        // ================= КЕЙСЫ В СТИЛЕ РЕФЕРЕНСА =================
+        // ================= КЕЙСЫ И КАРТИНКИ ПРЕДМЕТОВ (NFT) =================
         const CASE_FALLBACK_SVG = {
             free24: `<svg viewBox="0 0 110 110" fill="none">
                 <defs><linearGradient id="cGold1" x1="15" y1="20" x2="95" y2="95"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs>
@@ -2248,10 +2499,141 @@
         }
         initCaseVisuals();
 
-        function spinCaseCard(caseKey, price) {
-            if (isCaseSpinning) return;
+        // Отрисовка картинки предмета (с приоритетом nft*.png и запасным SVG)
+        function createItemArtNode(itemId, altText = "") {
+            const wrapper = document.createElement('span');
+            wrapper.style.display = 'flex';
+            wrapper.style.alignItems = 'center';
+            wrapper.style.justifyContent = 'center';
+            wrapper.style.width = '100%';
+            wrapper.style.height = '100%';
 
-            if (caseKey === 'free24') {
+            const file = ITEM_IMAGES[itemId];
+            if (file) {
+                const img = document.createElement('img');
+                img.src = file;
+                img.alt = altText || itemId;
+                img.onerror = () => {
+                    wrapper.innerHTML = ITEM_FALLBACK_SVG[itemId] || SVG_DIAMOND;
+                };
+                wrapper.appendChild(img);
+            } else {
+                wrapper.innerHTML = ITEM_FALLBACK_SVG[itemId] || SVG_DIAMOND;
+            }
+            return wrapper;
+        }
+
+        function buildReelSequence(items, winningItem = null) {
+            const seq = [];
+            const totalSlots = 22;
+            const winIndex = 15;
+            for (let i = 0; i < totalSlots; i++) {
+                if (winningItem && i === winIndex) {
+                    seq.push({ ...winningItem, isWinSlot: true });
+                } else {
+                    const pick = items[Math.floor(Math.random() * items.length)];
+                    seq.push({ ...pick, isWinSlot: false });
+                }
+            }
+            return { seq, winIndex };
+        }
+
+        function renderReelTrack(items, winningItem = null, shiftOffsetPx = 0, highlightWin = false) {
+            const track = document.getElementById('reelTrack');
+            const winWindow = document.getElementById('reelWindow');
+            if (!track || !winWindow) return;
+
+            const { seq } = buildReelSequence(items, winningItem);
+            track.innerHTML = '';
+
+            seq.forEach(entry => {
+                const tile = document.createElement('div');
+                tile.className = `reel-tile ${entry.tileBg || 'bg-gold'}`;
+                if (highlightWin && entry.isWinSlot) {
+                    tile.classList.add('won-center');
+                }
+                tile.appendChild(createItemArtNode(entry.id, entry.name));
+                track.appendChild(tile);
+            });
+
+            const centerX = (winWindow.clientWidth || 320) / 2;
+            const tilePitch = 82; // 74px + 8px gap
+            const defaultCenterOffset = centerX - (3 * tilePitch + 37);
+            const finalTranslate = defaultCenterOffset - shiftOffsetPx;
+            track.style.transform = `translateX(${finalTranslate}px)`;
+        }
+
+        function renderCaseDetailScreen() {
+            const cfg = CASES_CONFIG[selectedCaseKey] || CASES_CONFIG.limited;
+            document.getElementById('caseDetailTopHeader').innerText = cfg.topLabel;
+            document.getElementById('caseDetailTitle').innerText = cfg.title;
+            document.getElementById('caseItemsCountLabel').innerText = `${cfg.items.length} предметов`;
+
+            const badge = document.getElementById('caseDetailCostBadge');
+            badge.innerHTML = cfg.price > 0 ? `${cfg.price} ${starHtml(12)}` : cfg.badge;
+
+            if (!isCaseSpinning) {
+                renderReelTrack(cfg.items, null, 0, false);
+            }
+
+            const btn = document.getElementById('caseDetailActionBtn');
+            btn.classList.remove('topup-orange', 'locked-state');
+            btn.disabled = false;
+
+            if (isCaseSpinning) {
+                btn.classList.add('locked-state');
+                btn.disabled = true;
+                btn.innerText = 'ОТКРЫВАЕМ КЕЙС...';
+            } else if (cfg.price > 0 && balance < cfg.price) {
+                btn.classList.add('topup-orange');
+                btn.innerHTML = `Пополнить баланс`;
+            } else if (cfg.price > 0) {
+                btn.innerHTML = `Открыть за ${cfg.price} ${starHtml(16)}`;
+            } else {
+                btn.innerHTML = `Открыть (${cfg.badge})`;
+            }
+
+            const grid = document.getElementById('caseCollectionsGrid');
+            grid.innerHTML = '';
+            cfg.items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'collection-nft-card';
+                if (!isCaseSpinning && lastWonItemId === item.id) {
+                    card.classList.add('highlighted-win');
+                }
+
+                const frame = document.createElement('div');
+                frame.className = `collection-art-frame ${item.frameClass || ''}`;
+                frame.appendChild(createItemArtNode(item.id, item.name));
+
+                const pill = document.createElement('div');
+                pill.className = 'collection-price-pill';
+                pill.innerHTML = `${item.reward} ${starHtml(12)}`;
+                frame.appendChild(pill);
+
+                const title = document.createElement('div');
+                title.className = 'collection-item-name';
+                title.innerText = item.name;
+
+                card.appendChild(frame);
+                card.appendChild(title);
+                grid.appendChild(card);
+            });
+        }
+
+        function openCaseDetail(caseKey) {
+            selectedCaseKey = caseKey;
+            lastWonItemId = null;
+            document.getElementById('caseDetailResult').innerHTML = '';
+            renderCaseDetailScreen();
+            openScreen('case-detail');
+        }
+
+        function handleCaseDetailAction() {
+            if (isCaseSpinning) return;
+            const cfg = CASES_CONFIG[selectedCaseKey] || CASES_CONFIG.limited;
+
+            if (selectedCaseKey === 'free24') {
                 const last = parseInt(localStorage.getItem('luxy_free24') || '0', 10);
                 if (Date.now() - last < 86400000) {
                     tg.showAlert("FREE24 уже получен! Возвращайся через 24 часа.");
@@ -2259,52 +2641,52 @@
                 }
             }
 
-            if (price > 0) {
-                if (balance < price) { openTopup(); return; }
-                updateBalance(balance - price);
+            if (cfg.price > 0 && balance < cfg.price) {
+                openTopup();
+                return;
+            }
+
+            if (cfg.price > 0) {
+                updateBalance(balance - cfg.price);
             }
 
             isCaseSpinning = true;
-            const pool = CASE_PRIZE_POOLS[caseKey] || [2, 5, 10];
-            const finalWin = pool[Math.floor(Math.random() * pool.length)];
+            lastWonItemId = null;
+            renderCaseDetailScreen();
 
-            const box = document.getElementById('caseSpinnerBox');
-            const label = document.getElementById('caseSpinnerLabel');
-            const track = document.getElementById('caseSpinnerTrack');
-            const res = document.getElementById('caseSpinnerResult');
+            const wonItem = cfg.items[Math.floor(Math.random() * cfg.items.length)];
+            const resEl = document.getElementById('caseDetailResult');
+            resEl.style.color = 'var(--muted)';
+            resEl.innerText = 'Крутим рулетку...';
 
-            box.classList.add('active');
-            label.innerText = `Открываем кейс ${caseKey.toUpperCase()}...`;
-            res.innerText = '';
+            let step = 0;
+            const totalSteps = 18;
+            const timer = setInterval(() => {
+                step++;
+                const progress = step / totalSteps;
+                const easedOffset = progress * progress * 980;
+                const isFinal = step >= totalSteps;
 
-            let ticks = 0;
-            const totalTicks = 12;
-            const interval = setInterval(() => {
-                ticks++;
-                const slots = [];
-                for (let i = 0; i < 3; i++) {
-                    const val = ticks === totalTicks && i === 1
-                        ? finalWin
-                        : pool[Math.floor(Math.random() * pool.length)];
-                    const winCls = ticks === totalTicks && i === 1 ? 'winner' : '';
-                    slots.push(`<div class="spin-slot ${winCls}">+${val} ${starHtml(14)}</div>`);
-                }
-                track.innerHTML = slots.join('');
+                renderReelTrack(cfg.items, isFinal ? wonItem : null, easedOffset, isFinal);
 
-                if (ticks >= totalTicks) {
-                    clearInterval(interval);
-                    if (caseKey === 'free24') {
+                if (isFinal) {
+                    clearInterval(timer);
+                    if (selectedCaseKey === 'free24') {
                         localStorage.setItem('luxy_free24', Date.now());
                         document.getElementById('free24Timer').innerText = "Получено ✓";
                         document.getElementById('rewardBadge').style.display = "none";
                     }
-                    updateBalance(balance + finalWin);
-                    label.innerText = `Кейс ${caseKey.toUpperCase()} открыт`;
-                    res.innerHTML = `Выпало: +${finalWin} ${starHtml(15)}!`;
+
+                    updateBalance(balance + wonItem.reward);
+                    lastWonItemId = wonItem.id;
                     isCaseSpinning = false;
+
+                    resEl.style.color = 'var(--win)';
+                    resEl.innerHTML = `Выпал ${wonItem.name} (+${wonItem.reward} ${starHtml(14)})!`;
+                    renderCaseDetailScreen();
                     tg.HapticFeedback?.notificationOccurred('success');
                 }
-            }, 85);
+            }, 70);
         }
     </script>
 </body>
