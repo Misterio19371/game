@@ -382,6 +382,11 @@
             gap: 5px;
             white-space: nowrap;
         }
+        .online-pill.promo-lock {
+            background: rgba(139, 92, 246, 0.16);
+            border-color: rgba(168, 85, 247, 0.45);
+            color: #e9d5ff;
+        }
         .panel-box {
             background: var(--surface);
             border-radius: 20px;
@@ -491,6 +496,71 @@
             background: linear-gradient(135deg, #f97316, #ef4444);
             box-shadow: 0 6px 20px rgba(239, 68, 68, 0.35);
         }
+
+        /* --- БЛОК ПРОМОКОДА ДЛЯ КЕЙСА --- */
+        .promo-gate-box {
+            background: #1b1d28;
+            border: 1px solid rgba(168, 85, 247, 0.35);
+            border-radius: 16px;
+            padding: 12px;
+            margin-bottom: 12px;
+            text-align: left;
+        }
+        .promo-gate-title {
+            font-size: 12px;
+            font-weight: 800;
+            color: #e9d5ff;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .promo-gate-row {
+            display: flex;
+            gap: 8px;
+        }
+        .promo-gate-input {
+            flex: 1;
+            min-width: 0;
+            background: var(--bg);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 12px;
+            padding: 10px 12px;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            outline: none;
+            user-select: text;
+        }
+        .promo-gate-input:focus {
+            border-color: var(--accent);
+        }
+        .promo-gate-btn {
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+            border: none;
+            color: #fff;
+            padding: 0 14px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .promo-gate-btn:active {
+            transform: scale(0.97);
+        }
+        .promo-gate-status {
+            margin-top: 7px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+            min-height: 15px;
+        }
+        .promo-gate-status.ok { color: var(--win); }
+        .promo-gate-status.err { color: var(--lose); }
 
         /* --- СЦЕНА РАКЕТКИ --- */
         .rocket-stage {
@@ -1007,7 +1077,6 @@
         .collection-art-frame.frame-purple { border-color: #a855f7; }
         .collection-art-frame.frame-emerald { border-color: #10b981; }
 
-        /* Только картинка самого NFT-предмета получает стили рамки, а не иконки звёзд в бейджах */
         .collection-art-frame > span > img,
         .collection-art-frame > span > svg {
             width: 100%;
@@ -1423,8 +1492,8 @@
                         <div class="case-visual-holder" id="caseVisual-free"></div>
                     </div>
                     <div class="case-footer-bar">
-                        <div class="case-footer-label">Free</div>
-                        <button type="button" class="case-pill-btn violet" id="casePill-free">FREE</button>
+                        <div class="case-footer-label">Free<br>Promo</div>
+                        <button type="button" class="case-pill-btn violet" id="casePill-free">PROMO</button>
                     </div>
                 </div>
 
@@ -1471,6 +1540,26 @@
         <div class="reel-window" id="reelWindow">
             <div class="reel-center-marker"></div>
             <div class="reel-track" id="reelTrack"></div>
+        </div>
+
+        <div class="promo-gate-box" id="promoGateBox" style="display: none;">
+            <div class="promo-gate-title">
+                <span>🎟 Доступ по промокоду</span>
+                <span id="promoGateQuotaLabel" style="font-size:11px; color:var(--muted);">Требуется код</span>
+            </div>
+            <div class="promo-gate-row">
+                <input
+                    type="text"
+                    id="promoCodeInput"
+                    class="promo-gate-input"
+                    placeholder="ВВЕДИ ПРОМОКОД"
+                    maxlength="32"
+                    autocomplete="off"
+                    onkeydown="if(event.key==='Enter'){event.preventDefault();activatePromoForCase();}"
+                >
+                <button type="button" class="promo-gate-btn" onclick="activatePromoForCase()">Активировать</button>
+            </div>
+            <div class="promo-gate-status" id="promoGateStatus">FREE Кейс открывается исключительно по промокоду.</div>
         </div>
 
         <div class="case-result-banner" id="caseDetailResult"></div>
@@ -1581,6 +1670,89 @@
         // ================= КОНСТАНТЫ И БАЛАНС =================
         const STAR_IMAGE_FILE = "star.png";
 
+        // ================= БАЗА ПРОМОКОДОВ (ДЛЯ FREE КЕЙСА) =================
+        const PROMO_STORAGE_KEY = "luxy_promo_usage_v1";
+
+        const PROMO_DATABASE = {
+            "LUXYFREE": {
+                caseKey: "free",
+                active: true,
+                maxUsesPerUser: 1,
+                label: "Стартовый промокод на FREE кейс"
+            },
+            "FREE2026": {
+                caseKey: "free",
+                active: true,
+                maxUsesPerUser: 1,
+                label: "Промокод 2026 на FREE кейс"
+            },
+            "VIPFREE": {
+                caseKey: "free",
+                active: true,
+                maxUsesPerUser: 2,
+                label: "Многоразовый промокод (до 2 открытий)"
+            }
+        };
+
+        function loadPromoUsage() {
+            try {
+                const raw = localStorage.getItem(PROMO_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : {};
+                return parsed && typeof parsed === "object" ? parsed : {};
+            } catch (_) {
+                return {};
+            }
+        }
+
+        function savePromoUsage(usageMap) {
+            localStorage.setItem(PROMO_STORAGE_KEY, JSON.stringify(usageMap));
+        }
+
+        function getPromoUsesCount(code) {
+            const norm = normalizePromoCode(code);
+            const usage = loadPromoUsage();
+            return Math.max(0, parseInt(usage[norm] || 0, 10) || 0);
+        }
+
+        function incrementPromoUses(code) {
+            const norm = normalizePromoCode(code);
+            if (!norm) return;
+            const usage = loadPromoUsage();
+            usage[norm] = getPromoUsesCount(norm) + 1;
+            savePromoUsage(usage);
+        }
+
+        function normalizePromoCode(rawCode) {
+            return String(rawCode || "").trim().toUpperCase();
+        }
+
+        // Удобные функции базы промокодов (можно вызывать из кода или DevTools консоли)
+        function registerPromoCode(code, options = {}) {
+            const norm = normalizePromoCode(code);
+            if (!norm) return null;
+            PROMO_DATABASE[norm] = {
+                caseKey: options.caseKey || "free",
+                active: options.active !== undefined ? Boolean(options.active) : true,
+                maxUsesPerUser: Math.max(1, parseInt(options.maxUsesPerUser ?? 1, 10) || 1),
+                label: options.label || `Промокод ${norm}`
+            };
+            return PROMO_DATABASE[norm];
+        }
+
+        function setPromoCodeActive(code, active) {
+            const norm = normalizePromoCode(code);
+            if (!PROMO_DATABASE[norm]) return false;
+            PROMO_DATABASE[norm].active = Boolean(active);
+            return true;
+        }
+
+        function getPromoDatabase() {
+            return PROMO_DATABASE;
+        }
+
+        let activeFreePromoCode = null;
+        let promoStatusMessage = { text: "FREE Кейс открывается исключительно по промокоду.", type: "" };
+
         // ================= ЕДИНЫЙ КОНФИГ 4 КЕЙСОВ (Free24, Free, Farm, Winter) =================
         const CASE_SETTINGS = {
             free24: {
@@ -1603,7 +1775,8 @@
                 title: "FREE Кейс",
                 coverImg: "case_free.png",
                 price: 0,
-                badge: "FREE",
+                badge: "PROMO",
+                requiresPromo: true,
                 caseChance: 30,
                 items: [
                     { uid: "fr_1", img: "nft6.png", artId: "giftBox", name: "Mystery Box", reward: 1, chance: 36, tileBg: "bg-purple", frameClass: "frame-emerald" },
@@ -2745,7 +2918,7 @@
         }
         renderMinesGrid();
 
-        // ================= КЕЙСЫ И NFT-КОНТЕЙНЕРЫ =================
+        // ================= КЕЙСЫ, ПРОМОКОДЫ И NFT-КОНТЕЙНЕРЫ =================
         function getCaseCoverSrc(caseKey) {
             return CASE_SETTINGS[caseKey]?.coverImg || `case_${caseKey}.png`;
         }
@@ -2809,6 +2982,84 @@
         }
         initCaseVisuals();
 
+        function validatePromoForFreeCase(rawCode) {
+            const code = normalizePromoCode(rawCode);
+            if (!code) {
+                return { ok: false, message: "Введи промокод в поле выше." };
+            }
+            const entry = PROMO_DATABASE[code];
+            if (!entry || !entry.active) {
+                return { ok: false, message: `Промокод «${code}» не найден или неактивен.` };
+            }
+            if (entry.caseKey && entry.caseKey !== "free") {
+                return { ok: false, message: `Промокод «${code}» предназначен для другого кейса.` };
+            }
+            const maxUses = Math.max(1, parseInt(entry.maxUsesPerUser ?? 1, 10) || 1);
+            const usedCount = getPromoUsesCount(code);
+            if (usedCount >= maxUses) {
+                return { ok: false, message: `Лимит использований для «${code}» (${usedCount}/${maxUses}) исчерпан.` };
+            }
+            return {
+                ok: true,
+                code,
+                entry,
+                remainingUses: maxUses - usedCount,
+                message: `Промокод «${code}» активирован! Доступно открытий: ${maxUses - usedCount}.`
+            };
+        }
+
+        function activatePromoForCase() {
+            if (isCaseSpinning) return;
+            const input = document.getElementById('promoCodeInput');
+            const res = validatePromoForFreeCase(input?.value || "");
+
+            if (!res.ok) {
+                activeFreePromoCode = null;
+                promoStatusMessage = { text: res.message, type: "err" };
+                tg.HapticFeedback?.notificationOccurred('error');
+                renderCaseDetailScreen();
+                return;
+            }
+
+            activeFreePromoCode = res.code;
+            promoStatusMessage = { text: res.message, type: "ok" };
+            tg.HapticFeedback?.notificationOccurred('success');
+            renderCaseDetailScreen();
+        }
+
+        function syncPromoGateUi() {
+            const gateBox = document.getElementById('promoGateBox');
+            if (!gateBox) return;
+
+            const cfg = CASE_SETTINGS[selectedCaseKey] || CASE_SETTINGS.limited;
+            const isPromoCase = Boolean(cfg.requiresPromo);
+            gateBox.style.display = isPromoCase ? 'block' : 'none';
+            if (!isPromoCase) return;
+
+            const quotaEl = document.getElementById('promoGateQuotaLabel');
+            const statusEl = document.getElementById('promoGateStatus');
+            const inputEl = document.getElementById('promoCodeInput');
+
+            if (activeFreePromoCode) {
+                const check = validatePromoForFreeCase(activeFreePromoCode);
+                if (check.ok) {
+                    quotaEl.innerText = `Код: ${check.code} (${check.remainingUses} откр.)`;
+                } else {
+                    activeFreePromoCode = null;
+                    quotaEl.innerText = "Требуется код";
+                }
+            } else {
+                quotaEl.innerText = "Требуется код";
+            }
+
+            if (inputEl && activeFreePromoCode && !inputEl.value) {
+                inputEl.value = activeFreePromoCode;
+            }
+
+            statusEl.className = "promo-gate-status" + (promoStatusMessage.type ? ` ${promoStatusMessage.type}` : "");
+            statusEl.innerText = promoStatusMessage.text;
+        }
+
         function buildReelSequence(items, winningItem = null) {
             const seq = [];
             const totalSlots = 22;
@@ -2854,13 +3105,17 @@
             const items = getNormalizedCaseItems(selectedCaseKey);
             const price = Math.max(0, Number(cfg.price ?? 0) || 0);
             const currentBalance = typeof balance === 'number' ? balance : 0;
+            const isPromoCase = Boolean(cfg.requiresPromo);
 
             document.getElementById('caseDetailTopHeader').innerText = cfg.topLabel;
             document.getElementById('caseDetailTitle').innerText = cfg.title;
             document.getElementById('caseItemsCountLabel').innerText = `${items.length} предметов`;
 
             const badge = document.getElementById('caseDetailCostBadge');
+            badge.classList.toggle('promo-lock', isPromoCase);
             badge.innerHTML = price > 0 ? `${price} ${starHtml(12)}` : (cfg.badge || 'FREE');
+
+            syncPromoGateUi();
 
             if (!isCaseSpinning) {
                 renderReelTrack(items, null, 0, false);
@@ -2874,6 +3129,15 @@
                 btn.classList.add('locked-state');
                 btn.disabled = true;
                 btn.innerText = 'ОТКРЫВАЕМ КЕЙС...';
+            } else if (isPromoCase) {
+                const promoCheck = activeFreePromoCode ? validatePromoForFreeCase(activeFreePromoCode) : { ok: false };
+                if (promoCheck.ok) {
+                    btn.innerHTML = `Открыть по промокоду (${promoCheck.code})`;
+                } else {
+                    btn.classList.add('locked-state');
+                    btn.disabled = true;
+                    btn.innerText = 'ВВЕДИ ПРОМОКОД ДЛЯ ОТКРЫТИЯ';
+                }
             } else if (price > 0 && currentBalance < price) {
                 btn.classList.add('topup-orange');
                 btn.innerHTML = `👛 Пополнить баланс`;
@@ -2914,6 +3178,15 @@
         function openCaseDetail(caseKey) {
             selectedCaseKey = caseKey;
             lastWonUid = null;
+            if (caseKey === 'free') {
+                const inputEl = document.getElementById('promoCodeInput');
+                if (inputEl && !activeFreePromoCode) {
+                    inputEl.value = "";
+                }
+                if (!activeFreePromoCode) {
+                    promoStatusMessage = { text: "FREE Кейс открывается исключительно по промокоду.", type: "" };
+                }
+            }
             document.getElementById('caseDetailResult').innerHTML = '';
             renderCaseDetailScreen();
             openScreen('case-detail');
@@ -2926,6 +3199,21 @@
             if (items.length === 0) return;
 
             const price = Math.max(0, Number(cfg.price ?? 0) || 0);
+            const isPromoCase = Boolean(cfg.requiresPromo);
+            let usedPromoCode = null;
+
+            if (isPromoCase) {
+                const check = activeFreePromoCode ? validatePromoForFreeCase(activeFreePromoCode) : { ok: false, message: "Сначала введи и активируй промокод." };
+                if (!check.ok) {
+                    activeFreePromoCode = null;
+                    promoStatusMessage = { text: check.message, type: "err" };
+                    tg.HapticFeedback?.notificationOccurred('error');
+                    renderCaseDetailScreen();
+                    return;
+                }
+                usedPromoCode = check.code;
+                incrementPromoUses(usedPromoCode);
+            }
 
             if (selectedCaseKey === 'free24') {
                 const last = parseInt(localStorage.getItem('luxy_free24') || '0', 10);
@@ -2969,6 +3257,25 @@
                         localStorage.setItem('luxy_free24', Date.now());
                         document.getElementById('free24Timer').innerText = "Получено ✓";
                         document.getElementById('rewardBadge').style.display = "none";
+                    }
+
+                    if (isPromoCase && usedPromoCode) {
+                        const afterCheck = validatePromoForFreeCase(usedPromoCode);
+                        if (afterCheck.ok) {
+                            activeFreePromoCode = usedPromoCode;
+                            promoStatusMessage = {
+                                text: `Промокод «${usedPromoCode}» использован. Осталось открытий: ${afterCheck.remainingUses}.`,
+                                type: "ok"
+                            };
+                        } else {
+                            activeFreePromoCode = null;
+                            promoStatusMessage = {
+                                text: `Промокод «${usedPromoCode}» израсходован. Введи новый промокод для повторного открытия.`,
+                                type: ""
+                            };
+                            const inputEl = document.getElementById('promoCodeInput');
+                            if (inputEl) inputEl.value = "";
+                        }
                     }
 
                     updateBalance(balance + wonItem.reward);
