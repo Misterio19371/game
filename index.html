@@ -1398,7 +1398,7 @@
                     </div>
                     <div class="case-footer-bar">
                         <div class="case-footer-label">Free<br>24h</div>
-                        <button type="button" class="case-pill-btn amber">FREE</button>
+                        <button type="button" class="case-pill-btn amber" id="casePill-free24">FREE</button>
                     </div>
                 </div>
 
@@ -1410,7 +1410,7 @@
                     </div>
                     <div class="case-footer-bar">
                         <div class="case-footer-label">Free</div>
-                        <button type="button" class="case-pill-btn violet">FREE</button>
+                        <button type="button" class="case-pill-btn violet" id="casePill-free">FREE</button>
                     </div>
                 </div>
 
@@ -1422,7 +1422,7 @@
                     </div>
                     <div class="case-footer-bar">
                         <div class="case-footer-label">Farm</div>
-                        <button type="button" class="case-pill-btn emerald">15 <span class="star-slot" data-size="12"></span></button>
+                        <button type="button" class="case-pill-btn emerald" id="casePill-farm">15 <span class="star-slot" data-size="12"></span></button>
                     </div>
                 </div>
 
@@ -1435,7 +1435,7 @@
                     </div>
                     <div class="case-footer-bar">
                         <div class="case-footer-label">Winter</div>
-                        <button type="button" class="case-pill-btn sky">50 <span class="star-slot" data-size="12"></span></button>
+                        <button type="button" class="case-pill-btn sky" id="casePill-limited">50 <span class="star-slot" data-size="12"></span></button>
                     </div>
                 </div>
             </div>
@@ -1567,39 +1567,80 @@
         // ================= КОНСТАНТЫ И БАЛАНС =================
         const STAR_IMAGE_FILE = "star.png";
 
-        // ================= КАРТИНКИ КЕЙСОВ И NFT-КОНТЕЙНЕРОВ (УПРАВЛЕНИЕ В КОДЕ) =================
-        // 1) Обложки самих кейсов (файлы рядом с index.html)
-        const CASE_IMAGES = {
-            free24: "case_free24.png",
-            free: "case_free.png",
-            farm: "case_farm.png",
-            limited: "case_limited.png"
+        // ================= ЕДИНЫЙ КОНФИГ 4 КЕЙСОВ (Free24, Free, Farm, Winter) =================
+        // Для каждого кейса можно менять:
+        // - coverImg: имя файла картинки обложки кейса в репозитории (например "free24_cover.png")
+        // - price: стоимость открытия в звёздах (0 = бесплатно)
+        // - badge: текст бейджа (например "FREE • 24H", "FREE", "15", "50")
+        // - caseChance: вес/шанс самого кейса
+        // Для каждого предмета в items можно менять:
+        // - img: имя файла картинки предмета в репозитории (например "nft_custom.png")
+        // - name: название предмета
+        // - reward: награда в звёздах
+        // - chance: шанс/вес выпадения предмета в рулетке (чем больше число, тем чаще выпадает)
+        const CASE_SETTINGS = {
+            free24: {
+                topLabel: "FREE24",
+                title: "FREE24 Кейс",
+                coverImg: "case_free24.png",
+                price: 0,
+                badge: "FREE • 24H",
+                caseChance: 25,
+                items: [
+                    { uid: "f24_1", img: "nft1.png", artId: "tamagotchi", name: "Pocket Pet", reward: 1, chance: 35, tileBg: "bg-purple", frameClass: "frame-purple" },
+                    { uid: "f24_2", img: "nft2.png", artId: "frostMitts", name: "Frost Mitts", reward: 2, chance: 28, tileBg: "bg-gold", frameClass: "" },
+                    { uid: "f24_3", img: "nft3.png", artId: "winterPerfume", name: "Winter Mist", reward: 3, chance: 18, tileBg: "bg-gold", frameClass: "frame-blue" },
+                    { uid: "f24_4", img: "nft4.png", artId: "snowWand", name: "Ice Wand", reward: 5, chance: 12, tileBg: "bg-gold", frameClass: "frame-blue" },
+                    { uid: "f24_5", img: "nft5.png", artId: "berryCupcake", name: "Berry Cake", reward: 8, chance: 7, tileBg: "bg-gold", frameClass: "frame-emerald" }
+                ]
+            },
+            free: {
+                topLabel: "FREE",
+                title: "FREE Кейс",
+                coverImg: "case_free.png",
+                price: 0,
+                badge: "FREE",
+                caseChance: 30,
+                items: [
+                    { uid: "fr_1", img: "nft6.png", artId: "giftBox", name: "Mystery Box", reward: 1, chance: 36, tileBg: "bg-purple", frameClass: "frame-emerald" },
+                    { uid: "fr_2", img: "nft1.png", artId: "tamagotchi", name: "Pocket Pet", reward: 2, chance: 27, tileBg: "bg-blue", frameClass: "frame-purple" },
+                    { uid: "fr_3", img: "nft5.png", artId: "berryCupcake", name: "Berry Cake", reward: 4, chance: 18, tileBg: "bg-emerald", frameClass: "" },
+                    { uid: "fr_4", img: "nft10.png", artId: "neonGem", name: "Neon Shard", reward: 6, chance: 12, tileBg: "bg-purple", frameClass: "frame-purple" },
+                    { uid: "fr_5", img: "nft9.png", artId: "starCrown", name: "Star Crest", reward: 10, chance: 7, tileBg: "bg-gold", frameClass: "" }
+                ]
+            },
+            farm: {
+                topLabel: "FARM",
+                title: "FARM Кейс",
+                coverImg: "case_farm.png",
+                price: 15,
+                badge: "15",
+                caseChance: 25,
+                items: [
+                    { uid: "fm_1", img: "nft5.png", artId: "berryCupcake", name: "Berry Cake", reward: 5, chance: 34, tileBg: "bg-gold", frameClass: "frame-emerald" },
+                    { uid: "fm_2", img: "nft6.png", artId: "giftBox", name: "Mystery Box", reward: 10, chance: 28, tileBg: "bg-blue", frameClass: "frame-emerald" },
+                    { uid: "fm_3", img: "nft11.png", artId: "cyberFox", name: "Cyber Fox", reward: 15, chance: 20, tileBg: "bg-gold", frameClass: "" },
+                    { uid: "fm_4", img: "nft8.png", artId: "mightyArm", name: "Mighty Arm", reward: 30, chance: 12, tileBg: "bg-blue", frameClass: "frame-blue" },
+                    { uid: "fm_5", img: "nft7.png", artId: "resistanceDog", name: "Resistance Dog", reward: 60, chance: 6, tileBg: "bg-gold", frameClass: "" }
+                ]
+            },
+            limited: {
+                topLabel: "ЛИМИТИРОВАН",
+                title: "Winter Кейс",
+                coverImg: "case_limited.png",
+                price: 50,
+                badge: "50",
+                caseChance: 20,
+                items: [
+                    { uid: "lm_1", img: "nft1.png", artId: "tamagotchi", name: "Tamagotchi", reward: 20, chance: 32, tileBg: "bg-purple", frameClass: "frame-blue" },
+                    { uid: "lm_2", img: "nft2.png", artId: "frostMitts", name: "Frost Mitts", reward: 40, chance: 26, tileBg: "bg-gold", frameClass: "frame-blue" },
+                    { uid: "lm_3", img: "nft3.png", artId: "winterPerfume", name: "Winter Perfume", reward: 75, chance: 18, tileBg: "bg-gold", frameClass: "frame-blue" },
+                    { uid: "lm_4", img: "nft4.png", artId: "snowWand", name: "Snow Wand", reward: 120, chance: 12, tileBg: "bg-gold", frameClass: "frame-blue" },
+                    { uid: "lm_5", img: "nft7.png", artId: "resistanceDog", name: "Resistance Dog", reward: 200, chance: 4, tileBg: "bg-gold", frameClass: "" },
+                    { uid: "lm_6", img: "nft8.png", artId: "mightyArm", name: "Mighty Arm", reward: 160, chance: 8, tileBg: "bg-emerald", frameClass: "" }
+                ]
+            }
         };
-
-        // 2) Заготовленные слоты item_1.png ... item_20.png (можно указывать slot: "item_1" ... "item_20")
-        const ITEM_SLOTS = Object.fromEntries(
-            Array.from({ length: 20 }, (_, i) => [`item_${i + 1}`, `item_${i + 1}.png`])
-        );
-
-        // 3) Базовые ключи картинок предметов
-        const NFT_ITEM_IMAGES = {
-            ...ITEM_SLOTS,
-            tamagotchi: "nft1.png",
-            frostMitts: "nft2.png",
-            winterPerfume: "nft3.png",
-            snowWand: "nft4.png",
-            berryCupcake: "nft5.png",
-            giftBox: "nft6.png",
-            resistanceDog: "nft7.png",
-            mightyArm: "nft8.png",
-            starCrown: "nft9.png",
-            neonGem: "nft10.png",
-            cyberFox: "nft11.png",
-            iceDragon: "nft12.png"
-        };
-
-        // 4) Сюда можно дописывать новые имена файлов картинок для NFT-контейнеров
-        const EXTRA_NFT_IMAGES = [];
 
         const ITEM_FALLBACK_SVG = {
             tamagotchi: `<svg viewBox="0 0 80 80" fill="none"><rect x="20" y="18" width="40" height="48" rx="16" fill="#e0f2fe" stroke="#38bdf8" stroke-width="3"/><rect x="27" y="27" width="26" height="18" rx="5" fill="#bae6fd"/><circle cx="32" cy="53" r="3" fill="#f472b6"/><circle cx="40" cy="55" r="3" fill="#a855f7"/><circle cx="48" cy="53" r="3" fill="#38bdf8"/></svg>`,
@@ -1648,91 +1689,50 @@
             </svg>`
         };
 
-        // Конфиг всех кейсов и предметов внутри NFT-контейнеров:
-        // При добавлении нового предмета можно указывать минимум полей: например { img: "my_nft.png", reward: 25 } или { slot: "item_3", reward: 10 }
-        const CASES_CONFIG = {
-            free24: {
-                topLabel: "FREE24",
-                title: "FREE24 Кейс",
-                price: 0,
-                badge: "FREE • 24H",
-                items: [
-                    { uid: "f24_1", artId: "tamagotchi", name: "Pocket Pet", reward: 1, tileBg: "bg-purple", frameClass: "frame-purple" },
-                    { uid: "f24_2", artId: "frostMitts", name: "Frost Mitts", reward: 2, tileBg: "bg-gold", frameClass: "" },
-                    { uid: "f24_3", artId: "winterPerfume", name: "Winter Mist", reward: 3, tileBg: "bg-gold", frameClass: "frame-blue" },
-                    { uid: "f24_4", artId: "snowWand", name: "Ice Wand", reward: 5, tileBg: "bg-gold", frameClass: "frame-blue" },
-                    { uid: "f24_5", artId: "berryCupcake", name: "Berry Cake", reward: 8, tileBg: "bg-gold", frameClass: "frame-emerald" }
-                ]
-            },
-            free: {
-                topLabel: "FREE",
-                title: "FREE Кейс",
-                price: 0,
-                badge: "FREE",
-                items: [
-                    { uid: "fr_1", artId: "giftBox", name: "Mystery Box", reward: 1, tileBg: "bg-purple", frameClass: "frame-emerald" },
-                    { uid: "fr_2", artId: "tamagotchi", name: "Pocket Pet", reward: 2, tileBg: "bg-blue", frameClass: "frame-purple" },
-                    { uid: "fr_3", artId: "berryCupcake", name: "Berry Cake", reward: 4, tileBg: "bg-emerald", frameClass: "" },
-                    { uid: "fr_4", artId: "neonGem", name: "Neon Shard", reward: 6, tileBg: "bg-purple", frameClass: "frame-purple" },
-                    { uid: "fr_5", artId: "starCrown", name: "Star Crest", reward: 10, tileBg: "bg-gold", frameClass: "" }
-                ]
-            },
-            farm: {
-                topLabel: "FARM",
-                title: "FARM Кейс",
-                price: 15,
-                badge: "15",
-                items: [
-                    { uid: "fm_1", artId: "berryCupcake", name: "Berry Cake", reward: 5, tileBg: "bg-gold", frameClass: "frame-emerald" },
-                    { uid: "fm_2", artId: "giftBox", name: "Mystery Box", reward: 10, tileBg: "bg-blue", frameClass: "frame-emerald" },
-                    { uid: "fm_3", artId: "cyberFox", name: "Cyber Fox", reward: 15, tileBg: "bg-gold", frameClass: "" },
-                    { uid: "fm_4", artId: "mightyArm", name: "Mighty Arm", reward: 30, tileBg: "bg-blue", frameClass: "frame-blue" },
-                    { uid: "fm_5", artId: "resistanceDog", name: "Resistance Dog", reward: 60, tileBg: "bg-gold", frameClass: "" }
-                ]
-            },
-            limited: {
-                topLabel: "ЛИМИТИРОВАН",
-                title: "Winter Кейс",
-                price: 50,
-                badge: "50",
-                items: [
-                    { uid: "lm_1", artId: "tamagotchi", name: "Tamagotchi", reward: 20, tileBg: "bg-purple", frameClass: "frame-blue" },
-                    { uid: "lm_2", artId: "frostMitts", name: "Frost Mitts", reward: 40, tileBg: "bg-gold", frameClass: "frame-blue" },
-                    { uid: "lm_3", artId: "winterPerfume", name: "Winter Perfume", reward: 75, tileBg: "bg-gold", frameClass: "frame-blue" },
-                    { uid: "lm_4", artId: "snowWand", name: "Snow Wand", reward: 120, tileBg: "bg-gold", frameClass: "frame-blue" },
-                    { uid: "lm_5", artId: "resistanceDog", name: "Resistance Dog", reward: 200, tileBg: "bg-gold", frameClass: "" },
-                    { uid: "lm_6", artId: "mightyArm", name: "Mighty Arm", reward: 160, tileBg: "bg-emerald", frameClass: "" }
-                ]
-            }
-        };
-
         const DEFAULT_TILE_BGS = ["bg-gold", "bg-purple", "bg-blue", "bg-emerald"];
         const DEFAULT_FRAME_CLASSES = ["", "frame-blue", "frame-purple", "frame-emerald"];
 
         function normalizeCaseItem(rawItem, caseKey, idx) {
-            const extraImg = Array.isArray(EXTRA_NFT_IMAGES) ? EXTRA_NFT_IMAGES[idx] : "";
-            const slotImg = rawItem?.slot ? (ITEM_SLOTS[rawItem.slot] || `${rawItem.slot}.png`) : "";
-            const directImg = rawItem?.img || slotImg || extraImg || "";
-
-            const autoName = directImg
-                ? directImg.split("/").pop().replace(/\.[a-z0-9]+$/i, "").replace(/[_-]+/g, " ")
-                : `NFT #${idx + 1}`;
-
             return {
                 uid: rawItem?.uid || `${caseKey}_item_${idx + 1}`,
-                img: directImg,
+                img: rawItem?.img || "",
                 artId: rawItem?.artId || "tamagotchi",
-                name: rawItem?.name || autoName,
-                reward: Math.max(1, parseInt(rawItem?.reward ?? 5, 10) || 5),
+                name: rawItem?.name || `NFT #${idx + 1}`,
+                reward: Math.max(0, Number(rawItem?.reward ?? 0) || 0),
+                chance: Math.max(0.01, Number(rawItem?.chance ?? 10) || 10),
                 tileBg: rawItem?.tileBg || DEFAULT_TILE_BGS[idx % DEFAULT_TILE_BGS.length],
                 frameClass: rawItem?.frameClass ?? DEFAULT_FRAME_CLASSES[idx % DEFAULT_FRAME_CLASSES.length]
             };
         }
 
         function getNormalizedCaseItems(caseKey) {
-            const cfg = CASES_CONFIG[caseKey];
+            const cfg = CASE_SETTINGS[caseKey];
             if (!cfg || !Array.isArray(cfg.items)) return [];
             return cfg.items.map((item, idx) => normalizeCaseItem(item, caseKey, idx));
+        }
+
+        function pickWeightedItem(items) {
+            if (!Array.isArray(items) || items.length === 0) return null;
+            const weights = items.map(it => Math.max(0.01, Number(it.chance ?? 10) || 10));
+            const total = weights.reduce((acc, w) => acc + w, 0);
+            let roll = Math.random() * total;
+            for (let i = 0; i < items.length; i++) {
+                roll -= weights[i];
+                if (roll <= 0) return items[i];
+            }
+            return items[items.length - 1];
+        }
+
+        function pickWeightedCaseKey() {
+            const keys = Object.keys(CASE_SETTINGS);
+            const weights = keys.map(k => Math.max(0.01, Number(CASE_SETTINGS[k]?.caseChance ?? 25) || 25));
+            const total = weights.reduce((acc, w) => acc + w, 0);
+            let roll = Math.random() * total;
+            for (let i = 0; i < keys.length; i++) {
+                roll -= weights[i];
+                if (roll <= 0) return keys[i];
+            }
+            return keys[keys.length - 1];
         }
 
         const tg = window.Telegram?.WebApp || {
@@ -1826,6 +1826,7 @@
             });
             if (typeof syncPayBtnText === 'function') syncPayBtnText();
             if (typeof syncMinesBtnText === 'function') syncMinesBtnText();
+            if (typeof initCaseVisuals === 'function') initCaseVisuals();
             if (typeof renderCaseDetailScreen === 'function') renderCaseDetailScreen();
             if (isRocketReady && typeof updateRocketButtonUI === 'function') updateRocketButtonUI();
             if (isRocketReady && typeof renderPlayerBets === 'function') renderPlayerBets();
@@ -2682,13 +2683,11 @@
 
         // ================= КЕЙСЫ И NFT-КОНТЕЙНЕРЫ =================
         function getCaseCoverSrc(caseKey) {
-            return CASE_IMAGES[caseKey] || `case_${caseKey}.png`;
+            return CASE_SETTINGS[caseKey]?.coverImg || `case_${caseKey}.png`;
         }
 
         function getItemImageSrc(item) {
             if (item?.img) return item.img;
-            if (item?.slot && ITEM_SLOTS[item.slot]) return ITEM_SLOTS[item.slot];
-            if (item?.artId && NFT_ITEM_IMAGES[item.artId]) return NFT_ITEM_IMAGES[item.artId];
             return `${item?.artId || 'nft1'}.png`;
         }
 
@@ -2730,11 +2729,18 @@
         }
 
         function initCaseVisuals() {
-            Object.keys(CASES_CONFIG).forEach(key => {
+            Object.keys(CASE_SETTINGS).forEach(key => {
+                const cfg = CASE_SETTINGS[key];
                 const holder = document.getElementById(`caseVisual-${key}`);
-                if (!holder) return;
-                holder.innerHTML = '';
-                holder.appendChild(createCaseCoverNode(key));
+                if (holder) {
+                    holder.innerHTML = '';
+                    holder.appendChild(createCaseCoverNode(key));
+                }
+                const pill = document.getElementById(`casePill-${key}`);
+                if (pill) {
+                    const price = Math.max(0, Number(cfg.price ?? 0) || 0);
+                    pill.innerHTML = price > 0 ? `${price} ${starHtml(12)}` : (cfg.badge || 'FREE');
+                }
             });
         }
         initCaseVisuals();
@@ -2747,7 +2753,7 @@
                 if (winningItem && i === winIndex) {
                     seq.push({ ...winningItem, isWinSlot: true });
                 } else {
-                    const pick = items[Math.floor(Math.random() * items.length)];
+                    const pick = pickWeightedItem(items);
                     seq.push({ ...pick, isWinSlot: false });
                 }
             }
@@ -2780,8 +2786,9 @@
         }
 
         function renderCaseDetailScreen() {
-            const cfg = CASES_CONFIG[selectedCaseKey] || CASES_CONFIG.limited;
+            const cfg = CASE_SETTINGS[selectedCaseKey] || CASE_SETTINGS.limited;
             const items = getNormalizedCaseItems(selectedCaseKey);
+            const price = Math.max(0, Number(cfg.price ?? 0) || 0);
             const currentBalance = typeof balance === 'number' ? balance : 0;
 
             document.getElementById('caseDetailTopHeader').innerText = cfg.topLabel;
@@ -2789,7 +2796,7 @@
             document.getElementById('caseItemsCountLabel').innerText = `${items.length} предметов`;
 
             const badge = document.getElementById('caseDetailCostBadge');
-            badge.innerHTML = cfg.price > 0 ? `${cfg.price} ${starHtml(12)}` : cfg.badge;
+            badge.innerHTML = price > 0 ? `${price} ${starHtml(12)}` : (cfg.badge || 'FREE');
 
             if (!isCaseSpinning) {
                 renderReelTrack(items, null, 0, false);
@@ -2803,13 +2810,13 @@
                 btn.classList.add('locked-state');
                 btn.disabled = true;
                 btn.innerText = 'ОТКРЫВАЕМ КЕЙС...';
-            } else if (cfg.price > 0 && currentBalance < cfg.price) {
+            } else if (price > 0 && currentBalance < price) {
                 btn.classList.add('topup-orange');
                 btn.innerHTML = `👛 Пополнить баланс`;
-            } else if (cfg.price > 0) {
-                btn.innerHTML = `Открыть за ${cfg.price} ${starHtml(16)}`;
+            } else if (price > 0) {
+                btn.innerHTML = `Открыть за ${price} ${starHtml(16)}`;
             } else {
-                btn.innerHTML = `Открыть (${cfg.badge})`;
+                btn.innerHTML = `Открыть (${cfg.badge || 'FREE'})`;
             }
 
             const grid = document.getElementById('caseCollectionsGrid');
@@ -2850,9 +2857,11 @@
 
         function handleCaseDetailAction() {
             if (isCaseSpinning) return;
-            const cfg = CASES_CONFIG[selectedCaseKey] || CASES_CONFIG.limited;
+            const cfg = CASE_SETTINGS[selectedCaseKey] || CASE_SETTINGS.limited;
             const items = getNormalizedCaseItems(selectedCaseKey);
             if (items.length === 0) return;
+
+            const price = Math.max(0, Number(cfg.price ?? 0) || 0);
 
             if (selectedCaseKey === 'free24') {
                 const last = parseInt(localStorage.getItem('luxy_free24') || '0', 10);
@@ -2862,20 +2871,20 @@
                 }
             }
 
-            if (cfg.price > 0 && balance < cfg.price) {
+            if (price > 0 && balance < price) {
                 openTopup();
                 return;
             }
 
-            if (cfg.price > 0) {
-                updateBalance(balance - cfg.price);
+            if (price > 0) {
+                updateBalance(balance - price);
             }
 
             isCaseSpinning = true;
             lastWonUid = null;
             renderCaseDetailScreen();
 
-            const wonItem = items[Math.floor(Math.random() * items.length)];
+            const wonItem = pickWeightedItem(items);
             const resEl = document.getElementById('caseDetailResult');
             resEl.style.color = 'var(--muted)';
             resEl.innerText = 'Крутим рулетку...';
