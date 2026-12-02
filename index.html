@@ -181,6 +181,9 @@
         .banner-hub {
             background: radial-gradient(circle at 85% 30%, #a855f7 0%, #6d28d9 55%, #3b0764 100%);
         }
+        .banner-coin {
+            background: radial-gradient(circle at 85% 30%, #f59e0b 0%, #b45309 55%, #451a03 100%);
+        }
 
         .badge-hit-light {
             display: inline-flex;
@@ -767,6 +770,88 @@
         .mine-cell.safe { background: rgba(16, 185, 129, 0.2); border-color: var(--win); }
         .mine-cell.boom { background: rgba(239, 68, 68, 0.25); border-color: var(--lose); }
 
+        /* --- МОНЕТКА (COIN FLIP) --- */
+        .coin-sides-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 12px 0;
+        }
+        .coin-side-btn {
+            background: var(--bg);
+            border: 1.5px solid var(--border);
+            border-radius: 16px;
+            padding: 12px 10px;
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+        }
+        .coin-side-btn:active { transform: scale(0.97); }
+        .coin-side-btn.active {
+            border-color: var(--gold);
+            background: rgba(251, 191, 36, 0.14);
+            box-shadow: 0 0 16px rgba(251, 191, 36, 0.22);
+        }
+        .coin-side-emoji { font-size: 24px; line-height: 1.1; }
+        .coin-side-title { font-size: 14px; font-weight: 900; }
+        .coin-side-sub { font-size: 11px; color: var(--muted); font-weight: 700; }
+
+        .coin-stage {
+            height: 168px;
+            background: radial-gradient(circle at 50% 45%, #1d2030 0%, #0b0c10 100%);
+            border-radius: 18px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            perspective: 700px;
+            overflow: hidden;
+        }
+        .coin-disc {
+            width: 88px;
+            height: 88px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #fef08a 0%, #f59e0b 55%, #b45309 100%);
+            border: 3px solid #fde68a;
+            box-shadow: 0 10px 24px rgba(245, 158, 11, 0.35), inset 0 2px 8px rgba(255, 255, 255, 0.45);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #1f1304;
+            font-weight: 900;
+            transform-style: preserve-3d;
+            transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .coin-disc.flipping {
+            animation: coinSpin3D 0.65s linear infinite;
+        }
+        @keyframes coinSpin3D {
+            0% { transform: rotateY(0deg) scale(1); }
+            50% { transform: rotateY(180deg) scale(1.08); }
+            100% { transform: rotateY(360deg) scale(1); }
+        }
+        .coin-disc-icon { font-size: 26px; line-height: 1.05; }
+        .coin-disc-label { font-size: 11px; letter-spacing: 0.6px; text-transform: uppercase; }
+        .coin-status-text {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--muted);
+            min-height: 18px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .coin-status-text.win { color: var(--win); }
+        .coin-status-text.lose { color: var(--lose); }
+
         /* --- ВИТРИНА КЕЙСОВ --- */
         .cases-grid-2x2 {
             display: grid;
@@ -1342,6 +1427,19 @@
             </svg>
         </div>
 
+        <div class="banner banner-coin" onclick="openScreen('coin')">
+            <div class="badge-pill">🪙 50/50 &amp; ШАНСЫ</div>
+            <div>
+                <div class="banner-title">МОНЕТКА</div>
+                <div class="banner-sub">Выбери сторону и жми «Играть»</div>
+            </div>
+            <svg class="banner-art" viewBox="0 0 120 120" fill="none">
+                <circle cx="60" cy="60" r="38" fill="#fbbf24" stroke="#fef08a" stroke-width="5"/>
+                <circle cx="60" cy="60" r="28" stroke="#b45309" stroke-width="3" stroke-dasharray="6 4"/>
+                <text x="60" y="68" text-anchor="middle" fill="#451a03" font-size="24" font-weight="900">X</text>
+            </svg>
+        </div>
+
         <div class="free-grid">
             <div class="free-card free-24" onclick="claimFree24()">
                 <div class="free-title">FREE24</div>
@@ -1455,6 +1553,71 @@
                 <button class="bet-chip" onclick="setMinesBet(25, this)">25 <span class="star-slot" data-size="14"></span></button>
             </div>
             <button class="action-btn" id="minesBtn" onclick="handleMinesBtn()"></button>
+        </div>
+    </div>
+
+    <!-- ================= ЭКРАН 3B: МОНЕТКА ================= -->
+    <div id="screen-coin" class="screen">
+        <div class="back-bar">
+            <div class="back-left">
+                <button class="back-btn" onclick="openScreen('home')">← Назад</button>
+                <h3>Монетка</h3>
+            </div>
+            <div class="online-pill">
+                <span>Множитель: <b id="coinMultLabel">1.95x</b></span>
+            </div>
+        </div>
+
+        <div class="panel-box">
+            <div class="coin-stage">
+                <div class="coin-disc" id="coinDisc">
+                    <span class="coin-disc-icon" id="coinDiscIcon">🦅</span>
+                    <span class="coin-disc-label" id="coinDiscLabel">ОРЁЛ</span>
+                </div>
+                <div class="coin-status-text" id="coinStatusText">Выбери сторону, ставку и нажми «Играть»</div>
+            </div>
+
+            <div class="history-strip" id="coinHistory"></div>
+
+            <div class="coin-sides-row" id="coinSidesRow">
+                <button type="button" class="coin-side-btn active" data-side="heads" onclick="selectCoinSide('heads', this)">
+                    <span class="coin-side-emoji">🦅</span>
+                    <span class="coin-side-title">ОРЁЛ</span>
+                    <span class="coin-side-sub" id="coinChanceHeadsLabel">Шанс: 48%</span>
+                </button>
+                <button type="button" class="coin-side-btn" data-side="tails" onclick="selectCoinSide('tails', this)">
+                    <span class="coin-side-emoji">👑</span>
+                    <span class="coin-side-title">РЕШКА</span>
+                    <span class="coin-side-sub" id="coinChanceTailsLabel">Шанс: 52%</span>
+                </button>
+            </div>
+
+            <div class="custom-bet-box">
+                <span class="custom-bet-label">Ставка (мин. 1):</span>
+                <div class="custom-bet-right">
+                    <input
+                        type="number"
+                        id="coinCustomBetInput"
+                        class="custom-bet-input"
+                        value="1"
+                        min="1"
+                        step="1"
+                        inputmode="numeric"
+                        oninput="onCustomCoinBetInput(this.value)"
+                        onblur="normalizeCoinBetInput()"
+                    >
+                    <span class="star-slot" data-size="16"></span>
+                </div>
+            </div>
+
+            <div class="bets-row" id="coinBets">
+                <button type="button" class="bet-chip active" data-preset="1" onclick="setCoinBet(1, this)">1 <span class="star-slot" data-size="14"></span></button>
+                <button type="button" class="bet-chip" data-preset="5" onclick="setCoinBet(5, this)">5 <span class="star-slot" data-size="14"></span></button>
+                <button type="button" class="bet-chip" data-preset="15" onclick="setCoinBet(15, this)">15 <span class="star-slot" data-size="14"></span></button>
+                <button type="button" class="bet-chip" data-preset="50" onclick="setCoinBet(50, this)">50 <span class="star-slot" data-size="14"></span></button>
+            </div>
+
+            <button class="action-btn" id="coinPlayBtn" onclick="handleCoinPlay()"></button>
         </div>
     </div>
 
@@ -1678,20 +1841,17 @@
         const SYNC_API_URL = "https://luxywin-sync.playegor897.workers.dev";
 
         // ================= НАСТРОЙКА ПОДЪЁМА РАКЕТКИ И ШАНСОВ =================
-        // Ты можешь сам менять диапазоны [min, max], вес шанса (weight) и общий лимит (maxMultiplierCap).
-        // Чем больше weight у верхних ступеней и выше maxMultiplierCap — тем чаще и выше летит ракета.
         const ROCKET_CLIMB_CONFIG = {
-            maxMultiplierCap: 50.00, // Максимально возможный множитель подъёма (можно поставить хоть 100.00)
+            maxMultiplierCap: 50.00,
             tiers: [
-                { name: "low",   min: 1.05, max: 2.50, weight: 22 }, // Быстрые сливы / низкие X
-                { name: "mid",   min: 1.51, max: 3.00, weight: 36 }, // Стандартные полёты
-                { name: "high",  min: 3.01, max: 8.00, weight: 25 }, // Хороший подъём
-                { name: "ultra", min: 8.01, max: 20.00, weight: 22 }, // Высокий полёт
-                { name: "mega",  min: 20.01, max: 50.00, weight: 30 }  // Редкий мега-подъём
+                { name: "low",   min: 1.05, max: 1.50, weight: 22 },
+                { name: "mid",   min: 1.51, max: 3.00, weight: 36 },
+                { name: "high",  min: 3.01, max: 8.00, weight: 25 },
+                { name: "ultra", min: 8.01, max: 20.00, weight: 12 },
+                { name: "mega",  min: 20.01, max: 50.00, weight: 5 }
             ]
         };
 
-        // Позволяет в любой момент из консоли или кода поднять потолок и веса ступеней
         function setRocketClimbSettings(customConfig = {}) {
             if (typeof customConfig.maxMultiplierCap === "number" && customConfig.maxMultiplierCap > 1) {
                 ROCKET_CLIMB_CONFIG.maxMultiplierCap = customConfig.maxMultiplierCap;
@@ -1728,11 +1888,19 @@
                 }
             }
 
-            // Лёгкий скос внутрь диапазона, чтобы значения распределялись естественно
             const frac = Math.pow(Math.random(), 1.15);
             const val = chosen.min + (chosen.max - chosen.min) * frac;
             return +Math.min(cap, Math.max(1.02, val)).toFixed(2);
         }
+
+        // ================= НАСТРОЙКА ШАНСОВ МОНЕТКИ =================
+        // Меняй headsChance и tailsChance (в процентах), чтобы настраивать шанс выпадения каждой стороны.
+        // payoutMultiplier — множитель при победе (например, 1.95x или 2.00x).
+        const COIN_FLIP_CONFIG = {
+            headsChance: 48,
+            tailsChance: 52,
+            payoutMultiplier: 1.95
+        };
 
         // ================= МАСКИРОВАНИЕ НИКОВ (Ta**s, Ali***ro) =================
         function maskNickname(rawNick) {
@@ -1814,33 +1982,10 @@
             return String(rawCode || "").trim().toUpperCase();
         }
 
-        function registerPromoCode(code, options = {}) {
-            const norm = normalizePromoCode(code);
-            if (!norm) return null;
-            PROMO_DATABASE[norm] = {
-                caseKey: options.caseKey || "free",
-                active: options.active !== undefined ? Boolean(options.active) : true,
-                maxUsesPerUser: Math.max(1, parseInt(options.maxUsesPerUser ?? 1, 10) || 1),
-                label: options.label || `Промокод ${norm}`
-            };
-            return PROMO_DATABASE[norm];
-        }
-
-        function setPromoCodeActive(code, active) {
-            const norm = normalizePromoCode(code);
-            if (!PROMO_DATABASE[norm]) return false;
-            PROMO_DATABASE[norm].active = Boolean(active);
-            return true;
-        }
-
-        function getPromoDatabase() {
-            return PROMO_DATABASE;
-        }
-
         let activeFreePromoCode = null;
         let promoStatusMessage = { text: "FREE Кейс открывается исключительно по промокоду.", type: "" };
 
-        // ================= ЕДИНЫЙ КОНФИГ 4 КЕЙСОВ (Free24 = 13 наград, Free = 10 наград) =================
+        // ================= ЕДИНЫЙ КОНФИГ 4 КЕЙСОВ =================
         const CASE_SETTINGS = {
             free24: {
                 topLabel: "FREE24",
@@ -2018,7 +2163,7 @@
         const myPhotoUrl = user?.photo_url || null;
         const SYNC_USER_ID = user?.id ? String(user.id).replace(/[^\d]/g, "") : null;
 
-        // ================= СИНХРОНИЗАЦИЯ БАЛАНСА МЕЖДУ УСТРОЙСТВАМИ (CLOUDFLARE KV + TX) =================
+        // ================= СИНХРОНИЗАЦИЯ БАЛАНСА МЕЖДУ УСТРОЙСТВАМИ =================
         const APPLIED_TX_LIST_KEY = "luxy_applied_tx_ids_v1";
         let lastPushedCloudBalance = null;
         let isSyncingCloud = false;
@@ -2237,6 +2382,12 @@
         let mBombs = [];
         let mOpened = 0;
 
+        // Состояние Монетки
+        let selectedCoinSide = 'heads';
+        let coinBet = 1;
+        let isCoinFlipping = false;
+        let coinHistoryList = ['heads', 'tails', 'tails', 'heads'];
+
         // Состояние кейсов
         let isCaseSpinning = false;
         let selectedCaseKey = 'limited';
@@ -2274,6 +2425,7 @@
             });
             if (typeof syncPayBtnText === 'function') syncPayBtnText();
             if (typeof syncMinesBtnText === 'function') syncMinesBtnText();
+            if (typeof renderCoinChancesAndBtn === 'function') renderCoinChancesAndBtn();
             if (isCaseSystemReady && typeof initCaseVisuals === 'function') initCaseVisuals();
             if (isCaseSystemReady && typeof renderCaseDetailScreen === 'function') renderCaseDetailScreen();
             if (isRocketReady && typeof updateRocketButtonUI === 'function') updateRocketButtonUI();
@@ -2493,15 +2645,18 @@
         // Навигация
         function openScreen(name) {
             if (isCaseSpinning && name !== 'case-detail') return;
+            if (isCoinFlipping && name !== 'coin') return;
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
             document.getElementById(`screen-${name}`).classList.add('active');
             if (name === 'rocket') resizeRocketCanvas();
+            if (name === 'coin') renderCoinChancesAndBtn();
             if (name === 'cases') initCaseVisuals();
             if (name === 'case-detail') renderCaseDetailScreen();
             tg.HapticFeedback?.selectionChanged();
         }
         function navTo(name, btn) {
             if (isCaseSpinning && name !== 'case-detail') return;
+            if (isCoinFlipping && name !== 'coin') return;
             document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
             btn.classList.add('active');
             openScreen(name);
@@ -2975,7 +3130,6 @@
                     startFlyingPhase(1.00, true);
                 }
             } else if (gamePhase === 'flying') {
-                // Скорость роста плавно масштабируется с текущим X, чтобы подъём до 20x–50x оставался динамичным
                 const stepScale = 0.018 + rMult * 0.014 + Math.pow(Math.max(0, rMult - 5), 0.7) * 0.004;
                 rMult = Math.min(ROCKET_CLIMB_CONFIG.maxMultiplierCap, rMult + stepScale);
 
@@ -3194,6 +3348,181 @@
             }
         }
         renderMinesGrid();
+
+        // ================= МОНЕТКА (COIN FLIP) =================
+        function getNormalizedCoinChances() {
+            const h = Math.max(0, Number(COIN_FLIP_CONFIG.headsChance) || 0);
+            const t = Math.max(0, Number(COIN_FLIP_CONFIG.tailsChance) || 0);
+            const sum = h + t;
+            if (sum <= 0) {
+                return { headsPct: 50, tailsPct: 50, headsWeight: 50, tailsWeight: 50 };
+            }
+            const headsPct = Math.round((h / sum) * 100);
+            return {
+                headsPct,
+                tailsPct: 100 - headsPct,
+                headsWeight: h,
+                tailsWeight: t
+            };
+        }
+
+        function rollCoinSide() {
+            const { headsWeight, tailsWeight } = getNormalizedCoinChances();
+            const total = headsWeight + tailsWeight;
+            if (total <= 0) return Math.random() < 0.5 ? 'heads' : 'tails';
+            return (Math.random() * total) < headsWeight ? 'heads' : 'tails';
+        }
+
+        function renderCoinChancesAndBtn() {
+            const chances = getNormalizedCoinChances();
+            const hLbl = document.getElementById('coinChanceHeadsLabel');
+            const tLbl = document.getElementById('coinChanceTailsLabel');
+            const mLbl = document.getElementById('coinMultLabel');
+            const btn = document.getElementById('coinPlayBtn');
+
+            if (hLbl) hLbl.innerText = `Шанс: ${chances.headsPct}%`;
+            if (tLbl) tLbl.innerText = `Шанс: ${chances.tailsPct}%`;
+            if (mLbl) mLbl.innerText = `${Number(COIN_FLIP_CONFIG.payoutMultiplier || 1.95).toFixed(2)}x`;
+
+            if (btn) {
+                btn.classList.remove('locked-state');
+                if (isCoinFlipping) {
+                    btn.classList.add('locked-state');
+                    btn.disabled = true;
+                    btn.innerText = 'МОНЕТКА КРУТИТСЯ...';
+                } else {
+                    btn.disabled = false;
+                    const sideName = selectedCoinSide === 'heads' ? 'ОРЁЛ' : 'РЕШКА';
+                    btn.innerHTML = `ИГРАТЬ • ${sideName} (${coinBet} ${starHtml(15)})`;
+                }
+            }
+        }
+
+        function renderCoinHistory() {
+            const el = document.getElementById('coinHistory');
+            if (!el) return;
+            el.innerHTML = coinHistoryList.map(side => {
+                const isHeads = side === 'heads';
+                const cls = isHeads ? 'mid' : 'high';
+                const txt = isHeads ? '🦅 Орёл' : '👑 Решка';
+                return `<div class="hist-pill ${cls}">${txt}</div>`;
+            }).join('');
+        }
+
+        function selectCoinSide(side, btnEl) {
+            if (isCoinFlipping) return;
+            selectedCoinSide = side === 'tails' ? 'tails' : 'heads';
+            document.querySelectorAll('#coinSidesRow .coin-side-btn').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            renderCoinChancesAndBtn();
+            tg.HapticFeedback?.selectionChanged();
+        }
+
+        function getSanitizedCoinBet() {
+            const input = document.getElementById('coinCustomBetInput');
+            const parsed = parseInt(input?.value ?? String(coinBet), 10);
+            return Number.isFinite(parsed) && parsed >= 1 ? Math.floor(parsed) : 1;
+        }
+
+        function onCustomCoinBetInput(rawVal) {
+            if (isCoinFlipping) return;
+            const digitsOnly = String(rawVal).replace(/[^\d]/g, '');
+            const num = parseInt(digitsOnly, 10);
+            coinBet = Number.isFinite(num) && num >= 1 ? num : 1;
+            document.querySelectorAll('#coinBets .bet-chip').forEach(chip => {
+                const presetVal = parseInt(chip.dataset.preset || '0', 10);
+                chip.classList.toggle('active', presetVal === num);
+            });
+            renderCoinChancesAndBtn();
+        }
+
+        function normalizeCoinBetInput() {
+            const input = document.getElementById('coinCustomBetInput');
+            const clean = getSanitizedCoinBet();
+            coinBet = clean;
+            if (input) input.value = String(clean);
+            document.querySelectorAll('#coinBets .bet-chip').forEach(chip => {
+                const presetVal = parseInt(chip.dataset.preset || '0', 10);
+                chip.classList.toggle('active', presetVal === clean);
+            });
+            renderCoinChancesAndBtn();
+        }
+
+        function setCoinBet(v, btnEl) {
+            if (isCoinFlipping) return;
+            coinBet = Math.max(1, parseInt(v, 10) || 1);
+            const input = document.getElementById('coinCustomBetInput');
+            if (input) input.value = String(coinBet);
+            document.querySelectorAll('#coinBets .bet-chip').forEach(c => c.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            renderCoinChancesAndBtn();
+        }
+
+        function handleCoinPlay() {
+            if (isCoinFlipping) return;
+            normalizeCoinBetInput();
+            const stake = Math.max(1, coinBet);
+
+            if (balance < stake) {
+                openTopup();
+                return;
+            }
+
+            updateBalance(balance - stake);
+            isCoinFlipping = true;
+            renderCoinChancesAndBtn();
+
+            const disc = document.getElementById('coinDisc');
+            const iconEl = document.getElementById('coinDiscIcon');
+            const labelEl = document.getElementById('coinDiscLabel');
+            const statusEl = document.getElementById('coinStatusText');
+
+            if (statusEl) {
+                statusEl.className = 'coin-status-text';
+                statusEl.innerText = 'Подбрасываем монетку...';
+            }
+            if (disc) {
+                disc.classList.add('flipping');
+            }
+
+            const resultSide = rollCoinSide();
+            const won = resultSide === selectedCoinSide;
+            const mult = Math.max(1.01, Number(COIN_FLIP_CONFIG.payoutMultiplier) || 1.95);
+            const winAmount = won ? Math.round(stake * mult) : 0;
+
+            setTimeout(() => {
+                if (disc) {
+                    disc.classList.remove('flipping');
+                }
+                if (iconEl) iconEl.innerText = resultSide === 'heads' ? '🦅' : '👑';
+                if (labelEl) labelEl.innerText = resultSide === 'heads' ? 'ОРЁЛ' : 'РЕШКА';
+
+                coinHistoryList.unshift(resultSide);
+                if (coinHistoryList.length > 10) coinHistoryList.pop();
+                renderCoinHistory();
+
+                if (won) {
+                    updateBalance(balance + winAmount);
+                    if (statusEl) {
+                        statusEl.className = 'coin-status-text win';
+                        statusEl.innerHTML = `Выпал ${resultSide === 'heads' ? 'Орёл' : 'Решка'}! Выигрыш: +${winAmount} ${starHtml(14)}`;
+                    }
+                    tg.HapticFeedback?.notificationOccurred('success');
+                } else {
+                    if (statusEl) {
+                        statusEl.className = 'coin-status-text lose';
+                        statusEl.innerText = `Выпал ${resultSide === 'heads' ? 'Орёл' : 'Решка'}. Ставка ${stake} сгорела.`;
+                    }
+                    tg.HapticFeedback?.notificationOccurred('error');
+                }
+
+                isCoinFlipping = false;
+                renderCoinChancesAndBtn();
+            }, 900);
+        }
+
+        renderCoinChancesAndBtn();
+        renderCoinHistory();
 
         // ================= КЕЙСЫ, ПРОМОКОДЫ И NFT-КОНТЕЙНЕРЫ =================
         function getCaseCoverSrc(caseKey) {
