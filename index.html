@@ -1667,8 +1667,17 @@
     </div>
 
     <script>
-        // ================= КОНСТАНТЫ И БАЛАНС =================
+        // ================= КОНСТАНТЫ РУЛЕТКИ И ЗВЁЗД (ДО ИНИЦИАЛИЗАЦИИ UI) =================
         const STAR_IMAGE_FILE = "star.png";
+        const REEL_TOTAL_SLOTS = 36;
+        const REEL_WIN_INDEX = 28;
+        const REEL_MAX_SHIFT_PX = 2050;
+        const REEL_TOTAL_STEPS = 36;
+        const REEL_STEP_MS = 70;
+
+        let isCustomStarLoaded = false;
+        let isRocketReady = false;
+        let isCaseSystemReady = false;
 
         // ================= БАЗА ПРОМОКОДОВ (ДЛЯ FREE КЕЙСА) =================
         const PROMO_STORAGE_KEY = "luxy_promo_usage_v1";
@@ -1991,9 +2000,6 @@
             }
         }
 
-        let isCustomStarLoaded = false;
-        let isRocketReady = false;
-
         // Состояние ракетки
         const WAIT_DURATION_SEC = 10.0;
         let gamePhase = 'waiting';
@@ -2050,8 +2056,8 @@
             });
             if (typeof syncPayBtnText === 'function') syncPayBtnText();
             if (typeof syncMinesBtnText === 'function') syncMinesBtnText();
-            if (typeof initCaseVisuals === 'function') initCaseVisuals();
-            if (typeof renderCaseDetailScreen === 'function') renderCaseDetailScreen();
+            if (isCaseSystemReady && typeof initCaseVisuals === 'function') initCaseVisuals();
+            if (isCaseSystemReady && typeof renderCaseDetailScreen === 'function') renderCaseDetailScreen();
             if (isRocketReady && typeof updateRocketButtonUI === 'function') updateRocketButtonUI();
             if (isRocketReady && typeof renderPlayerBets === 'function') renderPlayerBets();
         }
@@ -2209,7 +2215,7 @@
             localStorage.setItem('luxy_balance', String(balance));
             const disp = document.getElementById('balanceDisplay');
             if (disp) disp.innerText = String(balance);
-            if (typeof renderCaseDetailScreen === 'function') renderCaseDetailScreen();
+            if (isCaseSystemReady && typeof renderCaseDetailScreen === 'function') renderCaseDetailScreen();
         }
         updateBalance(balance);
 
@@ -2931,12 +2937,6 @@
         renderMinesGrid();
 
         // ================= КЕЙСЫ, ПРОМОКОДЫ И NFT-КОНТЕЙНЕРЫ =================
-        const REEL_TOTAL_SLOTS = 36;
-        const REEL_WIN_INDEX = 28;
-        const REEL_MAX_SHIFT_PX = 2050;
-        const REEL_TOTAL_STEPS = 36;
-        const REEL_STEP_MS = 70;
-
         function getCaseCoverSrc(caseKey) {
             return CASE_SETTINGS[caseKey]?.coverImg || `case_${caseKey}.png`;
         }
@@ -2998,7 +2998,6 @@
                 }
             });
         }
-        initCaseVisuals();
 
         function validatePromoForFreeCase(rawCode) {
             const code = normalizePromoCode(rawCode);
@@ -3305,6 +3304,10 @@
                 }
             }, REEL_STEP_MS);
         }
+
+        isCaseSystemReady = true;
+        initCaseVisuals();
+        refreshAllStarSlots();
     </script>
 </body>
 </html>
