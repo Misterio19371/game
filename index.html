@@ -350,11 +350,13 @@
             align-items: center;
             justify-content: space-between;
             margin-bottom: 12px;
+            gap: 8px;
         }
         .back-left {
             display: flex;
             align-items: center;
             gap: 10px;
+            min-width: 0;
         }
         .back-btn {
             background: var(--surface);
@@ -365,6 +367,7 @@
             font-weight: 700;
             font-size: 13px;
             cursor: pointer;
+            white-space: nowrap;
         }
         .online-pill {
             background: rgba(16, 185, 129, 0.15);
@@ -374,9 +377,10 @@
             font-weight: 700;
             padding: 5px 10px;
             border-radius: 10px;
-            display: flex;
+            display: inline-flex;
             align-items: center;
             gap: 5px;
+            white-space: nowrap;
             transition: transform 0.25s ease;
         }
         .panel-box {
@@ -467,7 +471,7 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 5px;
+            gap: 6px;
         }
         .action-btn:active { transform: scale(0.98); }
         .action-btn.win-state {
@@ -485,8 +489,8 @@
             cursor: not-allowed;
         }
         .action-btn.topup-orange {
-            background: linear-gradient(135deg, #f97316, #ea580c);
-            box-shadow: 0 6px 18px rgba(249, 115, 22, 0.35);
+            background: linear-gradient(135deg, #f97316, #ef4444);
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.35);
         }
 
         /* --- СЦЕНА РАКЕТКИ --- */
@@ -694,7 +698,7 @@
         .mine-cell.safe { background: rgba(16, 185, 129, 0.2); border-color: var(--win); }
         .mine-cell.boom { background: rgba(239, 68, 68, 0.25); border-color: var(--lose); }
 
-        /* --- ВИТРИНА КЕЙСОВ --- */
+        /* --- ВИТРИНА КЕЙСОВ (ПО РЕФЕРЕНСУ) --- */
         .cases-grid-2x2 {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -723,7 +727,7 @@
             background: radial-gradient(circle at 50% 35%, #251438 0%, #0d0e12 85%);
         }
         .case-card-v2.theme-green {
-            border-color: rgba(16, 185, 129, 0.55);
+            border-color: rgba(16, 185, 129, 0.72);
             background: radial-gradient(circle at 50% 35%, #102a22 0%, #0d0e12 85%);
         }
         .case-card-v2.theme-ice {
@@ -765,7 +769,7 @@
 
         .case-art-zone {
             position: relative;
-            height: 150px;
+            height: 152px;
             padding: 12px 10px 8px 10px;
             display: flex;
             flex-direction: column;
@@ -782,7 +786,7 @@
             font-weight: 900;
             font-style: italic;
             letter-spacing: 1px;
-            color: rgba(255, 255, 255, 0.045);
+            color: rgba(255, 255, 255, 0.05);
             pointer-events: none;
             white-space: nowrap;
             z-index: 1;
@@ -798,14 +802,14 @@
             text-shadow: 0 3px 12px rgba(0,0,0,0.75);
         }
         .case-top-title.gold-txt { color: #fde047; }
-        .case-top-title.mint-txt { color: #6ee7b7; }
+        .case-top-title.mint-txt { color: #e9d5ff; }
         .case-top-title.violet-txt { color: #e9d5ff; }
 
         .case-visual-holder {
             position: relative;
             z-index: 2;
-            width: 94px;
-            height: 94px;
+            width: 98px;
+            height: 98px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -816,10 +820,11 @@
             width: 100%;
             height: 100%;
             object-fit: contain;
+            border-radius: 14px;
         }
 
         .case-footer-bar {
-            background: rgba(20, 22, 32, 0.92);
+            background: rgba(20, 22, 32, 0.94);
             border-top: 1px solid var(--border);
             padding: 9px 10px;
             display: flex;
@@ -833,6 +838,7 @@
             font-weight: 700;
             color: #d1d5db;
             line-height: 1.15;
+            text-align: left;
         }
         .case-pill-btn {
             border: none;
@@ -852,14 +858,153 @@
         .case-pill-btn.emerald { background: linear-gradient(135deg, #10b981, #059669); }
         .case-pill-btn.sky { background: linear-gradient(135deg, #38bdf8, #2563eb); }
 
-        /* --- ЭКРАН КЕЙСА В СТИЛЕ РЕФЕРЕНСА + КАРТИНКИ (NFT) --- */
+        /* --- ЭКРАН КЕЙСА + МЕНЕДЖЕР КАРТИНОК --- */
+        .case-heading-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
         .case-heading-title {
             font-size: 20px;
             font-weight: 900;
             text-align: left;
-            margin-bottom: 12px;
             letter-spacing: 0.2px;
         }
+        .media-mgr-toggle-btn {
+            background: var(--surface-2);
+            border: 1px solid rgba(168, 85, 247, 0.45);
+            color: #e9d5ff;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 6px 10px;
+            border-radius: 11px;
+            cursor: pointer;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .media-mgr-toggle-btn.active {
+            background: rgba(139, 92, 246, 0.28);
+            border-color: #a855f7;
+            color: #ffffff;
+        }
+
+        .case-media-manager {
+            display: none;
+            background: var(--surface);
+            border: 1px solid rgba(168, 85, 247, 0.35);
+            border-radius: 18px;
+            padding: 12px;
+            margin-bottom: 14px;
+            text-align: left;
+        }
+        .case-media-manager.open {
+            display: block;
+            animation: fadeUp 0.2s ease;
+        }
+        .mgr-section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .mgr-section-title {
+            font-size: 12px;
+            font-weight: 800;
+            color: #e5e7eb;
+        }
+        .mgr-mini-btn {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: #e5e7eb;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 5px 9px;
+            border-radius: 9px;
+            cursor: pointer;
+        }
+        .mgr-mini-btn.primary {
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+            border-color: transparent;
+            color: #fff;
+        }
+        .mgr-mini-btn.danger {
+            background: rgba(239, 68, 68, 0.16);
+            border-color: rgba(239, 68, 68, 0.4);
+            color: #fca5a5;
+        }
+        .mgr-cover-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--surface-2);
+            padding: 8px 10px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+        .mgr-thumb {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+            padding: 3px;
+        }
+        .mgr-thumb img, .mgr-thumb svg {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        .mgr-select, .mgr-input {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: #fff;
+            border-radius: 9px;
+            padding: 6px 8px;
+            font-size: 11px;
+            font-weight: 600;
+            outline: none;
+        }
+        .mgr-select:focus, .mgr-input:focus {
+            border-color: #a855f7;
+        }
+        .mgr-items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 280px;
+            overflow-y: auto;
+        }
+        .mgr-item-card {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+        .mgr-item-top {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .mgr-item-bottom {
+            display: grid;
+            grid-template-columns: 1fr 1fr 72px auto;
+            gap: 6px;
+            align-items: center;
+        }
+
         .reel-window {
             position: relative;
             background: #23242b;
@@ -927,6 +1072,7 @@
             width: 100%;
             height: 100%;
             object-fit: contain;
+            border-radius: 8px;
             filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
         }
         .reel-tile.won-center {
@@ -1002,13 +1148,14 @@
             width: 100%;
             height: 100%;
             object-fit: contain;
+            border-radius: 10px;
             filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55));
         }
         .collection-price-pill {
             position: absolute;
             top: 8px;
             right: 8px;
-            background: rgba(15, 16, 22, 0.78);
+            background: rgba(15, 16, 22, 0.82);
             backdrop-filter: blur(4px);
             border: 1px solid rgba(255, 255, 255, 0.12);
             color: #ffffff;
@@ -1413,7 +1560,7 @@
                         <div class="case-visual-holder" id="caseVisual-farm"></div>
                     </div>
                     <div class="case-footer-bar">
-                        <div class="case-footer-label">Дроп<br>до 60</div>
+                        <div class="case-footer-label">Farm</div>
                         <button type="button" class="case-pill-btn emerald">15 <span class="star-slot" data-size="12"></span></button>
                     </div>
                 </div>
@@ -1426,7 +1573,7 @@
                         <div class="case-visual-holder" id="caseVisual-limited"></div>
                     </div>
                     <div class="case-footer-bar">
-                        <div class="case-footer-label">Дроп<br>до 200</div>
+                        <div class="case-footer-label">Winter</div>
                         <button type="button" class="case-pill-btn sky">50 <span class="star-slot" data-size="12"></span></button>
                     </div>
                 </div>
@@ -1444,7 +1591,36 @@
             <div class="online-pill" id="caseDetailCostBadge">FREE</div>
         </div>
 
-        <div class="case-heading-title" id="caseDetailTitle">Winter Кейс</div>
+        <div class="case-heading-row">
+            <div class="case-heading-title" id="caseDetailTitle">Winter Кейс</div>
+            <button type="button" class="media-mgr-toggle-btn" id="mediaMgrToggleBtn" onclick="toggleCaseMediaManager()">
+                🖼 Картинки
+            </button>
+        </div>
+
+        <!-- МЕНЕДЖЕР КАРТИНОК И ПРЕДМЕТОВ ВНУТРИ КЕЙСА -->
+        <div class="case-media-manager" id="caseMediaManager">
+            <div class="mgr-section-head">
+                <span class="mgr-section-title">Управление картинками кейса и предметов</span>
+                <div style="display:flex; gap:6px;">
+                    <button type="button" class="mgr-mini-btn primary" onclick="addNewItemToCurrentCase()">+ Предмет</button>
+                    <button type="button" class="mgr-mini-btn danger" onclick="resetCurrentCaseConfig()">Сбросить</button>
+                </div>
+            </div>
+
+            <div class="mgr-cover-row">
+                <div class="mgr-thumb" id="mgrCaseThumb"></div>
+                <div style="flex:1; display:flex; flex-direction:column; gap:5px;">
+                    <span style="font-size:10px; color:var(--muted); font-weight:700;">Картинка самого кейса (файл или URL):</span>
+                    <div style="display:flex; gap:6px;">
+                        <select class="mgr-select" id="mgrCasePresetSelect" style="flex:1;" onchange="onMgrCasePresetChange(this.value)"></select>
+                        <input type="text" class="mgr-input" id="mgrCaseCustomInput" style="flex:1;" placeholder="c1.png или https://..." onchange="onMgrCaseCustomChange(this.value)">
+                    </div>
+                </div>
+            </div>
+
+            <div class="mgr-items-list" id="mgrItemsList"></div>
+        </div>
 
         <div class="reel-window" id="reelWindow">
             <div class="reel-center-marker"></div>
@@ -1558,27 +1734,39 @@
     <script>
         // ================= КОНСТАНТЫ И БАЛАНС =================
         const STAR_IMAGE_FILE = "star.png";
-        const CASE_IMAGES = {
-            free24: "case_free24.png",
-            free: "case_free.png",
-            farm: "case_farm.png",
-            limited: "case_limited.png"
-        };
+        const CASE_STORAGE_KEY = "luxy_cases_custom_v1";
 
-        const ITEM_IMAGES = {
-            tamagotchi: "nft1.png",
-            frostMitts: "nft2.png",
-            winterPerfume: "nft3.png",
-            snowWand: "nft4.png",
-            berryCupcake: "nft5.png",
-            giftBox: "nft6.png",
-            resistanceDog: "nft7.png",
-            mightyArm: "nft8.png",
-            starCrown: "nft9.png",
-            neonGem: "nft10.png",
-            cyberFox: "nft11.png",
-            iceDragon: "nft12.png"
-        };
+        // Пул картинок кейсов (как пул ракет ROCKETS: можно менять и добавлять свои файлы/URL)
+        const CASE_ART_POOL = [
+            { key: "case_free24", label: "Ring Gold (case_free24.png)", src: "case_free24.png" },
+            { key: "case_free", label: "Pink Cap (case_free.png)", src: "case_free.png" },
+            { key: "case_farm", label: "Pepe Farm (case_farm.png)", src: "case_farm.png" },
+            { key: "case_limited", label: "Winter Bear (case_limited.png)", src: "case_limited.png" },
+            { key: "c1", label: "Custom Case 1 (c1.png)", src: "c1.png" },
+            { key: "c2", label: "Custom Case 2 (c2.png)", src: "c2.png" },
+            { key: "c3", label: "Custom Case 3 (c3.png)", src: "c3.png" },
+            { key: "c4", label: "Custom Case 4 (c4.png)", src: "c4.png" }
+        ];
+
+        // Пул картинок предметов внутри кейсов (можно добавлять/заменять через массив или менеджер)
+        const ITEM_ART_POOL = [
+            { id: "tamagotchi", label: "Tamagotchi (nft1.png)", src: "nft1.png" },
+            { id: "frostMitts", label: "Frost Mitts (nft2.png)", src: "nft2.png" },
+            { id: "winterPerfume", label: "Winter Perfume (nft3.png)", src: "nft3.png" },
+            { id: "snowWand", label: "Snow Wand (nft4.png)", src: "nft4.png" },
+            { id: "berryCupcake", label: "Berry Cake (nft5.png)", src: "nft5.png" },
+            { id: "giftBox", label: "Mystery Box (nft6.png)", src: "nft6.png" },
+            { id: "resistanceDog", label: "Resistance Dog (nft7.png)", src: "nft7.png" },
+            { id: "mightyArm", label: "Mighty Arm (nft8.png)", src: "nft8.png" },
+            { id: "starCrown", label: "Star Crown (nft9.png)", src: "nft9.png" },
+            { id: "neonGem", label: "Neon Gem (nft10.png)", src: "nft10.png" },
+            { id: "cyberFox", label: "Cyber Fox (nft11.png)", src: "nft11.png" },
+            { id: "iceDragon", label: "Ice Dragon (nft12.png)", src: "nft12.png" },
+            { id: "p1", label: "Item Slot 13 (p1.png)", src: "p1.png" },
+            { id: "p2", label: "Item Slot 14 (p2.png)", src: "p2.png" },
+            { id: "p3", label: "Item Slot 15 (p3.png)", src: "p3.png" },
+            { id: "p4", label: "Item Slot 16 (p4.png)", src: "p4.png" }
+        ];
 
         const ITEM_FALLBACK_SVG = {
             tamagotchi: `<svg viewBox="0 0 80 80" fill="none"><rect x="20" y="18" width="40" height="48" rx="16" fill="#e0f2fe" stroke="#38bdf8" stroke-width="3"/><rect x="27" y="27" width="26" height="18" rx="5" fill="#bae6fd"/><circle cx="32" cy="53" r="3" fill="#f472b6"/><circle cx="40" cy="55" r="3" fill="#a855f7"/><circle cx="48" cy="53" r="3" fill="#38bdf8"/></svg>`,
@@ -1595,61 +1783,129 @@
             iceDragon: `<svg viewBox="0 0 100 100" fill="none"><path d="M28 74C22 52 38 26 68 24C74 38 66 56 54 64L64 78H28Z" fill="#06b6d4" stroke="#a5f3fc" stroke-width="2.5"/><circle cx="58" cy="36" r="4" fill="#fde047"/></svg>`
         };
 
-        const CASES_CONFIG = {
+        const CASE_FALLBACK_SVG = {
+            free24: `<svg viewBox="0 0 110 110" fill="none">
+                <defs><linearGradient id="cGold1" x1="15" y1="20" x2="95" y2="95"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs>
+                <ellipse cx="44" cy="64" rx="22" ry="16" transform="rotate(-22 44 64)" stroke="url(#cGold1)" stroke-width="8"/>
+                <rect x="52" y="34" width="32" height="22" rx="6" transform="rotate(18 52 34)" fill="url(#cGold1)" stroke="#fde68a" stroke-width="1.5"/>
+                <polygon points="34,26 40,34 34,42 28,34" fill="#e0f2fe"/>
+            </svg>`,
+            free: `<svg viewBox="0 0 110 110" fill="none">
+                <path d="M28 54C28 34 42 24 58 24C74 24 86 34 86 52L82 72H32L28 54Z" fill="#ec4899" stroke="#f9a8d4" stroke-width="2"/>
+                <path d="M35 46H81L77 59H39L35 46Z" fill="#1e1b2e"/>
+                <path d="M34 26L42 14L48 25Z" fill="#f472b6"/>
+                <path d="M76 26L68 14L62 25Z" fill="#f472b6"/>
+                <rect x="64" y="54" width="34" height="30" rx="6" fill="#f8fafc"/>
+                <rect x="64" y="54" width="34" height="9" rx="3" fill="#ef4444"/>
+            </svg>`,
+            farm: `<svg viewBox="0 0 110 110" fill="none">
+                <circle cx="55" cy="62" r="24" fill="#22c55e"/>
+                <circle cx="44" cy="40" r="8" fill="#22c55e"/><circle cx="44" cy="40" r="4" fill="#fff"/><circle cx="44" cy="40" r="2" fill="#000"/>
+                <circle cx="66" cy="40" r="8" fill="#22c55e"/><circle cx="66" cy="40" r="4" fill="#fff"/><circle cx="66" cy="40" r="2" fill="#000"/>
+                <path d="M40 68C46 75 64 75 70 68" stroke="#be123c" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M55 56C47 48 36 56 55 74C74 56 63 48 55 56Z" fill="#ec4899" stroke="#fde047" stroke-width="2"/>
+                <circle cx="28" cy="76" r="11" stroke="#e2e8f0" stroke-width="4" fill="none"/><polygon points="28,60 35,66 28,72 21,66" fill="#38bdf8"/>
+            </svg>`,
+            limited: `<svg viewBox="0 0 110 110" fill="none">
+                <circle cx="55" cy="66" r="22" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+                <path d="M33 56C33 38 77 38 77 56L80 68H30L33 56Z" fill="#1e293b"/>
+                <circle cx="55" cy="63" r="10" fill="#fde68a"/><circle cx="55" cy="65" r="4" fill="#1e293b"/>
+                <polygon points="22,42 30,52 22,62 14,52" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5"/>
+                <polygon points="88,44 96,54 88,64 80,54" fill="#7dd3fc" stroke="#e0f2fe" stroke-width="1.5"/>
+            </svg>`
+        };
+
+        const DEFAULT_CASES_CONFIG = {
             free24: {
                 topLabel: "FREE24",
                 title: "FREE24 Кейс",
+                coverSrc: "case_free24.png",
                 price: 0,
                 badge: "FREE • 24H",
                 items: [
-                    { id: "tamagotchi", name: "Pocket Pet", reward: 1, tileBg: "bg-purple", frameClass: "frame-purple" },
-                    { id: "frostMitts", name: "Frost Mitts", reward: 2, tileBg: "bg-gold", frameClass: "" },
-                    { id: "winterPerfume", name: "Winter Mist", reward: 3, tileBg: "bg-gold", frameClass: "frame-blue" },
-                    { id: "snowWand", name: "Ice Wand", reward: 5, tileBg: "bg-gold", frameClass: "frame-blue" },
-                    { id: "berryCupcake", name: "Berry Cake", reward: 8, tileBg: "bg-gold", frameClass: "frame-emerald" }
+                    { uid: "f24_1", artId: "tamagotchi", customSrc: "", name: "Pocket Pet", reward: 1, tileBg: "bg-purple", frameClass: "frame-purple" },
+                    { uid: "f24_2", artId: "frostMitts", customSrc: "", name: "Frost Mitts", reward: 2, tileBg: "bg-gold", frameClass: "" },
+                    { uid: "f24_3", artId: "winterPerfume", customSrc: "", name: "Winter Mist", reward: 3, tileBg: "bg-gold", frameClass: "frame-blue" },
+                    { uid: "f24_4", artId: "snowWand", customSrc: "", name: "Ice Wand", reward: 5, tileBg: "bg-gold", frameClass: "frame-blue" },
+                    { uid: "f24_5", artId: "berryCupcake", customSrc: "", name: "Berry Cake", reward: 8, tileBg: "bg-gold", frameClass: "frame-emerald" }
                 ]
             },
             free: {
                 topLabel: "FREE",
                 title: "FREE Кейс",
+                coverSrc: "case_free.png",
                 price: 0,
                 badge: "FREE",
                 items: [
-                    { id: "giftBox", name: "Mystery Box", reward: 1, tileBg: "bg-purple", frameClass: "frame-emerald" },
-                    { id: "tamagotchi", name: "Pocket Pet", reward: 2, tileBg: "bg-blue", frameClass: "frame-purple" },
-                    { id: "berryCupcake", name: "Berry Cake", reward: 4, tileBg: "bg-emerald", frameClass: "" },
-                    { id: "neonGem", name: "Neon Shard", reward: 6, tileBg: "bg-purple", frameClass: "frame-purple" },
-                    { id: "starCrown", name: "Star Crest", reward: 10, tileBg: "bg-gold", frameClass: "" }
+                    { uid: "fr_1", artId: "giftBox", customSrc: "", name: "Mystery Box", reward: 1, tileBg: "bg-purple", frameClass: "frame-emerald" },
+                    { uid: "fr_2", artId: "tamagotchi", customSrc: "", name: "Pocket Pet", reward: 2, tileBg: "bg-blue", frameClass: "frame-purple" },
+                    { uid: "fr_3", artId: "berryCupcake", customSrc: "", name: "Berry Cake", reward: 4, tileBg: "bg-emerald", frameClass: "" },
+                    { uid: "fr_4", artId: "neonGem", customSrc: "", name: "Neon Shard", reward: 6, tileBg: "bg-purple", frameClass: "frame-purple" },
+                    { uid: "fr_5", artId: "starCrown", customSrc: "", name: "Star Crest", reward: 10, tileBg: "bg-gold", frameClass: "" }
                 ]
             },
             farm: {
                 topLabel: "FARM",
                 title: "FARM Кейс",
+                coverSrc: "case_farm.png",
                 price: 15,
                 badge: "15",
                 items: [
-                    { id: "berryCupcake", name: "Berry Cake", reward: 5, tileBg: "bg-emerald", frameClass: "frame-emerald" },
-                    { id: "giftBox", name: "Mystery Box", reward: 10, tileBg: "bg-blue", frameClass: "frame-emerald" },
-                    { id: "cyberFox", name: "Cyber Fox", reward: 15, tileBg: "bg-gold", frameClass: "" },
-                    { id: "mightyArm", name: "Mighty Arm", reward: 30, tileBg: "bg-blue", frameClass: "frame-blue" },
-                    { id: "resistanceDog", name: "Resistance Dog", reward: 60, tileBg: "bg-gold", frameClass: "" }
+                    { uid: "fm_1", artId: "berryCupcake", customSrc: "", name: "Berry Cake", reward: 5, tileBg: "bg-gold", frameClass: "frame-emerald" },
+                    { uid: "fm_2", artId: "giftBox", customSrc: "", name: "Mystery Box", reward: 10, tileBg: "bg-blue", frameClass: "frame-emerald" },
+                    { uid: "fm_3", artId: "cyberFox", customSrc: "", name: "Cyber Fox", reward: 15, tileBg: "bg-gold", frameClass: "" },
+                    { uid: "fm_4", artId: "mightyArm", customSrc: "", name: "Mighty Arm", reward: 30, tileBg: "bg-blue", frameClass: "frame-blue" },
+                    { uid: "fm_5", artId: "resistanceDog", customSrc: "", name: "Resistance Dog", reward: 60, tileBg: "bg-gold", frameClass: "" }
                 ]
             },
             limited: {
                 topLabel: "ЛИМИТИРОВАН",
                 title: "Winter Кейс",
+                coverSrc: "case_limited.png",
                 price: 50,
                 badge: "50",
                 items: [
-                    { id: "tamagotchi", name: "Tamagotchi", reward: 20, tileBg: "bg-purple", frameClass: "frame-blue" },
-                    { id: "frostMitts", name: "Frost Mitts", reward: 40, tileBg: "bg-gold", frameClass: "frame-blue" },
-                    { id: "winterPerfume", name: "Winter Perfume", reward: 75, tileBg: "bg-gold", frameClass: "frame-blue" },
-                    { id: "snowWand", name: "Snow Wand", reward: 120, tileBg: "bg-gold", frameClass: "frame-blue" },
-                    { id: "resistanceDog", name: "Resistance Dog", reward: 200, tileBg: "bg-gold", frameClass: "" },
-                    { id: "mightyArm", name: "Mighty Arm", reward: 160, tileBg: "bg-emerald", frameClass: "" }
+                    { uid: "lm_1", artId: "tamagotchi", customSrc: "", name: "Tamagotchi", reward: 20, tileBg: "bg-purple", frameClass: "frame-blue" },
+                    { uid: "lm_2", artId: "frostMitts", customSrc: "", name: "Frost Mitts", reward: 40, tileBg: "bg-gold", frameClass: "frame-blue" },
+                    { uid: "lm_3", artId: "winterPerfume", customSrc: "", name: "Winter Perfume", reward: 75, tileBg: "bg-gold", frameClass: "frame-blue" },
+                    { uid: "lm_4", artId: "snowWand", customSrc: "", name: "Snow Wand", reward: 120, tileBg: "bg-gold", frameClass: "frame-blue" },
+                    { uid: "lm_5", artId: "resistanceDog", customSrc: "", name: "Resistance Dog", reward: 200, tileBg: "bg-gold", frameClass: "" },
+                    { uid: "lm_6", artId: "mightyArm", customSrc: "", name: "Mighty Arm", reward: 160, tileBg: "bg-emerald", frameClass: "" }
                 ]
             }
         };
+
+        function cloneDefaultCases() {
+            return JSON.parse(JSON.stringify(DEFAULT_CASES_CONFIG));
+        }
+
+        function loadCasesConfig() {
+            try {
+                const raw = localStorage.getItem(CASE_STORAGE_KEY);
+                if (!raw) return cloneDefaultCases();
+                const parsed = JSON.parse(raw);
+                const merged = cloneDefaultCases();
+                Object.keys(merged).forEach(k => {
+                    if (parsed[k]) {
+                        merged[k].coverSrc = parsed[k].coverSrc || merged[k].coverSrc;
+                        if (Array.isArray(parsed[k].items) && parsed[k].items.length > 0) {
+                            merged[k].items = parsed[k].items;
+                        }
+                    }
+                });
+                return merged;
+            } catch {
+                return cloneDefaultCases();
+            }
+        }
+
+        let CASES_CONFIG = loadCasesConfig();
+
+        function saveCasesConfig() {
+            try {
+                localStorage.setItem(CASE_STORAGE_KEY, JSON.stringify(CASES_CONFIG));
+            } catch {}
+        }
 
         const tg = window.Telegram?.WebApp || {
             ready() {},
@@ -1707,8 +1963,9 @@
 
         // Состояние кейсов
         let isCaseSpinning = false;
+        let isCaseMediaMgrOpen = false;
         let selectedCaseKey = 'limited';
-        let lastWonItemId = null;
+        let lastWonUid = null;
 
         function fallbackStarSvg(size = 15) {
             return `<svg class="tg-star-ico" width="${size}" height="${size}" viewBox="0 0 100 100" fill="none">
@@ -1908,6 +2165,7 @@
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
             document.getElementById(`screen-${name}`).classList.add('active');
             if (name === 'rocket') resizeRocketCanvas();
+            if (name === 'cases') initCaseVisuals();
             if (name === 'case-detail') renderCaseDetailScreen();
             tg.HapticFeedback?.selectionChanged();
         }
@@ -2595,55 +2853,24 @@
         }
         renderMinesGrid();
 
-        // ================= КЕЙСЫ И КАРТИНКИ ПРЕДМЕТОВ (NFT) =================
-        const CASE_FALLBACK_SVG = {
-            free24: `<svg viewBox="0 0 110 110" fill="none">
-                <defs><linearGradient id="cGold1" x1="15" y1="20" x2="95" y2="95"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs>
-                <ellipse cx="44" cy="64" rx="22" ry="16" transform="rotate(-22 44 64)" stroke="url(#cGold1)" stroke-width="8"/>
-                <rect x="52" y="34" width="32" height="22" rx="6" transform="rotate(18 52 34)" fill="url(#cGold1)" stroke="#fde68a" stroke-width="1.5"/>
-                <polygon points="34,26 40,34 34,42 28,34" fill="#e0f2fe"/>
-            </svg>`,
-            free: `<svg viewBox="0 0 110 110" fill="none">
-                <path d="M28 54C28 34 42 24 58 24C74 24 86 34 86 52L82 72H32L28 54Z" fill="#ec4899" stroke="#f9a8d4" stroke-width="2"/>
-                <path d="M35 46H81L77 59H39L35 46Z" fill="#1e1b2e"/>
-                <path d="M34 26L42 14L48 25Z" fill="#f472b6"/>
-                <path d="M76 26L68 14L62 25Z" fill="#f472b6"/>
-                <rect x="64" y="54" width="34" height="30" rx="6" fill="#f8fafc"/>
-                <rect x="64" y="54" width="34" height="9" rx="3" fill="#ef4444"/>
-            </svg>`,
-            farm: `<svg viewBox="0 0 110 110" fill="none">
-                <circle cx="55" cy="62" r="24" fill="#22c55e"/>
-                <circle cx="44" cy="40" r="8" fill="#22c55e"/><circle cx="44" cy="40" r="4" fill="#fff"/><circle cx="44" cy="40" r="2" fill="#000"/>
-                <circle cx="66" cy="40" r="8" fill="#22c55e"/><circle cx="66" cy="40" r="4" fill="#fff"/><circle cx="66" cy="40" r="2" fill="#000"/>
-                <path d="M40 68C46 75 64 75 70 68" stroke="#be123c" stroke-width="3.5" stroke-linecap="round"/>
-                <path d="M55 56C47 48 36 56 55 74C74 56 63 48 55 56Z" fill="#ec4899" stroke="#fde047" stroke-width="2"/>
-                <circle cx="28" cy="76" r="11" stroke="#e2e8f0" stroke-width="4" fill="none"/><polygon points="28,60 35,66 28,72 21,66" fill="#38bdf8"/>
-            </svg>`,
-            limited: `<svg viewBox="0 0 110 110" fill="none">
-                <circle cx="55" cy="66" r="22" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
-                <path d="M33 56C33 38 77 38 77 56L80 68H30L33 56Z" fill="#1e293b"/>
-                <circle cx="55" cy="63" r="10" fill="#fde68a"/><circle cx="55" cy="65" r="4" fill="#1e293b"/>
-                <polygon points="22,42 30,52 22,62 14,52" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5"/>
-                <polygon points="88,44 96,54 88,64 80,54" fill="#7dd3fc" stroke="#e0f2fe" stroke-width="1.5"/>
-            </svg>`
-        };
-
-        function initCaseVisuals() {
-            Object.keys(CASE_FALLBACK_SVG).forEach(key => {
-                const holder = document.getElementById(`caseVisual-${key}`);
-                if (!holder) return;
-                const file = CASE_IMAGES[key];
-                const img = document.createElement('img');
-                img.src = file;
-                img.alt = key;
-                img.onerror = () => { holder.innerHTML = CASE_FALLBACK_SVG[key]; };
-                holder.innerHTML = '';
-                holder.appendChild(img);
-            });
+        // ================= КЕЙСЫ: КАРТИНКИ И МЕНЕДЖЕР =================
+        function resolveCaseCoverSrc(caseKey) {
+            const cfg = CASES_CONFIG[caseKey];
+            if (cfg && cfg.coverSrc) return cfg.coverSrc;
+            const poolEntry = CASE_ART_POOL.find(p => p.key === caseKey);
+            return poolEntry ? poolEntry.src : `case_${caseKey}.png`;
         }
-        initCaseVisuals();
 
-        function createItemArtNode(itemId, altText = "") {
+        function resolveItemSrc(item) {
+            if (item && item.customSrc && item.customSrc.trim()) {
+                return item.customSrc.trim();
+            }
+            const poolEntry = ITEM_ART_POOL.find(p => p.id === item?.artId);
+            if (poolEntry && poolEntry.src) return poolEntry.src;
+            return `${item?.artId || 'nft1'}.png`;
+        }
+
+        function createCaseCoverNode(caseKey) {
             const wrapper = document.createElement('span');
             wrapper.style.display = 'flex';
             wrapper.style.alignItems = 'center';
@@ -2651,19 +2878,226 @@
             wrapper.style.width = '100%';
             wrapper.style.height = '100%';
 
-            const file = ITEM_IMAGES[itemId];
-            if (file) {
-                const img = document.createElement('img');
-                img.src = file;
-                img.alt = altText || itemId;
-                img.onerror = () => {
-                    wrapper.innerHTML = ITEM_FALLBACK_SVG[itemId] || SVG_DIAMOND;
-                };
-                wrapper.appendChild(img);
-            } else {
-                wrapper.innerHTML = ITEM_FALLBACK_SVG[itemId] || SVG_DIAMOND;
-            }
+            const src = resolveCaseCoverSrc(caseKey);
+            const img = document.createElement('img');
+            img.src = src;
+            img.alt = caseKey;
+            img.onerror = () => {
+                wrapper.innerHTML = CASE_FALLBACK_SVG[caseKey] || CASE_FALLBACK_SVG.limited;
+            };
+            wrapper.appendChild(img);
             return wrapper;
+        }
+
+        function createItemArtNode(item, altText = "") {
+            const wrapper = document.createElement('span');
+            wrapper.style.display = 'flex';
+            wrapper.style.alignItems = 'center';
+            wrapper.style.justifyContent = 'center';
+            wrapper.style.width = '100%';
+            wrapper.style.height = '100%';
+
+            const src = resolveItemSrc(item);
+            const img = document.createElement('img');
+            img.src = src;
+            img.alt = altText || item?.name || "item";
+            img.onerror = () => {
+                const fallbackId = item?.artId || 'tamagotchi';
+                wrapper.innerHTML = ITEM_FALLBACK_SVG[fallbackId] || SVG_DIAMOND;
+            };
+            wrapper.appendChild(img);
+            return wrapper;
+        }
+
+        function initCaseVisuals() {
+            Object.keys(CASES_CONFIG).forEach(key => {
+                const holder = document.getElementById(`caseVisual-${key}`);
+                if (!holder) return;
+                holder.innerHTML = '';
+                holder.appendChild(createCaseCoverNode(key));
+            });
+        }
+        initCaseVisuals();
+
+        function toggleCaseMediaManager() {
+            isCaseMediaMgrOpen = !isCaseMediaMgrOpen;
+            const panel = document.getElementById('caseMediaManager');
+            const btn = document.getElementById('mediaMgrToggleBtn');
+            panel.classList.toggle('open', isCaseMediaMgrOpen);
+            btn.classList.toggle('active', isCaseMediaMgrOpen);
+            if (isCaseMediaMgrOpen) renderCaseMediaManager();
+        }
+
+        function onMgrCasePresetChange(val) {
+            const cfg = CASES_CONFIG[selectedCaseKey];
+            if (!cfg || !val) return;
+            cfg.coverSrc = val;
+            document.getElementById('mgrCaseCustomInput').value = val;
+            saveCasesConfig();
+            initCaseVisuals();
+            renderCaseMediaManager();
+        }
+
+        function onMgrCaseCustomChange(val) {
+            const cfg = CASES_CONFIG[selectedCaseKey];
+            if (!cfg) return;
+            const trimmed = val.trim();
+            if (trimmed) {
+                cfg.coverSrc = trimmed;
+                saveCasesConfig();
+                initCaseVisuals();
+                renderCaseMediaManager();
+            }
+        }
+
+        function onMgrItemArtSelect(itemIdx, artId) {
+            const cfg = CASES_CONFIG[selectedCaseKey];
+            const item = cfg?.items?.[itemIdx];
+            if (!item) return;
+            item.artId = artId;
+            const poolEntry = ITEM_ART_POOL.find(p => p.id === artId);
+            if (poolEntry) item.customSrc = poolEntry.src;
+            saveCasesConfig();
+            renderCaseDetailScreen();
+        }
+
+        function onMgrItemCustomSrc(itemIdx, val) {
+            const cfg = CASES_CONFIG[selectedCaseKey];
+            const item = cfg?.items?.[itemIdx];
+            if (!item) return;
+            item.customSrc = val.trim();
+            saveCasesConfig();
+            renderCaseDetailScreen();
+        }
+
+        function onMgrItemName(itemIdx, val) {
+            const cfg = CASES_CONFIG[selectedCaseKey];
+            const item = cfg?.items?.[itemIdx];
+            if (!item) return;
+            item.name = val.trim() || "Item";
+            saveCasesConfig();
+            renderCaseDetailScreen();
+        }
+
+        function onMgrItemReward(itemIdx, val) {
+            const cfg = CASES_CONFIG[selectedCaseKey];
+            const item = cfg?.items?.[itemIdx];
+            if (!item) return;
+            const num = parseInt(val, 10);
+            item.reward = Number.isFinite(num) && num >= 1 ? num : 1;
+            saveCasesConfig();
+            renderCaseDetailScreen();
+        }
+
+        function onMgrItemTileBg(itemIdx, bgClass) {
+            const cfg = CASES_CONFIG[selectedCaseKey];
+            const item = cfg?.items?.[itemIdx];
+            if (!item) return;
+            item.tileBg = bgClass;
+            saveCasesConfig();
+            renderCaseDetailScreen();
+        }
+
+        function addNewItemToCurrentCase() {
+            const cfg = CASES_CONFIG[selectedCaseKey];
+            if (!cfg) return;
+            const artPick = ITEM_ART_POOL[cfg.items.length % ITEM_ART_POOL.length];
+            const bgs = ["bg-purple", "bg-gold", "bg-blue", "bg-emerald"];
+            const frames = ["frame-purple", "", "frame-blue", "frame-emerald"];
+            const idx = cfg.items.length + 1;
+            cfg.items.push({
+                uid: `${selectedCaseKey}_${Date.now()}_${idx}`,
+                artId: artPick.id,
+                customSrc: artPick.src,
+                name: `Item #${idx}`,
+                reward: (cfg.price || 10) * idx,
+                tileBg: bgs[idx % bgs.length],
+                frameClass: frames[idx % frames.length]
+            });
+            saveCasesConfig();
+            renderCaseDetailScreen();
+        }
+
+        function removeItemFromCurrentCase(itemIdx) {
+            const cfg = CASES_CONFIG[selectedCaseKey];
+            if (!cfg || cfg.items.length <= 2) {
+                tg.showAlert("В кейсе должно оставаться минимум 2 предмета");
+                return;
+            }
+            cfg.items.splice(itemIdx, 1);
+            saveCasesConfig();
+            renderCaseDetailScreen();
+        }
+
+        function resetCurrentCaseConfig() {
+            const defaults = cloneDefaultCases();
+            if (defaults[selectedCaseKey]) {
+                CASES_CONFIG[selectedCaseKey] = defaults[selectedCaseKey];
+                lastWonUid = null;
+                saveCasesConfig();
+                initCaseVisuals();
+                renderCaseDetailScreen();
+            }
+        }
+
+        function renderCaseMediaManager() {
+            if (!isCaseMediaMgrOpen) return;
+            const cfg = CASES_CONFIG[selectedCaseKey];
+            if (!cfg) return;
+
+            const caseThumb = document.getElementById('mgrCaseThumb');
+            caseThumb.innerHTML = '';
+            caseThumb.appendChild(createCaseCoverNode(selectedCaseKey));
+
+            const presetSelect = document.getElementById('mgrCasePresetSelect');
+            presetSelect.innerHTML = CASE_ART_POOL.map(p =>
+                `<option value="${p.src}" ${cfg.coverSrc === p.src ? 'selected' : ''}>${p.label}</option>`
+            ).join('');
+
+            const customInput = document.getElementById('mgrCaseCustomInput');
+            if (document.activeElement !== customInput) {
+                customInput.value = cfg.coverSrc || '';
+            }
+
+            const listEl = document.getElementById('mgrItemsList');
+            const activeId = document.activeElement?.id || '';
+            if (activeId.startsWith('mgr_item_')) return;
+
+            listEl.innerHTML = cfg.items.map((item, idx) => {
+                const artOptions = ITEM_ART_POOL.map(p =>
+                    `<option value="${p.id}" ${item.artId === p.id ? 'selected' : ''}>${p.label}</option>`
+                ).join('');
+
+                return `
+                    <div class="mgr-item-card">
+                        <div class="mgr-item-top">
+                            <div class="mgr-thumb" id="mgrItemThumb_${idx}"></div>
+                            <select class="mgr-select" style="flex:1;" onchange="onMgrItemArtSelect(${idx}, this.value)">${artOptions}</select>
+                            <select class="mgr-select" onchange="onMgrItemTileBg(${idx}, this.value)">
+                                <option value="bg-gold" ${item.tileBg === 'bg-gold' ? 'selected' : ''}>Gold</option>
+                                <option value="bg-purple" ${item.tileBg === 'bg-purple' ? 'selected' : ''}>Purple</option>
+                                <option value="bg-blue" ${item.tileBg === 'bg-blue' ? 'selected' : ''}>Blue</option>
+                                <option value="bg-emerald" ${item.tileBg === 'bg-emerald' ? 'selected' : ''}>Green</option>
+                            </select>
+                            <button type="button" class="mgr-mini-btn danger" onclick="removeItemFromCurrentCase(${idx})">✕</button>
+                        </div>
+                        <div class="mgr-item-bottom">
+                            <input type="text" class="mgr-input" value="${item.customSrc || ''}" placeholder="Файл / URL картинки" onchange="onMgrItemCustomSrc(${idx}, this.value)">
+                            <input type="text" class="mgr-input" value="${item.name}" placeholder="Название" onchange="onMgrItemName(${idx}, this.value)">
+                            <input type="number" class="mgr-input" min="1" value="${item.reward}" placeholder="Звёзд" onchange="onMgrItemReward(${idx}, this.value)">
+                            <span style="font-size:10px; color:var(--gold); font-weight:800;">#${idx + 1}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            cfg.items.forEach((item, idx) => {
+                const thumb = document.getElementById(`mgrItemThumb_${idx}`);
+                if (thumb) {
+                    thumb.innerHTML = '';
+                    thumb.appendChild(createItemArtNode(item, item.name));
+                }
+            });
         }
 
         function buildReelSequence(items, winningItem = null) {
@@ -2695,7 +3129,7 @@
                 if (highlightWin && entry.isWinSlot) {
                     tile.classList.add('won-center');
                 }
-                tile.appendChild(createItemArtNode(entry.id, entry.name));
+                tile.appendChild(createItemArtNode(entry, entry.name));
                 track.appendChild(tile);
             });
 
@@ -2731,7 +3165,7 @@
                 btn.innerText = 'ОТКРЫВАЕМ КЕЙС...';
             } else if (cfg.price > 0 && currentBalance < cfg.price) {
                 btn.classList.add('topup-orange');
-                btn.innerHTML = `Пополнить баланс`;
+                btn.innerHTML = `👛 Пополнить баланс`;
             } else if (cfg.price > 0) {
                 btn.innerHTML = `Открыть за ${cfg.price} ${starHtml(16)}`;
             } else {
@@ -2743,13 +3177,13 @@
             cfg.items.forEach(item => {
                 const card = document.createElement('div');
                 card.className = 'collection-nft-card';
-                if (!isCaseSpinning && lastWonItemId === item.id) {
+                if (!isCaseSpinning && lastWonUid && lastWonUid === item.uid) {
                     card.classList.add('highlighted-win');
                 }
 
                 const frame = document.createElement('div');
                 frame.className = `collection-art-frame ${item.frameClass || ''}`;
-                frame.appendChild(createItemArtNode(item.id, item.name));
+                frame.appendChild(createItemArtNode(item, item.name));
 
                 const pill = document.createElement('div');
                 pill.className = 'collection-price-pill';
@@ -2764,11 +3198,15 @@
                 card.appendChild(title);
                 grid.appendChild(card);
             });
+
+            if (isCaseMediaMgrOpen) {
+                renderCaseMediaManager();
+            }
         }
 
         function openCaseDetail(caseKey) {
             selectedCaseKey = caseKey;
-            lastWonItemId = null;
+            lastWonUid = null;
             document.getElementById('caseDetailResult').innerHTML = '';
             renderCaseDetailScreen();
             openScreen('case-detail');
@@ -2796,7 +3234,7 @@
             }
 
             isCaseSpinning = true;
-            lastWonItemId = null;
+            lastWonUid = null;
             renderCaseDetailScreen();
 
             const wonItem = cfg.items[Math.floor(Math.random() * cfg.items.length)];
@@ -2823,7 +3261,7 @@
                     }
 
                     updateBalance(balance + wonItem.reward);
-                    lastWonItemId = wonItem.id;
+                    lastWonUid = wonItem.uid;
                     isCaseSpinning = false;
 
                     resEl.style.color = 'var(--win)';
