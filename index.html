@@ -234,7 +234,6 @@
             z-index: 3;
         }
 
-        /* Плавные анимации ракетки и множителей на лицевом баннере */
         .banner-rocket-wrap {
             position: absolute;
             right: 8px;
@@ -390,17 +389,55 @@
         }
 
         /* Ставки и кнопки */
+        .custom-bet-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: var(--bg);
+            border: 1px solid rgba(139, 92, 246, 0.45);
+            border-radius: 13px;
+            padding: 8px 12px;
+            margin-top: 10px;
+        }
+        .custom-bet-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+        .custom-bet-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex: 1;
+            justify-content: flex-end;
+        }
+        .custom-bet-input {
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 800;
+            text-align: right;
+            width: 100%;
+            max-width: 120px;
+            outline: none;
+        }
+        .custom-bet-input:disabled {
+            opacity: 0.55;
+        }
         .bets-row {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 8px;
-            margin: 10px 0;
+            margin: 8px 0 10px 0;
         }
         .bet-chip {
             background: var(--bg);
             color: #fff;
             border: 1px solid var(--border);
-            padding: 10px 0;
+            padding: 9px 0;
             border-radius: 11px;
             font-weight: 700;
             font-size: 13px;
@@ -412,7 +449,7 @@
         }
         .bet-chip.active {
             border-color: var(--accent);
-            background: rgba(139, 92, 246, 0.2);
+            background: rgba(139, 92, 246, 0.22);
             color: #ddd6fe;
         }
         .action-btn {
@@ -510,7 +547,7 @@
             gap: 6px;
             overflow-x: auto;
             padding: 2px 0 6px 0;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
             scrollbar-width: none;
         }
         .history-strip::-webkit-scrollbar { display: none; }
@@ -1154,7 +1191,6 @@
             <div class="live-track" id="liveTrack"></div>
         </div>
 
-        <!-- ОБНОВЛЁННЫЙ БАННЕР РАКЕТКИ: ХИТ + АНИМАЦИЯ + БЕЗ ТЕКУЩЕГО X И ТАЙМЕРА -->
         <div class="banner banner-rocket" onclick="openScreen('rocket')">
             <div class="badge-hit-light">🔥 ХИТ</div>
             <div>
@@ -1277,11 +1313,29 @@
 
             <div class="history-strip" id="rocketHistory"></div>
 
+            <div class="custom-bet-box">
+                <span class="custom-bet-label">Ставка (мин. 1):</span>
+                <div class="custom-bet-right">
+                    <input
+                        type="number"
+                        id="rocketCustomBetInput"
+                        class="custom-bet-input"
+                        value="1"
+                        min="1"
+                        step="1"
+                        inputmode="numeric"
+                        oninput="onCustomRocketBetInput(this.value)"
+                        onblur="normalizeRocketBetInput()"
+                    >
+                    <span class="star-slot" data-size="16"></span>
+                </div>
+            </div>
+
             <div class="bets-row" id="rocketBets">
-                <button class="bet-chip active" onclick="setRocketBet(1, this)">1 <span class="star-slot" data-size="14"></span></button>
-                <button class="bet-chip" onclick="setRocketBet(5, this)">5 <span class="star-slot" data-size="14"></span></button>
-                <button class="bet-chip" onclick="setRocketBet(15, this)">15 <span class="star-slot" data-size="14"></span></button>
-                <button class="bet-chip" onclick="setRocketBet(50, this)">50 <span class="star-slot" data-size="14"></span></button>
+                <button type="button" class="bet-chip active" data-preset="1" onclick="setRocketBet(1, this)">1 <span class="star-slot" data-size="14"></span></button>
+                <button type="button" class="bet-chip" data-preset="5" onclick="setRocketBet(5, this)">5 <span class="star-slot" data-size="14"></span></button>
+                <button type="button" class="bet-chip" data-preset="15" onclick="setRocketBet(15, this)">15 <span class="star-slot" data-size="14"></span></button>
+                <button type="button" class="bet-chip" data-preset="50" onclick="setRocketBet(50, this)">50 <span class="star-slot" data-size="14"></span></button>
             </div>
 
             <button class="action-btn" id="rocketBtn" onclick="handleRocketAction()"></button>
@@ -1650,7 +1704,7 @@
         let myActiveBet = null;
         let roundPlayers = [];
         let usedNicksInRound = new Set();
-        let rocketHistoryList = [4.77, 1.12, 2.96, 3.38, 2.19, 1.06, 2.21];
+        let rocketHistoryList = [2.91, 4.77, 1.12, 2.96, 3.38, 2.19, 1.06, 2.21];
 
         // Состояние Mines
         let mBet = 1;
@@ -1746,7 +1800,6 @@
             containerEl.appendChild(img);
         }
 
-        // Инициализация анимированной ракетки на лицевом баннере
         (function initBannerRocket() {
             const wrap = document.getElementById('bannerRocketWrap');
             if (!wrap) return;
@@ -2135,10 +2188,47 @@
             }).join('');
         }
 
+        function syncPresetButtonsHighlight(amount) {
+            document.querySelectorAll('#rocketBets .bet-chip').forEach(chip => {
+                const presetVal = parseInt(chip.dataset.preset || '0', 10);
+                chip.classList.toggle('active', presetVal === amount);
+            });
+        }
+
+        function getSanitizedRocketBet() {
+            const input = document.getElementById('rocketCustomBetInput');
+            const parsed = parseInt(input?.value ?? String(rBet), 10);
+            return Number.isFinite(parsed) && parsed >= 1 ? Math.floor(parsed) : 1;
+        }
+
+        function onCustomRocketBetInput(rawVal) {
+            if (myActiveBet) return;
+            const digitsOnly = String(rawVal).replace(/[^\d]/g, '');
+            const num = parseInt(digitsOnly, 10);
+            rBet = Number.isFinite(num) && num >= 1 ? num : 1;
+            syncPresetButtonsHighlight(Number.isFinite(num) ? num : -1);
+            updateRocketButtonUI();
+        }
+
+        function normalizeRocketBetInput() {
+            const input = document.getElementById('rocketCustomBetInput');
+            if (!input) return;
+            const clean = getSanitizedRocketBet();
+            rBet = clean;
+            input.value = String(clean);
+            syncPresetButtonsHighlight(clean);
+            updateRocketButtonUI();
+        }
+
         function updateRocketButtonUI() {
             const btn = document.getElementById('rocketBtn');
+            const betInput = document.getElementById('rocketCustomBetInput');
             btn.classList.remove('win-state', 'queued-state', 'locked-state');
             btn.disabled = false;
+
+            if (betInput) {
+                betInput.disabled = Boolean(myActiveBet);
+            }
 
             if (gamePhase === 'flying') {
                 if (myActiveBet && myActiveBet.status === 'playing') {
@@ -2154,20 +2244,24 @@
                 btn.disabled = true;
                 btn.innerText = 'Раунд завершён — ждём старт';
             } else {
+                const stakeToShow = myActiveBet ? myActiveBet.stake : getSanitizedRocketBet();
                 if (myActiveBet) {
                     btn.classList.add('queued-state');
                     btn.disabled = true;
-                    btn.innerHTML = `Ставка принята (${myActiveBet.stake} ${starHtml(15)}) • ${Math.max(0, waitTimeLeft).toFixed(1)}с`;
+                    btn.innerHTML = `Ставка принята (${stakeToShow} ${starHtml(15)}) • ${Math.max(0, waitTimeLeft).toFixed(1)}с`;
                 } else {
-                    btn.innerHTML = `Поставить ${rBet} ${starHtml(15)} (${Math.max(0, waitTimeLeft).toFixed(1)}с)`;
+                    btn.innerHTML = `Поставить ${stakeToShow} ${starHtml(15)} (${Math.max(0, waitTimeLeft).toFixed(1)}с)`;
                 }
             }
         }
 
         function setRocketBet(v, b) {
-            rBet = v;
+            if (myActiveBet) return;
+            rBet = Math.max(1, parseInt(v, 10) || 1);
+            const input = document.getElementById('rocketCustomBetInput');
+            if (input) input.value = String(rBet);
             document.querySelectorAll('#rocketBets .bet-chip').forEach(c => c.classList.remove('active'));
-            b.classList.add('active');
+            if (b) b.classList.add('active');
             updateRocketButtonUI();
         }
 
@@ -2186,9 +2280,11 @@
             }
 
             if (gamePhase === 'waiting' && !myActiveBet && waitTimeLeft > 0) {
-                if (balance < rBet) { openTopup(); return; }
-                updateBalance(balance - rBet);
-                myActiveBet = { stake: rBet, status: 'playing', cashMult: null };
+                normalizeRocketBetInput();
+                const stakeAmount = Math.max(1, rBet);
+                if (balance < stakeAmount) { openTopup(); return; }
+                updateBalance(balance - stakeAmount);
+                myActiveBet = { stake: stakeAmount, status: 'playing', cashMult: null };
                 renderPlayerBets();
                 updateRocketButtonUI();
                 tg.HapticFeedback?.selectionChanged();
