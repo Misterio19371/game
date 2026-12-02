@@ -1568,16 +1568,6 @@
         const STAR_IMAGE_FILE = "star.png";
 
         // ================= ЕДИНЫЙ КОНФИГ 4 КЕЙСОВ (Free24, Free, Farm, Winter) =================
-        // Для каждого кейса можно менять:
-        // - coverImg: имя файла картинки обложки кейса в репозитории (например "free24_cover.png")
-        // - price: стоимость открытия в звёздах (0 = бесплатно)
-        // - badge: текст бейджа (например "FREE • 24H", "FREE", "15", "50")
-        // - caseChance: вес/шанс самого кейса
-        // Для каждого предмета в items можно менять:
-        // - img: имя файла картинки предмета в репозитории (например "nft_custom.png")
-        // - name: название предмета
-        // - reward: награда в звёздах
-        // - chance: шанс/вес выпадения предмета в рулетке (чем больше число, тем чаще выпадает)
         const CASE_SETTINGS = {
             free24: {
                 topLabel: "FREE24",
@@ -1752,19 +1742,44 @@
         const myName = user ? user.first_name : "Ты (Игрок)";
         const myPhotoUrl = user?.photo_url || null;
 
+        // ================= СИНХРОНИЗАЦИЯ И СОХРАНЕНИЕ БАЛАНСА =================
         const urlParams = new URLSearchParams(window.location.search);
         const paramAdd = urlParams.get('add');
         const paramBal = urlParams.get('bal');
-        let balance = parseInt(localStorage.getItem('luxy_balance') || '0', 10);
+
+        const savedBalance = parseInt(localStorage.getItem('luxy_balance') || '0', 10);
+        let balance = Number.isFinite(savedBalance) ? Math.max(0, savedBalance) : 0;
 
         if (paramAdd !== null) {
-            balance += parseInt(paramAdd, 10);
-            localStorage.setItem('luxy_balance', balance);
+            const addVal = parseInt(paramAdd, 10) || 0;
+            balance = Math.max(0, balance + addVal);
+            localStorage.setItem('luxy_balance', String(balance));
             window.history.replaceState({}, document.title, window.location.pathname);
         } else if (paramBal !== null) {
-            balance = parseInt(paramBal, 10);
-            localStorage.setItem('luxy_balance', balance);
+            const serverBal = parseInt(paramBal, 10);
+            if (Number.isFinite(serverBal) && serverBal >= 0) {
+                // Не даём старому значению из ссылки затереть больший набитый в игре баланс
+                balance = balance > 0 ? Math.max(balance, serverBal) : serverBal;
+                localStorage.setItem('luxy_balance', String(balance));
+            }
             window.history.replaceState({}, document.title, window.location.pathname);
+        }
+
+        let lastSyncedBalance = balance;
+
+        function syncBalanceToBot(force = false) {
+            if (!tg || typeof tg.sendData !== 'function') return;
+            if (!force && balance === lastSyncedBalance) return;
+            try {
+                tg.sendData(JSON.stringify({
+                    action: "sync_balance",
+                    balance: balance,
+                    userId: user?.id || null
+                }));
+                lastSyncedBalance = balance;
+            } catch (_) {
+                // sendData срабатывает при открытии через кнопку клавиатуры бота
+            }
         }
 
         let isCustomStarLoaded = false;
@@ -1981,12 +1996,24 @@
         }
 
         function updateBalance(val) {
-            balance = Math.max(0, Math.round(val));
-            localStorage.setItem('luxy_balance', balance);
-            document.getElementById('balanceDisplay').innerText = balance;
+            balance = Math.max(0, Math.round(Number(val) || 0));
+            localStorage.setItem('luxy_balance', String(balance));
+            const disp = document.getElementById('balanceDisplay');
+            if (disp) disp.innerText = String(balance);
             if (typeof renderCaseDetailScreen === 'function') renderCaseDetailScreen();
         }
         updateBalance(balance);
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+                localStorage.setItem('luxy_balance', String(balance));
+                syncBalanceToBot();
+            }
+        });
+        window.addEventListener('pagehide', () => {
+            localStorage.setItem('luxy_balance', String(balance));
+            syncBalanceToBot();
+        });
 
         // Навигация
         function openScreen(name) {
