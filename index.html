@@ -1938,40 +1938,74 @@
         const myName = user ? user.first_name : "Ты (Игрок)";
         const myPhotoUrl = user?.photo_url || null;
 
-        // ================= СИНХРОНИЗАЦИЯ БАЛАНСА ЧЕРЕЗ PLAY / ?add= =================
-        const APPLIED_ADD_TAG_KEY = "luxy_applied_add_tag";
+        // ================= СИНХРОНИЗАЦИЯ БАЛАНСА ЧЕРЕЗ PLAY / ?add= & ЗАЩИТА ОТ ПОВТОРА =================
+        const APPLIED_TX_LIST_KEY = "luxy_applied_tx_ids_v1";
+
+        function getAppliedTxIds() {
+            try {
+                const raw = localStorage.getItem(APPLIED_TX_LIST_KEY);
+                const arr = raw ? JSON.parse(raw) : [];
+                return Array.isArray(arr) ? arr : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function markTxAsApplied(txId) {
+            if (!txId) return;
+            const list = getAppliedTxIds();
+            if (!list.includes(txId)) {
+                list.push(txId);
+                localStorage.setItem(APPLIED_TX_LIST_KEY, JSON.stringify(list.slice(-200)));
+            }
+        }
 
         function applyUrlAddParams() {
             const params = new URLSearchParams(window.location.search);
-            const startParamRaw = tg?.initDataUnsafe?.start_param || "";
+            const hashRaw = (window.location.hash || "").replace(/^#/, "");
+            const hashParams = new URLSearchParams(hashRaw.startsWith("?") ? hashRaw.slice(1) : hashRaw);
+            const startParamRaw = String(tg?.initDataUnsafe?.start_param || "").trim();
 
-            let addVal = params.get('add');
-            if (addVal === null && startParamRaw.startsWith('add_')) {
-                addVal = startParamRaw.slice(4);
+            let addVal = params.get("add") || hashParams.get("add");
+            let txId = params.get("tx") || hashParams.get("tx") || "";
+
+            if (!addVal && startParamRaw) {
+                if (startParamRaw.startsWith("add_")) {
+                    const parts = startParamRaw.slice(4).split("_");
+                    addVal = parts[0];
+                    if (parts[1]) txId = parts[1];
+                } else if (/^\d+$/.test(startParamRaw)) {
+                    addVal = startParamRaw;
+                }
             }
 
-            let current = parseInt(localStorage.getItem('luxy_balance') || '0', 10);
+            let current = parseInt(localStorage.getItem("luxy_balance") || "0", 10);
             if (!Number.isFinite(current) || current < 0) current = 0;
 
             let addedNow = false;
+            let addedAmount = 0;
 
             if (addVal !== null) {
-                const parsedAdd = parseInt(addVal, 10);
+                const parsedAdd = parseInt(String(addVal).replace(/[^\d]/g, ""), 10);
                 if (Number.isFinite(parsedAdd) && parsedAdd > 0) {
-                    const addTag = `${parsedAdd}_${window.location.search || startParamRaw}`;
-                    if (sessionStorage.getItem(APPLIED_ADD_TAG_KEY) !== addTag) {
+                    const effectiveTxId = txId || `url_${parsedAdd}_${window.location.pathname}_${startParamRaw}`;
+                    const appliedIds = getAppliedTxIds();
+
+                    if (!appliedIds.includes(effectiveTxId)) {
                         current = Math.max(0, current + parsedAdd);
-                        sessionStorage.setItem(APPLIED_ADD_TAG_KEY, addTag);
-                        localStorage.setItem('luxy_balance', String(current));
+                        addedAmount = parsedAdd;
                         addedNow = true;
+                        markTxAsApplied(effectiveTxId);
+                        localStorage.setItem("luxy_balance", String(current));
                     }
                 }
-                if (window.location.search) {
+
+                if (window.location.search || window.location.hash) {
                     window.history.replaceState({}, document.title, window.location.pathname);
                 }
             }
 
-            return { current, addedNow };
+            return { current, addedNow, addedAmount };
         }
 
         const initialAddState = applyUrlAddParams();
@@ -2215,11 +2249,20 @@
         }
         updateBalance(balance, initialAddState.addedNow);
 
+        if (initialAddState.addedNow && initialAddState.addedAmount > 0) {
+            setTimeout(() => {
+                tg.showAlert(`Начислено +${initialAddState.addedAmount} звёзд!`);
+            }, 250);
+        }
+
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') {
                 const res = applyUrlAddParams();
                 if (res.current !== balance || res.addedNow) {
                     updateBalance(res.current, res.addedNow);
+                    if (res.addedNow && res.addedAmount > 0) {
+                        tg.showAlert(`Начислено +${res.addedAmount} звёзд!`);
+                    }
                 }
             } else {
                 localStorage.setItem('luxy_balance', String(balance));
@@ -2231,6 +2274,9 @@
             const res = applyUrlAddParams();
             if (res.current !== balance || res.addedNow) {
                 updateBalance(res.current, res.addedNow);
+                if (res.addedNow && res.addedAmount > 0) {
+                    tg.showAlert(`Начислено +${res.addedAmount} звёзд!`);
+                }
             }
         });
 
