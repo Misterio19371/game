@@ -697,7 +697,7 @@
         .mine-cell.safe { background: rgba(16, 185, 129, 0.2); border-color: var(--win); }
         .mine-cell.boom { background: rgba(239, 68, 68, 0.25); border-color: var(--lose); }
 
-        /* --- ВИТРИНА КЕЙСОВ (ПО РЕФЕРЕНСУ) --- */
+        /* --- ВИТРИНА КЕЙСОВ --- */
         .cases-grid-2x2 {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -1568,7 +1568,7 @@
         const STAR_IMAGE_FILE = "star.png";
 
         // ================= КАРТИНКИ КЕЙСОВ И NFT-КОНТЕЙНЕРОВ (УПРАВЛЕНИЕ В КОДЕ) =================
-        // Загружайте файлы в репозиторий рядом с index.html и вписывайте сюда имена файлов (например "nft_new.png")
+        // 1) Обложки самих кейсов (файлы рядом с index.html)
         const CASE_IMAGES = {
             free24: "case_free24.png",
             free: "case_free.png",
@@ -1576,7 +1576,14 @@
             limited: "case_limited.png"
         };
 
+        // 2) Заготовленные слоты item_1.png ... item_20.png (можно указывать slot: "item_1" ... "item_20")
+        const ITEM_SLOTS = Object.fromEntries(
+            Array.from({ length: 20 }, (_, i) => [`item_${i + 1}`, `item_${i + 1}.png`])
+        );
+
+        // 3) Базовые ключи картинок предметов
         const NFT_ITEM_IMAGES = {
+            ...ITEM_SLOTS,
             tamagotchi: "nft1.png",
             frostMitts: "nft2.png",
             winterPerfume: "nft3.png",
@@ -1590,6 +1597,9 @@
             cyberFox: "nft11.png",
             iceDragon: "nft12.png"
         };
+
+        // 4) Сюда можно дописывать новые имена файлов картинок для NFT-контейнеров
+        const EXTRA_NFT_IMAGES = [];
 
         const ITEM_FALLBACK_SVG = {
             tamagotchi: `<svg viewBox="0 0 80 80" fill="none"><rect x="20" y="18" width="40" height="48" rx="16" fill="#e0f2fe" stroke="#38bdf8" stroke-width="3"/><rect x="27" y="27" width="26" height="18" rx="5" fill="#bae6fd"/><circle cx="32" cy="53" r="3" fill="#f472b6"/><circle cx="40" cy="55" r="3" fill="#a855f7"/><circle cx="48" cy="53" r="3" fill="#38bdf8"/></svg>`,
@@ -1638,8 +1648,8 @@
             </svg>`
         };
 
-        // Конфиг кейсов и предметов внутри NFT-контейнеров:
-        // Для каждого предмета можно указать `img: "имя_файла.png"` напрямую или `artId` из NFT_ITEM_IMAGES
+        // Конфиг всех кейсов и предметов внутри NFT-контейнеров:
+        // При добавлении нового предмета можно указывать минимум полей: например { img: "my_nft.png", reward: 25 } или { slot: "item_3", reward: 10 }
         const CASES_CONFIG = {
             free24: {
                 topLabel: "FREE24",
@@ -1695,6 +1705,35 @@
                 ]
             }
         };
+
+        const DEFAULT_TILE_BGS = ["bg-gold", "bg-purple", "bg-blue", "bg-emerald"];
+        const DEFAULT_FRAME_CLASSES = ["", "frame-blue", "frame-purple", "frame-emerald"];
+
+        function normalizeCaseItem(rawItem, caseKey, idx) {
+            const extraImg = Array.isArray(EXTRA_NFT_IMAGES) ? EXTRA_NFT_IMAGES[idx] : "";
+            const slotImg = rawItem?.slot ? (ITEM_SLOTS[rawItem.slot] || `${rawItem.slot}.png`) : "";
+            const directImg = rawItem?.img || slotImg || extraImg || "";
+
+            const autoName = directImg
+                ? directImg.split("/").pop().replace(/\.[a-z0-9]+$/i, "").replace(/[_-]+/g, " ")
+                : `NFT #${idx + 1}`;
+
+            return {
+                uid: rawItem?.uid || `${caseKey}_item_${idx + 1}`,
+                img: directImg,
+                artId: rawItem?.artId || "tamagotchi",
+                name: rawItem?.name || autoName,
+                reward: Math.max(1, parseInt(rawItem?.reward ?? 5, 10) || 5),
+                tileBg: rawItem?.tileBg || DEFAULT_TILE_BGS[idx % DEFAULT_TILE_BGS.length],
+                frameClass: rawItem?.frameClass ?? DEFAULT_FRAME_CLASSES[idx % DEFAULT_FRAME_CLASSES.length]
+            };
+        }
+
+        function getNormalizedCaseItems(caseKey) {
+            const cfg = CASES_CONFIG[caseKey];
+            if (!cfg || !Array.isArray(cfg.items)) return [];
+            return cfg.items.map((item, idx) => normalizeCaseItem(item, caseKey, idx));
+        }
 
         const tg = window.Telegram?.WebApp || {
             ready() {},
@@ -1823,7 +1862,7 @@
             buildColoredRocketSvg("#ffe4e6", "#fb7185", "#be123c", "#facc15")
         ];
 
-        const ROCKETS = Array.from({ length: 22 }, (_, i) => `r${i + 1}.png`);
+        const ROCKETS = Array.from({ length: 15 }, (_, i) => `r${i + 1}.png`);
 
         function getRandomSvgRocket() {
             return SVG_ROCKET_VARIANTS[Math.floor(Math.random() * SVG_ROCKET_VARIANTS.length)];
@@ -2648,6 +2687,7 @@
 
         function getItemImageSrc(item) {
             if (item?.img) return item.img;
+            if (item?.slot && ITEM_SLOTS[item.slot]) return ITEM_SLOTS[item.slot];
             if (item?.artId && NFT_ITEM_IMAGES[item.artId]) return NFT_ITEM_IMAGES[item.artId];
             return `${item?.artId || 'nft1'}.png`;
         }
@@ -2741,17 +2781,18 @@
 
         function renderCaseDetailScreen() {
             const cfg = CASES_CONFIG[selectedCaseKey] || CASES_CONFIG.limited;
+            const items = getNormalizedCaseItems(selectedCaseKey);
             const currentBalance = typeof balance === 'number' ? balance : 0;
 
             document.getElementById('caseDetailTopHeader').innerText = cfg.topLabel;
             document.getElementById('caseDetailTitle').innerText = cfg.title;
-            document.getElementById('caseItemsCountLabel').innerText = `${cfg.items.length} предметов`;
+            document.getElementById('caseItemsCountLabel').innerText = `${items.length} предметов`;
 
             const badge = document.getElementById('caseDetailCostBadge');
             badge.innerHTML = cfg.price > 0 ? `${cfg.price} ${starHtml(12)}` : cfg.badge;
 
             if (!isCaseSpinning) {
-                renderReelTrack(cfg.items, null, 0, false);
+                renderReelTrack(items, null, 0, false);
             }
 
             const btn = document.getElementById('caseDetailActionBtn');
@@ -2773,7 +2814,7 @@
 
             const grid = document.getElementById('caseCollectionsGrid');
             grid.innerHTML = '';
-            cfg.items.forEach(item => {
+            items.forEach(item => {
                 const card = document.createElement('div');
                 card.className = 'collection-nft-card';
                 if (!isCaseSpinning && lastWonUid && lastWonUid === item.uid) {
@@ -2810,6 +2851,8 @@
         function handleCaseDetailAction() {
             if (isCaseSpinning) return;
             const cfg = CASES_CONFIG[selectedCaseKey] || CASES_CONFIG.limited;
+            const items = getNormalizedCaseItems(selectedCaseKey);
+            if (items.length === 0) return;
 
             if (selectedCaseKey === 'free24') {
                 const last = parseInt(localStorage.getItem('luxy_free24') || '0', 10);
@@ -2832,7 +2875,7 @@
             lastWonUid = null;
             renderCaseDetailScreen();
 
-            const wonItem = cfg.items[Math.floor(Math.random() * cfg.items.length)];
+            const wonItem = items[Math.floor(Math.random() * items.length)];
             const resEl = document.getElementById('caseDetailResult');
             resEl.style.color = 'var(--muted)';
             resEl.innerText = 'Крутим рулетку...';
@@ -2845,7 +2888,7 @@
                 const easedOffset = progress * progress * 980;
                 const isFinal = step >= totalSteps;
 
-                renderReelTrack(cfg.items, isFinal ? wonItem : null, easedOffset, isFinal);
+                renderReelTrack(items, isFinal ? wonItem : null, easedOffset, isFinal);
 
                 if (isFinal) {
                     clearInterval(timer);
