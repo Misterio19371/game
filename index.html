@@ -1938,78 +1938,45 @@
         const myName = user ? user.first_name : "Ты (Игрок)";
         const myPhotoUrl = user?.photo_url || null;
 
-        // ================= СИНХРОНИЗАЦИЯ И ЗАЩИТА БАЛАНСА ОТ ОТКАТОВ =================
-        const BAL_UPDATED_AT_KEY = "luxy_bal_updated_at";
-        const BAL_SEEN_URL_TAG_KEY = "luxy_seen_url_tag";
-        const LOCAL_FRESH_WINDOW_MS = 25000;
+        // ================= СИНХРОНИЗАЦИЯ БАЛАНСА ЧЕРЕЗ PLAY / ?add= =================
+        const APPLIED_ADD_TAG_KEY = "luxy_applied_add_tag";
 
-        function getLocalUpdatedAt() {
-            const t = parseInt(localStorage.getItem(BAL_UPDATED_AT_KEY) || "0", 10);
-            return Number.isFinite(t) && t > 0 ? t : 0;
-        }
-
-        function markLocalBalanceUpdated() {
-            localStorage.setItem(BAL_UPDATED_AT_KEY, String(Date.now()));
-        }
-
-        function applyUrlBalanceParams(isInitialLoad = false) {
+        function applyUrlAddParams() {
             const params = new URLSearchParams(window.location.search);
             const startParamRaw = tg?.initDataUnsafe?.start_param || "";
 
             let addVal = params.get('add');
-            let balVal = params.get('bal');
-
             if (addVal === null && startParamRaw.startsWith('add_')) {
                 addVal = startParamRaw.slice(4);
-            }
-            if (balVal === null && startParamRaw.startsWith('bal_')) {
-                balVal = startParamRaw.slice(4);
             }
 
             let current = parseInt(localStorage.getItem('luxy_balance') || '0', 10);
             if (!Number.isFinite(current) || current < 0) current = 0;
 
-            const lastLocalUpdate = getLocalUpdatedAt();
-            const isRecentLocalChange = !isInitialLoad && (Date.now() - lastLocalUpdate < LOCAL_FRESH_WINDOW_MS);
-
-            let changed = false;
+            let addedNow = false;
 
             if (addVal !== null) {
                 const parsedAdd = parseInt(addVal, 10);
-                if (Number.isFinite(parsedAdd) && parsedAdd !== 0) {
-                    const urlTag = `add_${parsedAdd}_${window.location.search || startParamRaw}`;
-                    const alreadySeen = sessionStorage.getItem(BAL_SEEN_URL_TAG_KEY) === urlTag;
-                    if (!alreadySeen) {
+                if (Number.isFinite(parsedAdd) && parsedAdd > 0) {
+                    const addTag = `${parsedAdd}_${window.location.search || startParamRaw}`;
+                    if (sessionStorage.getItem(APPLIED_ADD_TAG_KEY) !== addTag) {
                         current = Math.max(0, current + parsedAdd);
-                        sessionStorage.setItem(BAL_SEEN_URL_TAG_KEY, urlTag);
-                        markLocalBalanceUpdated();
-                        changed = true;
+                        sessionStorage.setItem(APPLIED_ADD_TAG_KEY, addTag);
+                        localStorage.setItem('luxy_balance', String(current));
+                        addedNow = true;
                     }
                 }
-            } else if (balVal !== null) {
-                const parsedBal = parseInt(balVal, 10);
-                if (Number.isFinite(parsedBal) && parsedBal >= 0) {
-                    if (!isRecentLocalChange || parsedBal > current) {
-                        if (parsedBal !== current) {
-                            current = parsedBal;
-                            changed = true;
-                        }
-                    }
-                }
-            }
-
-            if (changed) {
-                localStorage.setItem('luxy_balance', String(current));
                 if (window.location.search) {
                     window.history.replaceState({}, document.title, window.location.pathname);
                 }
             }
 
-            return current;
+            return { current, addedNow };
         }
 
-        let balance = applyUrlBalanceParams(true);
-        let lastSyncedBalance = balance;
+        const initialAddState = applyUrlAddParams();
+        let balance = initialAddState.current;
+        let lastSyncedBalance = null;
 
         function syncBalanceToBot(force = false) {
             if (!tg || typeof tg.sendData !== 'function') return;
@@ -2022,7 +1989,7 @@
                 }));
                 lastSyncedBalance = balance;
             } catch (_) {
-                // sendData срабатывает при открытии через кнопку меню бота
+                // sendData срабатывает при открытии через кнопку меню Play
             }
         }
 
@@ -2236,24 +2203,23 @@
             return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
         }
 
-        function updateBalance(val, markLocal = true) {
+        function updateBalance(val, shouldSync = true) {
             balance = Math.max(0, Math.round(Number(val) || 0));
             localStorage.setItem('luxy_balance', String(balance));
-            if (markLocal) {
-                markLocalBalanceUpdated();
+            if (shouldSync) {
                 syncBalanceToBot();
             }
             const disp = document.getElementById('balanceDisplay');
             if (disp) disp.innerText = String(balance);
             if (isCaseSystemReady && typeof renderCaseDetailScreen === 'function') renderCaseDetailScreen();
         }
-        updateBalance(balance, false);
+        updateBalance(balance, initialAddState.addedNow);
 
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') {
-                const updated = applyUrlBalanceParams(false);
-                if (updated !== balance) {
-                    updateBalance(updated, false);
+                const res = applyUrlAddParams();
+                if (res.current !== balance || res.addedNow) {
+                    updateBalance(res.current, res.addedNow);
                 }
             } else {
                 localStorage.setItem('luxy_balance', String(balance));
@@ -2262,9 +2228,9 @@
         });
 
         window.addEventListener('focus', () => {
-            const updated = applyUrlBalanceParams(false);
-            if (updated !== balance) {
-                updateBalance(updated, false);
+            const res = applyUrlAddParams();
+            if (res.current !== balance || res.addedNow) {
+                updateBalance(res.current, res.addedNow);
             }
         });
 
