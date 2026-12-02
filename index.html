@@ -973,7 +973,7 @@
             display: flex;
             gap: 8px;
             will-change: transform;
-            transition: transform 0.08s linear;
+            transition: transform 0.065s linear;
         }
         .reel-tile {
             flex: 0 0 74px;
@@ -1304,7 +1304,7 @@
             </div>
             <div>
                 <div class="banner-title">КЕЙСЫ И БОКСЫ</div>
-                <div class="banner-sub">Выигрыш до 200 звёзд</div>
+                <div class="banner-sub">Выигрыш до 700 звёзд</div>
             </div>
             <svg class="banner-art" viewBox="0 0 120 120" fill="none">
                 <defs>
@@ -1726,7 +1726,6 @@
             return String(rawCode || "").trim().toUpperCase();
         }
 
-        // Удобные функции базы промокодов (можно вызывать из кода или DevTools консоли)
         function registerPromoCode(code, options = {}) {
             const norm = normalizePromoCode(code);
             if (!norm) return null;
@@ -1753,7 +1752,7 @@
         let activeFreePromoCode = null;
         let promoStatusMessage = { text: "FREE Кейс открывается исключительно по промокоду.", type: "" };
 
-        // ================= ЕДИНЫЙ КОНФИГ 4 КЕЙСОВ (Free24, Free, Farm, Winter) =================
+        // ================= ЕДИНЫЙ КОНФИГ 4 КЕЙСОВ (Free24 = 13 наград, Free = 10 наград) =================
         const CASE_SETTINGS = {
             free24: {
                 topLabel: "FREE24",
@@ -1763,11 +1762,19 @@
                 badge: "FREE • 24H",
                 caseChance: 25,
                 items: [
-                    { uid: "f24_1", img: "nft1.png", artId: "tamagotchi", name: "Star", reward: 1, chance: 80, tileBg: "bg-purple", frameClass: "frame-purple" },
-                    { uid: "f24_2", img: "nft2.png", artId: "frostMitts", name: "Stars", reward: 3, chance: 20, tileBg: "bg-gold", frameClass: "" },
-                    { uid: "f24_3", img: "nft3.png", artId: "winterPerfume", name: "Happy Brownie", reward: 200, chance: 0.1, tileBg: "bg-gold", frameClass: "frame-blue" },
-                    { uid: "f24_4", img: "nft4.png", artId: "snowWand", name: "Clover Pin", reward: 250, chance: 0.1, tileBg: "bg-gold", frameClass: "frame-blue" },
-                    { uid: "f24_5", img: "nft5.png", artId: "berryCupcake", name: "Cupid Charm", reward: 700, chance: 0.1, tileBg: "bg-gold", frameClass: "frame-emerald" }
+                    { uid: "f24_1", img: "nft1.png", artId: "tamagotchi", name: "Star", reward: 1, chance: 22, tileBg: "bg-purple", frameClass: "frame-purple" },
+                    { uid: "f24_2", img: "nft2.png", artId: "frostMitts", name: "Stars", reward: 3, chance: 18, tileBg: "bg-gold", frameClass: "" },
+                    { uid: "f24_3", img: "nft6.png", artId: "giftBox", name: "Gift Box", reward: 5, chance: 15, tileBg: "bg-emerald", frameClass: "frame-emerald" },
+                    { uid: "f24_4", img: "nft5.png", artId: "berryCupcake", name: "Cupcake", reward: 8, chance: 12, tileBg: "bg-blue", frameClass: "frame-blue" },
+                    { uid: "f24_5", img: "nft10.png", artId: "neonGem", name: "Neon Shard", reward: 12, chance: 10, tileBg: "bg-purple", frameClass: "frame-purple" },
+                    { uid: "f24_6", img: "nft9.png", artId: "starCrown", name: "Star Crest", reward: 18, chance: 7, tileBg: "bg-gold", frameClass: "" },
+                    { uid: "f24_7", img: "nft11.png", artId: "cyberFox", name: "Cyber Fox", reward: 25, chance: 5, tileBg: "bg-blue", frameClass: "frame-blue" },
+                    { uid: "f24_8", img: "nft8.png", artId: "mightyArm", name: "Mighty Arm", reward: 40, chance: 3.5, tileBg: "bg-emerald", frameClass: "frame-emerald" },
+                    { uid: "f24_9", img: "nft7.png", artId: "resistanceDog", name: "Resistance Dog", reward: 65, chance: 2.5, tileBg: "bg-gold", frameClass: "" },
+                    { uid: "f24_10", img: "nft12.png", artId: "iceDragon", name: "Ice Dragon", reward: 110, chance: 1.5, tileBg: "bg-blue", frameClass: "frame-blue" },
+                    { uid: "f24_11", img: "nft3.png", artId: "winterPerfume", name: "Happy Brownie", reward: 200, chance: 0.7, tileBg: "bg-gold", frameClass: "frame-blue" },
+                    { uid: "f24_12", img: "nft4.png", artId: "snowWand", name: "Clover Pin", reward: 250, chance: 0.5, tileBg: "bg-gold", frameClass: "frame-blue" },
+                    { uid: "f24_13", img: "nft5.png", artId: "berryCupcake", name: "Cupid Charm", reward: 700, chance: 0.3, tileBg: "bg-gold", frameClass: "frame-emerald" }
                 ]
             },
             free: {
@@ -1779,11 +1786,16 @@
                 requiresPromo: true,
                 caseChance: 30,
                 items: [
-                    { uid: "fr_1", img: "nft6.png", artId: "giftBox", name: "Mystery Box", reward: 1, chance: 36, tileBg: "bg-purple", frameClass: "frame-emerald" },
-                    { uid: "fr_2", img: "nft1.png", artId: "tamagotchi", name: "Pocket Pet", reward: 2, chance: 27, tileBg: "bg-blue", frameClass: "frame-purple" },
-                    { uid: "fr_3", img: "nft5.png", artId: "berryCupcake", name: "Berry Cake", reward: 4, chance: 18, tileBg: "bg-emerald", frameClass: "" },
+                    { uid: "fr_1", img: "nft6.png", artId: "giftBox", name: "Mystery Box", reward: 1, chance: 24, tileBg: "bg-purple", frameClass: "frame-emerald" },
+                    { uid: "fr_2", img: "nft1.png", artId: "tamagotchi", name: "Pocket Pet", reward: 2, chance: 20, tileBg: "bg-blue", frameClass: "frame-purple" },
+                    { uid: "fr_3", img: "nft5.png", artId: "berryCupcake", name: "Berry Cake", reward: 4, chance: 15, tileBg: "bg-emerald", frameClass: "" },
                     { uid: "fr_4", img: "nft10.png", artId: "neonGem", name: "Neon Shard", reward: 6, chance: 12, tileBg: "bg-purple", frameClass: "frame-purple" },
-                    { uid: "fr_5", img: "nft9.png", artId: "starCrown", name: "Star Crest", reward: 10, chance: 7, tileBg: "bg-gold", frameClass: "" }
+                    { uid: "fr_5", img: "nft2.png", artId: "frostMitts", name: "Frost Mitts", reward: 10, chance: 9, tileBg: "bg-blue", frameClass: "frame-blue" },
+                    { uid: "fr_6", img: "nft9.png", artId: "starCrown", name: "Star Crest", reward: 15, chance: 7, tileBg: "bg-gold", frameClass: "" },
+                    { uid: "fr_7", img: "nft11.png", artId: "cyberFox", name: "Cyber Fox", reward: 25, chance: 5, tileBg: "bg-blue", frameClass: "frame-blue" },
+                    { uid: "fr_8", img: "nft8.png", artId: "mightyArm", name: "Mighty Arm", reward: 40, chance: 4, tileBg: "bg-emerald", frameClass: "frame-emerald" },
+                    { uid: "fr_9", img: "nft7.png", artId: "resistanceDog", name: "Resistance Dog", reward: 70, chance: 2, tileBg: "bg-gold", frameClass: "" },
+                    { uid: "fr_10", img: "nft12.png", artId: "iceDragon", name: "Ice Dragon", reward: 120, chance: 1, tileBg: "bg-gold", frameClass: "frame-blue" }
                 ]
             },
             farm: {
@@ -2919,6 +2931,12 @@
         renderMinesGrid();
 
         // ================= КЕЙСЫ, ПРОМОКОДЫ И NFT-КОНТЕЙНЕРЫ =================
+        const REEL_TOTAL_SLOTS = 36;
+        const REEL_WIN_INDEX = 28;
+        const REEL_MAX_SHIFT_PX = 2050;
+        const REEL_TOTAL_STEPS = 36;
+        const REEL_STEP_MS = 70;
+
         function getCaseCoverSrc(caseKey) {
             return CASE_SETTINGS[caseKey]?.coverImg || `case_${caseKey}.png`;
         }
@@ -3062,17 +3080,15 @@
 
         function buildReelSequence(items, winningItem = null) {
             const seq = [];
-            const totalSlots = 22;
-            const winIndex = 15;
-            for (let i = 0; i < totalSlots; i++) {
-                if (winningItem && i === winIndex) {
+            for (let i = 0; i < REEL_TOTAL_SLOTS; i++) {
+                if (winningItem && i === REEL_WIN_INDEX) {
                     seq.push({ ...winningItem, isWinSlot: true });
                 } else {
                     const pick = pickWeightedItem(items);
                     seq.push({ ...pick, isWinSlot: false });
                 }
             }
-            return { seq, winIndex };
+            return { seq, winIndex: REEL_WIN_INDEX };
         }
 
         function renderReelTrack(items, winningItem = null, shiftOffsetPx = 0, highlightWin = false) {
@@ -3242,12 +3258,12 @@
             resEl.innerText = 'Крутим рулетку...';
 
             let step = 0;
-            const totalSteps = 18;
             const timer = setInterval(() => {
                 step++;
-                const progress = step / totalSteps;
-                const easedOffset = progress * progress * 980;
-                const isFinal = step >= totalSteps;
+                const progress = Math.min(1, step / REEL_TOTAL_STEPS);
+                const easedProgress = 1 - Math.pow(1 - progress, 2.2);
+                const easedOffset = easedProgress * REEL_MAX_SHIFT_PX;
+                const isFinal = step >= REEL_TOTAL_STEPS;
 
                 renderReelTrack(items, isFinal ? wonItem : null, easedOffset, isFinal);
 
@@ -3287,7 +3303,7 @@
                     renderCaseDetailScreen();
                     tg.HapticFeedback?.notificationOccurred('success');
                 }
-            }, 70);
+            }, REEL_STEP_MS);
         }
     </script>
 </body>
