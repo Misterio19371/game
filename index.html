@@ -1601,9 +1601,9 @@
         <div class="panel-box">
             <h3>Топ игроков</h3>
             <div style="text-align:left; margin-top:14px; display:flex; flex-direction:column; gap:12px; font-size:14px;">
-                <div style="display:flex; justify-content:space-between;"><span>1. Alex_Star</span><b style="color:var(--gold);">14 250 <span class="star-slot" data-size="14"></span></b></div>
-                <div style="display:flex; justify-content:space-between;"><span>2. CryptoKing</span><b style="color:var(--gold);">9 840 <span class="star-slot" data-size="14"></span></b></div>
-                <div style="display:flex; justify-content:space-between;"><span>3. Dima_Win</span><b style="color:var(--gold);">6 120 <span class="star-slot" data-size="14"></span></b></div>
+                <div style="display:flex; justify-content:space-between;"><span>1. Al**ar</span><b style="color:var(--gold);">14 250 <span class="star-slot" data-size="14"></span></b></div>
+                <div style="display:flex; justify-content:space-between;"><span>2. Cr*****ng</span><b style="color:var(--gold);">9 840 <span class="star-slot" data-size="14"></span></b></div>
+                <div style="display:flex; justify-content:space-between;"><span>3. Di***in</span><b style="color:var(--gold);">6 120 <span class="star-slot" data-size="14"></span></b></div>
             </div>
         </div>
     </div>
@@ -1676,6 +1676,83 @@
         const REEL_STEP_MS = 70;
 
         const SYNC_API_URL = "https://luxywin-sync.playegor897.workers.dev";
+
+        // ================= НАСТРОЙКА ПОДЪЁМА РАКЕТКИ И ШАНСОВ =================
+        // Ты можешь сам менять диапазоны [min, max], вес шанса (weight) и общий лимит (maxMultiplierCap).
+        // Чем больше weight у верхних ступеней и выше maxMultiplierCap — тем чаще и выше летит ракета.
+        const ROCKET_CLIMB_CONFIG = {
+            maxMultiplierCap: 50.00, // Максимально возможный множитель подъёма (можно поставить хоть 100.00)
+            tiers: [
+                { name: "low",   min: 1.05, max: 1.50, weight: 22 }, // Быстрые сливы / низкие X
+                { name: "mid",   min: 1.51, max: 3.00, weight: 36 }, // Стандартные полёты
+                { name: "high",  min: 3.01, max: 8.00, weight: 25 }, // Хороший подъём
+                { name: "ultra", min: 8.01, max: 20.00, weight: 12 }, // Высокий полёт
+                { name: "mega",  min: 20.01, max: 50.00, weight: 5 }  // Редкий мега-подъём
+            ]
+        };
+
+        // Позволяет в любой момент из консоли или кода поднять потолок и веса ступеней
+        function setRocketClimbSettings(customConfig = {}) {
+            if (typeof customConfig.maxMultiplierCap === "number" && customConfig.maxMultiplierCap > 1) {
+                ROCKET_CLIMB_CONFIG.maxMultiplierCap = customConfig.maxMultiplierCap;
+            }
+            if (Array.isArray(customConfig.tiers) && customConfig.tiers.length > 0) {
+                ROCKET_CLIMB_CONFIG.tiers = customConfig.tiers;
+            }
+            return ROCKET_CLIMB_CONFIG;
+        }
+
+        function rollCrashMultiplier() {
+            const cap = Math.max(1.1, Number(ROCKET_CLIMB_CONFIG.maxMultiplierCap) || 50);
+            const activeTiers = (ROCKET_CLIMB_CONFIG.tiers || [])
+                .map(t => ({
+                    min: Math.max(1.01, Number(t.min) || 1.01),
+                    max: Math.min(cap, Math.max(1.02, Number(t.max) || 2.0)),
+                    weight: Math.max(0, Number(t.weight) || 0)
+                }))
+                .filter(t => t.weight > 0 && t.max >= t.min);
+
+            if (activeTiers.length === 0) {
+                return +(1.1 + Math.random() * Math.min(5, cap - 1.1)).toFixed(2);
+            }
+
+            const totalWeight = activeTiers.reduce((acc, t) => acc + t.weight, 0);
+            let roll = Math.random() * totalWeight;
+            let chosen = activeTiers[activeTiers.length - 1];
+
+            for (const tier of activeTiers) {
+                roll -= tier.weight;
+                if (roll <= 0) {
+                    chosen = tier;
+                    break;
+                }
+            }
+
+            // Лёгкий скос внутрь диапазона, чтобы значения распределялись естественно
+            const frac = Math.pow(Math.random(), 1.15);
+            const val = chosen.min + (chosen.max - chosen.min) * frac;
+            return +Math.min(cap, Math.max(1.02, val)).toFixed(2);
+        }
+
+        // ================= МАСКИРОВАНИЕ НИКОВ (Ta**s, Ali***ro) =================
+        function maskNickname(rawNick) {
+            const str = String(rawNick || "Player").trim();
+            if (!str) return "Pl**er";
+            if (str.length <= 2) {
+                return str[0] + "*";
+            }
+            if (str.length === 3) {
+                return `${str[0]}*${str[2]}`;
+            }
+            if (str.length <= 5) {
+                const starsCount = str.length - 2;
+                return `${str.slice(0, 1)}${"*".repeat(starsCount)}${str.slice(-1)}`;
+            }
+            const prefixLen = 2;
+            const suffixLen = 2;
+            const starsLen = Math.max(2, str.length - prefixLen - suffixLen);
+            return `${str.slice(0, prefixLen)}${"*".repeat(starsLen)}${str.slice(-suffixLen)}`;
+        }
 
         let isCustomStarLoaded = false;
         let isRocketReady = false;
@@ -2502,8 +2579,8 @@
             el.innerHTML = rocketHistoryList.map(val => {
                 let cls = 'mid';
                 if (val < 1.5) cls = 'low';
-                else if (val >= 4.0) cls = 'mega';
-                else if (val >= 2.0) cls = 'high';
+                else if (val >= 8.0) cls = 'mega';
+                else if (val >= 2.5) cls = 'high';
                 return `<div class="hist-pill ${cls}">${val.toFixed(2)}x</div>`;
             }).join('');
         }
@@ -2609,10 +2686,12 @@
         }
 
         function createGeneratedBot(idx, alreadyFlyingMult = null) {
-            const nick = generateRandomNickname(usedNicksInRound);
+            const rawNick = generateRandomNickname(usedNicksInRound);
+            const displayNick = maskNickname(rawNick);
             let status = 'playing';
             let cashMult = null;
-            const targetMult = +(1.15 + Math.pow(Math.random(), 1.35) * 4.2).toFixed(2);
+            const maxBotTarget = Math.max(2.2, Math.min(ROCKET_CLIMB_CONFIG.maxMultiplierCap, 12));
+            const targetMult = +(1.15 + Math.pow(Math.random(), 1.35) * (maxBotTarget - 1.15)).toFixed(2);
 
             if (alreadyFlyingMult !== null && targetMult <= alreadyFlyingMult) {
                 status = 'cashed';
@@ -2621,8 +2700,9 @@
 
             return {
                 id: `bot_${Date.now()}_${idx}_${Math.random()}`,
-                name: nick,
-                avatarUrl: generateRandomAvatarUri(nick),
+                name: displayNick,
+                rawName: rawNick,
+                avatarUrl: generateRandomAvatarUri(rawNick),
                 stake: pickRealisticStake(),
                 targetMult,
                 status,
@@ -2653,7 +2733,7 @@
             if (myActiveBet) {
                 allEntries.push({
                     id: 'me',
-                    name: myName,
+                    name: maskNickname(myName),
                     avatarUrl: myPhotoUrl || generateRandomAvatarUri(myName),
                     stake: myActiveBet.stake,
                     status: myActiveBet.status,
@@ -2826,15 +2906,15 @@
             gamePhase = 'flying';
             waitTimeLeft = 0;
             rMult = initialMult;
-            rCrash = Math.random() < 0.16
-                ? +(1.08 + Math.random() * 0.25).toFixed(2)
-                : +Math.min(18, Math.max(initialMult + 0.45, 0.96 / (1 - Math.random()))).toFixed(2);
+
+            const rolledCrash = rollCrashMultiplier();
+            rCrash = Math.max(+(initialMult + 0.35).toFixed(2), rolledCrash);
 
             if (!existingBotsSeeded) {
                 seedInitialBots(initialMult > 1.01 ? initialMult : null);
             }
 
-            flightProgress = Math.min(0.85, (rMult - 1) / 3.5);
+            flightProgress = Math.min(0.85, Math.log10(Math.max(1.01, rMult)) / 1.4);
             document.getElementById('rocketMult').style.color = '#fff';
             document.getElementById('rocketMult').innerText = `${rMult.toFixed(2)}x`;
             renderPlayerBets();
@@ -2855,7 +2935,7 @@
                 seedInitialBots(null);
             }
 
-            flightProgress = Math.min(0.85, Math.max(0.25, (rCrash - 1) / 3.5));
+            flightProgress = Math.min(0.85, Math.max(0.25, Math.log10(Math.max(1.1, rCrash)) / 1.4));
             lastCrashPt = getCurvePoint(flightProgress);
             shipEl.style.opacity = '0';
             spawnExplosion(lastCrashPt.x + 12, lastCrashPt.y - 24);
@@ -2895,7 +2975,9 @@
                     startFlyingPhase(1.00, true);
                 }
             } else if (gamePhase === 'flying') {
-                rMult += 0.018 + rMult * 0.011;
+                // Скорость роста плавно масштабируется с текущим X, чтобы подъём до 20x–50x оставался динамичным
+                const stepScale = 0.018 + rMult * 0.014 + Math.pow(Math.max(0, rMult - 5), 0.7) * 0.004;
+                rMult = Math.min(ROCKET_CLIMB_CONFIG.maxMultiplierCap, rMult + stepScale);
 
                 let changed = false;
                 roundPlayers.forEach(p => {
@@ -2919,10 +3001,10 @@
         (function initLiveRocketOnEntry() {
             setRandomRocketArt(shipEl);
             if (Math.random() < 0.55) {
-                const startM = +(1.18 + Math.random() * 1.15).toFixed(2);
+                const startM = +(1.18 + Math.random() * 1.4).toFixed(2);
                 startFlyingPhase(startM, false);
             } else {
-                const finishedX = +(1.25 + Math.random() * 2.85).toFixed(2);
+                const finishedX = rollCrashMultiplier();
                 triggerCrashPhase(finishedX, true);
             }
         })();
@@ -2944,7 +3026,9 @@
             });
 
             if (gamePhase === 'flying' || gamePhase === 'crashed') {
-                const targetT = gamePhase === 'flying' ? Math.min(1, (rMult - 1) / 3.5) : flightProgress;
+                const targetT = gamePhase === 'flying'
+                    ? Math.min(1, Math.log10(Math.max(1.01, rMult)) / 1.4)
+                    : flightProgress;
                 flightProgress += (targetT - flightProgress) * 0.14;
 
                 const startPt = getCurvePoint(0);
