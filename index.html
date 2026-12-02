@@ -19,7 +19,7 @@
             --win: #10b981;
             --lose: #ef4444;
         }
-        * {
+        *, *::before, *::after {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
@@ -975,6 +975,7 @@
             gap: 12px;
         }
         .collection-nft-card {
+            position: relative;
             background: #23242b;
             border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 18px;
@@ -1005,20 +1006,24 @@
         .collection-art-frame.frame-blue { border-color: #3b82f6; }
         .collection-art-frame.frame-purple { border-color: #a855f7; }
         .collection-art-frame.frame-emerald { border-color: #10b981; }
-        .collection-art-frame img, .collection-art-frame svg {
+
+        /* Только картинка самого NFT-предмета получает стили рамки, а не иконки звёзд в бейджах */
+        .collection-art-frame > span > img,
+        .collection-art-frame > span > svg {
             width: 100%;
             height: 100%;
             object-fit: contain;
             border-radius: 10px;
             filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55));
         }
+
         .collection-price-pill {
             position: absolute;
-            top: 8px;
-            right: 8px;
-            background: rgba(15, 16, 22, 0.82);
+            top: 16px;
+            right: 16px;
+            background: rgba(15, 16, 22, 0.88);
             backdrop-filter: blur(4px);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.14);
             color: #ffffff;
             font-size: 11px;
             font-weight: 800;
@@ -1027,8 +1032,17 @@
             display: inline-flex;
             align-items: center;
             gap: 4px;
-            z-index: 2;
+            z-index: 4;
+            pointer-events: none;
         }
+        .collection-price-pill .tg-star-ico {
+            width: 12px !important;
+            height: 12px !important;
+            border-radius: 0 !important;
+            filter: none !important;
+            flex-shrink: 0;
+        }
+
         .collection-item-name {
             margin-top: 10px;
             font-size: 13px;
@@ -1713,18 +1727,6 @@
             return items[items.length - 1];
         }
 
-        function pickWeightedCaseKey() {
-            const keys = Object.keys(CASE_SETTINGS);
-            const weights = keys.map(k => Math.max(0.01, Number(CASE_SETTINGS[k]?.caseChance ?? 25) || 25));
-            const total = weights.reduce((acc, w) => acc + w, 0);
-            let roll = Math.random() * total;
-            for (let i = 0; i < keys.length; i++) {
-                roll -= weights[i];
-                if (roll <= 0) return keys[i];
-            }
-            return keys[keys.length - 1];
-        }
-
         const tg = window.Telegram?.WebApp || {
             ready() {},
             expand() {},
@@ -1743,28 +1745,50 @@
         const myPhotoUrl = user?.photo_url || null;
 
         // ================= СИНХРОНИЗАЦИЯ И СОХРАНЕНИЕ БАЛАНСА =================
-        const urlParams = new URLSearchParams(window.location.search);
-        const paramAdd = urlParams.get('add');
-        const paramBal = urlParams.get('bal');
+        function applyUrlBalanceParams() {
+            const params = new URLSearchParams(window.location.search);
+            const startParamRaw = tg?.initDataUnsafe?.start_param || "";
 
-        const savedBalance = parseInt(localStorage.getItem('luxy_balance') || '0', 10);
-        let balance = Number.isFinite(savedBalance) ? Math.max(0, savedBalance) : 0;
+            let addVal = params.get('add');
+            let balVal = params.get('bal');
 
-        if (paramAdd !== null) {
-            const addVal = parseInt(paramAdd, 10) || 0;
-            balance = Math.max(0, balance + addVal);
-            localStorage.setItem('luxy_balance', String(balance));
-            window.history.replaceState({}, document.title, window.location.pathname);
-        } else if (paramBal !== null) {
-            const serverBal = parseInt(paramBal, 10);
-            if (Number.isFinite(serverBal) && serverBal >= 0) {
-                // Не даём старому значению из ссылки затереть больший набитый в игре баланс
-                balance = balance > 0 ? Math.max(balance, serverBal) : serverBal;
-                localStorage.setItem('luxy_balance', String(balance));
+            if (addVal === null && startParamRaw.startsWith('add_')) {
+                addVal = startParamRaw.slice(4);
             }
-            window.history.replaceState({}, document.title, window.location.pathname);
+            if (balVal === null && startParamRaw.startsWith('bal_')) {
+                balVal = startParamRaw.slice(4);
+            }
+
+            let current = parseInt(localStorage.getItem('luxy_balance') || '0', 10);
+            if (!Number.isFinite(current) || current < 0) current = 0;
+
+            let changed = false;
+
+            if (addVal !== null) {
+                const parsedAdd = parseInt(addVal, 10);
+                if (Number.isFinite(parsedAdd) && parsedAdd !== 0) {
+                    current = Math.max(0, current + parsedAdd);
+                    changed = true;
+                }
+            } else if (balVal !== null) {
+                const parsedBal = parseInt(balVal, 10);
+                if (Number.isFinite(parsedBal) && parsedBal >= 0) {
+                    current = parsedBal;
+                    changed = true;
+                }
+            }
+
+            if (changed) {
+                localStorage.setItem('luxy_balance', String(current));
+                if (window.location.search) {
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                }
+            }
+
+            return current;
         }
 
+        let balance = applyUrlBalanceParams();
         let lastSyncedBalance = balance;
 
         function syncBalanceToBot(force = false) {
@@ -2005,11 +2029,24 @@
         updateBalance(balance);
 
         document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'hidden') {
+            if (document.visibilityState === 'visible') {
+                const updated = applyUrlBalanceParams();
+                if (updated !== balance) {
+                    updateBalance(updated);
+                }
+            } else {
                 localStorage.setItem('luxy_balance', String(balance));
                 syncBalanceToBot();
             }
         });
+
+        window.addEventListener('focus', () => {
+            const updated = applyUrlBalanceParams();
+            if (updated !== balance) {
+                updateBalance(updated);
+            }
+        });
+
         window.addEventListener('pagehide', () => {
             localStorage.setItem('luxy_balance', String(balance));
             syncBalanceToBot();
@@ -2855,19 +2892,19 @@
                     card.classList.add('highlighted-win');
                 }
 
-                const frame = document.createElement('div');
-                frame.className = `collection-art-frame ${item.frameClass || ''}`;
-                frame.appendChild(createItemArtNode(item, item.name));
-
                 const pill = document.createElement('div');
                 pill.className = 'collection-price-pill';
                 pill.innerHTML = `${item.reward} ${starHtml(12)}`;
-                frame.appendChild(pill);
+
+                const frame = document.createElement('div');
+                frame.className = `collection-art-frame ${item.frameClass || ''}`;
+                frame.appendChild(createItemArtNode(item, item.name));
 
                 const title = document.createElement('div');
                 title.className = 'collection-item-name';
                 title.innerText = item.name;
 
+                card.appendChild(pill);
                 card.appendChild(frame);
                 card.appendChild(title);
                 grid.appendChild(card);
