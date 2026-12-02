@@ -158,7 +158,7 @@
         /* --- БАННЕРЫ НА ГЛАВНОЙ --- */
         .banner {
             position: relative;
-            height: 108px;
+            height: 112px;
             border-radius: 20px;
             padding: 15px 16px;
             margin-bottom: 12px;
@@ -173,7 +173,7 @@
         .banner:active { transform: scale(0.98); }
 
         .banner-rocket {
-            background: radial-gradient(circle at 85% 30%, #60a5fa 0%, #2563eb 55%, #1e3a8a 100%);
+            background: linear-gradient(125deg, #4f8ef7 0%, #2563eb 58%, #1d4ed8 100%);
         }
         .banner-cases {
             background: radial-gradient(circle at 85% 30%, #fbbf24 0%, #d97706 55%, #78350f 100%);
@@ -182,6 +182,21 @@
             background: radial-gradient(circle at 85% 30%, #a855f7 0%, #6d28d9 55%, #3b0764 100%);
         }
 
+        .badge-hit-light {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(255, 255, 255, 0.92);
+            color: #111827;
+            font-size: 11px;
+            font-weight: 900;
+            padding: 4px 10px;
+            border-radius: 9px;
+            width: fit-content;
+            text-transform: uppercase;
+            z-index: 3;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
         .badge-pill {
             display: inline-flex;
             align-items: center;
@@ -198,20 +213,76 @@
             z-index: 2;
             border: 1px solid rgba(255,255,255,0.12);
         }
+        .banner-title-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 3;
+        }
         .banner-title {
-            font-size: 18px;
+            font-size: 19px;
             font-weight: 900;
             letter-spacing: 0.4px;
             text-transform: uppercase;
-            z-index: 2;
-            text-shadow: 0 2px 10px rgba(0,0,0,0.4);
+            z-index: 3;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.35);
         }
         .banner-sub {
             font-size: 11px;
-            color: rgba(255,255,255,0.85);
+            color: rgba(255,255,255,0.88);
             font-weight: 500;
-            z-index: 2;
+            z-index: 3;
         }
+
+        /* Плавные анимации ракетки и множителей на лицевом баннере */
+        .banner-rocket-wrap {
+            position: absolute;
+            right: 8px;
+            bottom: 4px;
+            width: 106px;
+            height: 106px;
+            z-index: 3;
+            pointer-events: none;
+            animation: rocketFloat 2.8s ease-in-out infinite;
+            filter: drop-shadow(0 8px 16px rgba(15, 23, 42, 0.45));
+        }
+        .banner-rocket-wrap img,
+        .banner-rocket-wrap svg {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        @keyframes rocketFloat {
+            0%, 100% { transform: translate(0px, 2px) rotate(-2deg); }
+            50% { transform: translate(4px, -5px) rotate(3deg); }
+        }
+
+        .deco-mult {
+            position: absolute;
+            background: rgba(16, 185, 129, 0.94);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 900;
+            padding: 3px 7px;
+            border-radius: 7px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.28);
+            z-index: 2;
+            pointer-events: none;
+        }
+        .deco-m1 { top: 13px; right: 112px; animation: badgeBob1 3.1s ease-in-out infinite; }
+        .deco-m2 { top: 54px; right: 118px; animation: badgeBob2 2.7s ease-in-out infinite; }
+        .deco-m3 { top: 28px; right: 6px; animation: badgeBob2 3.4s ease-in-out infinite; }
+        .deco-m4 { bottom: 12px; right: 86px; animation: badgeBob1 2.9s ease-in-out infinite; }
+
+        @keyframes badgeBob1 {
+            0%, 100% { transform: translateY(0px) rotate(-7deg); }
+            50% { transform: translateY(-3px) rotate(-4deg); }
+        }
+        @keyframes badgeBob2 {
+            0%, 100% { transform: translateY(0px) rotate(6deg); }
+            50% { transform: translateY(3px) rotate(9deg); }
+        }
+
         .banner-art {
             position: absolute;
             right: 10px;
@@ -221,17 +292,6 @@
             object-fit: contain;
             pointer-events: none;
             filter: drop-shadow(0 8px 16px rgba(0,0,0,0.45));
-        }
-        .deco-mult {
-            position: absolute;
-            background: rgba(16, 185, 129, 0.92);
-            color: #fff;
-            font-size: 10px;
-            font-weight: 900;
-            padding: 3px 7px;
-            border-radius: 7px;
-            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
-            z-index: 2;
         }
 
         /* --- КАРТОЧКИ FREE24 / BONUS --- */
@@ -1094,18 +1154,26 @@
             <div class="live-track" id="liveTrack"></div>
         </div>
 
+        <!-- ОБНОВЛЁННЫЙ БАННЕР РАКЕТКИ: ХИТ + АНИМАЦИЯ + БЕЗ ТЕКУЩЕГО X И ТАЙМЕРА -->
         <div class="banner banner-rocket" onclick="openScreen('rocket')">
-            <div class="badge-pill">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="#f97316"><path d="M13.5 2C13.5 2 19 6.5 19 13C19 17.4 15.6 21 11.5 21C7.4 21 4 17.4 4 13C4 10.2 5.5 7.7 7.5 6C7.5 6 7 9.5 9.5 10.5C9.5 10.5 8.5 5 13.5 2Z"/></svg>
-                LIVE • <span id="homeRocketMult">1.00x</span>
-            </div>
+            <div class="badge-hit-light">🔥 ХИТ</div>
             <div>
-                <div class="banner-title">РАКЕТКА</div>
+                <div class="banner-title-row">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                        <path d="M14 4C18 4 20 6 20 10C20 14 15 17 12 18L6 12C7 9 10 4 14 4Z" fill="#ffffff"/>
+                        <path d="M6 12L3 15L5 19L9 21L12 18" fill="#fde047"/>
+                    </svg>
+                    <div class="banner-title">РАКЕТКА</div>
+                </div>
                 <div class="banner-sub">Успей забрать до взрыва</div>
             </div>
-            <div class="deco-mult" style="top: 14px; right: 112px; transform: rotate(-8deg);">x6.41</div>
-            <div class="deco-mult" style="bottom: 18px; right: 118px; transform: rotate(6deg);">x3.44</div>
-            <img class="banner-art" id="bannerRocketImg" src="r1.png" alt="rocket">
+
+            <div class="deco-mult deco-m1">x6.19</div>
+            <div class="deco-mult deco-m2">x2.89</div>
+            <div class="deco-mult deco-m3">x4.18</div>
+            <div class="deco-mult deco-m4">x1.90</div>
+
+            <div class="banner-rocket-wrap" id="bannerRocketWrap"></div>
         </div>
 
         <div class="banner banner-cases" onclick="openScreen('cases')">
@@ -1319,7 +1387,7 @@
         </div>
     </div>
 
-    <!-- ================= ЭКРАН 5: ОТДЕЛЬНОЕ МЕНЮ КЕЙСА КАК НА РЕФЕРЕНСЕ ================= -->
+    <!-- ================= ЭКРАН 5: ОТДЕЛЬНОЕ МЕНЮ КЕЙСА ================= -->
     <div id="screen-case-detail" class="screen">
         <div class="back-bar">
             <div class="back-left">
@@ -1441,7 +1509,7 @@
     </div>
 
     <script>
-        // ================= КОНСТАНТЫ И БАЛАНС (ОБЪЯВЛЯЕМ ДО ВЫЗОВОВ ФУНКЦИЙ) =================
+        // ================= КОНСТАНТЫ И БАЛАНС =================
         const STAR_IMAGE_FILE = "star.png";
         const CASE_IMAGES = {
             free24: "case_free24.png",
@@ -1553,7 +1621,6 @@
         const myName = user ? user.first_name : "Ты (Игрок)";
         const myPhotoUrl = user?.photo_url || null;
 
-        // Баланс объявляем раньше всех функций, которые его читают
         const urlParams = new URLSearchParams(window.location.search);
         const paramAdd = urlParams.get('add');
         const paramBal = urlParams.get('bal');
@@ -1641,7 +1708,7 @@
         };
         starProbe.src = STAR_IMAGE_FILE;
 
-        // ================= ПУЛ РАКЕТ =================
+        // ================= ПУЛ РАКЕТ И АНИМИРОВАННЫЙ БАННЕР =================
         function buildColoredRocketSvg(bodyColor, noseColor, finColor, windowColor) {
             return `<svg viewBox="0 0 120 120" fill="none">
                 <path d="M24 96C16 90 22 76 32 72L48 88C44 98 30 104 24 96Z" fill="#f59e0b"/>
@@ -1679,14 +1746,18 @@
             containerEl.appendChild(img);
         }
 
-        const bannerImg = document.getElementById('bannerRocketImg');
-        bannerImg.src = ROCKETS[Math.floor(Math.random() * ROCKETS.length)];
-        bannerImg.onerror = function() {
-            const wrapper = document.createElement('div');
-            wrapper.className = 'banner-art';
-            wrapper.innerHTML = getRandomSvgRocket();
-            this.replaceWith(wrapper);
-        };
+        // Инициализация анимированной ракетки на лицевом баннере
+        (function initBannerRocket() {
+            const wrap = document.getElementById('bannerRocketWrap');
+            if (!wrap) return;
+            const file = ROCKETS[Math.floor(Math.random() * ROCKETS.length)];
+            const img = document.createElement('img');
+            img.src = file;
+            img.alt = "rocket";
+            img.onerror = () => { wrap.innerHTML = getRandomSvgRocket(); };
+            wrap.innerHTML = '';
+            wrap.appendChild(img);
+        })();
 
         const SVG_DIAMOND = `<svg viewBox="0 0 24 24" fill="#38bdf8"><polygon points="12,2 21,9 12,22 3,9"/></svg>`;
         const SVG_CROWN = `<svg viewBox="0 0 24 24" fill="#a855f7"><path d="M3 18L5 7L12 12L19 7L21 18H3Z"/></svg>`;
@@ -2142,7 +2213,6 @@
             document.getElementById('rocketMult').style.color = '#fff';
             document.getElementById('rocketMult').innerText = '1.00x';
             document.getElementById('rocketStatus').innerText = `До начала раунда: ${waitTimeLeft.toFixed(1)} сек (можно сделать ставку)`;
-            document.getElementById('homeRocketMult').innerText = `Старт ${waitTimeLeft.toFixed(0)}с`;
             renderPlayerBets();
             updateRocketButtonUI();
         }
@@ -2167,7 +2237,6 @@
             document.getElementById('rocketMult').style.color = '#fff';
             document.getElementById('rocketMult').innerText = `${rMult.toFixed(2)}x`;
             document.getElementById('rocketStatus').innerText = 'Раунд начался — ставки на этот полёт закрыты';
-            document.getElementById('homeRocketMult').innerText = `${rMult.toFixed(2)}x`;
             renderPlayerBets();
             updateRocketButtonUI();
         }
@@ -2197,7 +2266,6 @@
 
             document.getElementById('rocketMult').innerText = `${rCrash.toFixed(2)}x`;
             document.getElementById('rocketMult').style.color = 'var(--lose)';
-            document.getElementById('homeRocketMult').innerText = `💥 ${rCrash.toFixed(2)}x`;
             document.getElementById('rocketStatus').innerText = '💥 Раунд завершён! Скоро новый отсчёт 10 сек';
 
             if (myActiveBet && myActiveBet.status === 'playing') {
@@ -2223,7 +2291,6 @@
                 if (Math.random() < 0.18) addRandomBotDuringWait();
 
                 document.getElementById('rocketStatus').innerText = `До начала раунда: ${waitTimeLeft.toFixed(1)} сек (можно сделать ставку)`;
-                document.getElementById('homeRocketMult').innerText = `Старт ${Math.ceil(waitTimeLeft)}с`;
                 updateRocketButtonUI();
 
                 if (waitTimeLeft <= 0) {
@@ -2231,7 +2298,6 @@
                 }
             } else if (gamePhase === 'flying') {
                 rMult += 0.018 + rMult * 0.011;
-                document.getElementById('homeRocketMult').innerText = `${rMult.toFixed(2)}x`;
 
                 let changed = false;
                 roundPlayers.forEach(p => {
