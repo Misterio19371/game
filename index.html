@@ -224,6 +224,149 @@
             background: radial-gradient(circle at 85% 30%, #f59e0b 0%, #b45309 55%, #451a03 100%);
         }
 
+        /* --- PLAY HUB БАННЕР (КАК НА 2 ИЗОБРАЖЕНИИ) --- */
+        .banner-playhub {
+            background: linear-gradient(125deg, #4c1d95 0%, #6d28d9 52%, #7c3aed 100%);
+            border: 1px solid rgba(196, 181, 253, 0.25);
+        }
+        .banner-playhub::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1.5px, transparent 1.5px);
+            background-size: 22px 22px;
+            opacity: 0.55;
+            pointer-events: none;
+        }
+        .badge-new-white {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #ffffff;
+            color: #059669;
+            font-size: 11px;
+            font-weight: 900;
+            padding: 5px 12px;
+            border-radius: 10px;
+            width: fit-content;
+            text-transform: uppercase;
+            z-index: 4;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+        .playhub-cards-fan {
+            position: absolute;
+            right: -6px;
+            top: 4px;
+            bottom: -10px;
+            width: 192px;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .ph-mini-card {
+            position: absolute;
+            width: 72px;
+            height: 106px;
+            border-radius: 15px;
+            padding: 7px 6px 8px 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: -6px 8px 18px rgba(0, 0, 0, 0.48);
+            border: 1.5px solid rgba(255, 255, 255, 0.35);
+            overflow: hidden;
+        }
+        .ph-mini-card span {
+            font-size: 11px;
+            font-weight: 900;
+            color: #ffffff;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+            letter-spacing: 0.2px;
+        }
+        .ph-card-green {
+            right: 112px;
+            top: 4px;
+            transform: rotate(-7deg);
+            background: linear-gradient(155deg, #22c55e 0%, #15803d 100%);
+            z-index: 1;
+        }
+        .ph-card-purple {
+            right: 58px;
+            top: 2px;
+            transform: rotate(-2deg);
+            background: linear-gradient(155deg, #a855f7 0%, #6b21a8 100%);
+            z-index: 2;
+        }
+        .ph-card-blue {
+            right: 4px;
+            top: 6px;
+            transform: rotate(7deg);
+            background: linear-gradient(155deg, #38bdf8 0%, #1d4ed8 100%);
+            z-index: 3;
+        }
+
+        /* --- КАРТОЧКИ ИГР ВНУТРИ PLAY HUB --- */
+        .playhub-games-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .playhub-game-card {
+            position: relative;
+            border-radius: 22px;
+            padding: 14px 12px;
+            min-height: 172px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            text-align: center;
+            cursor: pointer;
+            border: 1.5px solid rgba(255, 255, 255, 0.14);
+            overflow: hidden;
+            transition: transform 0.12s ease;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+        .playhub-game-card:active { transform: scale(0.97); }
+        .playhub-game-card.card-mines {
+            background: radial-gradient(circle at 50% 25%, #3b82f6 0%, #1e1b4b 85%);
+            border-color: rgba(96, 165, 250, 0.45);
+        }
+        .playhub-game-card.card-coin {
+            background: radial-gradient(circle at 50% 25%, #f59e0b 0%, #3b1904 85%);
+            border-color: rgba(251, 191, 36, 0.45);
+        }
+        .playhub-card-tag {
+            font-size: 9px;
+            font-weight: 900;
+            text-transform: uppercase;
+            padding: 3px 8px;
+            border-radius: 8px;
+            background: rgba(13, 14, 18, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #fff;
+        }
+        .playhub-card-art {
+            width: 68px;
+            height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5));
+        }
+        .playhub-card-title {
+            font-size: 16px;
+            font-weight: 900;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+        }
+        .playhub-card-sub {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.78);
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
         .badge-hit-light {
             display: inline-flex;
             align-items: center;
@@ -1508,38 +1651,70 @@
             </svg>
         </div>
 
-        <div class="banner banner-hub" onclick="openScreen('mines')">
-            <div class="badge-pill"><span style="color:#10b981;">●</span> NEW</div>
-            <div>
-                <div class="banner-title">MINES HUB</div>
-                <div class="banner-sub">Открывай кристаллы и множь ставку</div>
+        <!-- ЕДИНЫЙ БАННЕР PLAY HUB -->
+        <div class="banner banner-playhub" onclick="openScreen('playhub')">
+            <div class="badge-new-white">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"/>
+                    <line x1="12" y1="8" x2="12" y2="12"/>
+                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+                NEW
             </div>
-            <svg class="banner-art" viewBox="0 0 120 120" fill="none">
-                <g transform="rotate(-10 60 60)">
-                    <rect x="22" y="24" width="24" height="24" rx="6" fill="#38bdf8"/>
-                    <rect x="50" y="24" width="24" height="24" rx="6" fill="#818cf8"/>
-                    <rect x="78" y="24" width="24" height="24" rx="6" fill="#38bdf8"/>
-                    <rect x="22" y="52" width="24" height="24" rx="6" fill="#818cf8"/>
-                    <rect x="50" y="52" width="24" height="24" rx="6" fill="#10b981"/>
-                    <rect x="78" y="52" width="24" height="24" rx="6" fill="#818cf8"/>
-                    <rect x="22" y="80" width="24" height="24" rx="6" fill="#38bdf8"/>
-                    <rect x="50" y="80" width="24" height="24" rx="6" fill="#818cf8"/>
-                    <rect x="78" y="80" width="24" height="24" rx="6" fill="#f43f5e"/>
-                </g>
-            </svg>
-        </div>
+            <div class="banner-title-row">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="6" width="20" height="12" rx="5"/>
+                    <line x1="6" y1="12" x2="10" y2="12"/>
+                    <line x1="8" y1="10" x2="8" y2="14"/>
+                    <circle cx="15" cy="11" r="1" fill="#fff"/>
+                    <circle cx="17" cy="13" r="1" fill="#fff"/>
+                </svg>
+                <div class="banner-title">PLAY HUB</div>
+            </div>
 
-        <div class="banner banner-coin" onclick="openScreen('coin')">
-            <div class="badge-pill">🪙 50/50 &amp; ШАНСЫ</div>
-            <div>
-                <div class="banner-title">МОНЕТКА</div>
-                <div class="banner-sub">Выбери сторону и жми «Играть»</div>
+            <div class="playhub-cards-fan">
+                <div class="ph-mini-card ph-card-green">
+                    <svg width="52" height="52" viewBox="0 0 60 60" fill="none">
+                        <circle cx="30" cy="28" r="18" stroke="rgba(255,255,255,0.35)" stroke-width="5"/>
+                        <path d="M30 10A18 18 0 0 1 48 28" stroke="#fef08a" stroke-width="5" stroke-linecap="round"/>
+                        <path d="M30 20C27 16 20 18 20 24C20 30 30 36 30 36C30 36 40 30 40 24C40 18 33 16 30 20Z" fill="#f43f5e" stroke="#fde047" stroke-width="1.5"/>
+                    </svg>
+                    <span>Upgrade</span>
+                </div>
+                <div class="ph-mini-card ph-card-purple">
+                    <svg width="52" height="52" viewBox="0 0 60 60" fill="none">
+                        <circle cx="30" cy="12" r="2.5" fill="#fff"/>
+                        <circle cx="23" cy="21" r="2.5" fill="#fff"/>
+                        <circle cx="37" cy="21" r="2.5" fill="#fff"/>
+                        <circle cx="16" cy="30" r="2.5" fill="#fff"/>
+                        <circle cx="30" cy="30" r="2.5" fill="#fff"/>
+                        <circle cx="44" cy="30" r="2.5" fill="#fff"/>
+                        <circle cx="10" cy="39" r="2.5" fill="#fff"/>
+                        <circle cx="23" cy="39" r="2.5" fill="#fff"/>
+                        <circle cx="37" cy="39" r="2.5" fill="#fff"/>
+                        <circle cx="50" cy="39" r="2.5" fill="#fff"/>
+                        <rect x="11" y="45" width="8" height="7" rx="2" fill="rgba(255,255,255,0.28)"/>
+                        <rect x="21" y="45" width="8" height="7" rx="2" fill="rgba(255,255,255,0.28)"/>
+                        <rect x="31" y="45" width="8" height="7" rx="2" fill="#10b981"/>
+                        <rect x="41" y="45" width="8" height="7" rx="2" fill="rgba(255,255,255,0.28)"/>
+                    </svg>
+                    <span>Plinko</span>
+                </div>
+                <div class="ph-mini-card ph-card-blue">
+                    <svg width="52" height="52" viewBox="0 0 60 60" fill="none">
+                        <rect x="8" y="8" width="12" height="12" rx="3.5" fill="#e0f2fe"/>
+                        <rect x="24" y="8" width="12" height="12" rx="3.5" fill="#bae6fd"/>
+                        <rect x="40" y="8" width="12" height="12" rx="3.5" fill="#e0f2fe"/>
+                        <rect x="8" y="24" width="12" height="12" rx="3.5" fill="#bae6fd"/>
+                        <rect x="24" y="24" width="12" height="12" rx="3.5" fill="#e0f2fe"/>
+                        <rect x="40" y="24" width="12" height="12" rx="3.5" fill="#bae6fd"/>
+                        <rect x="8" y="40" width="12" height="12" rx="3.5" fill="#e0f2fe"/>
+                        <rect x="24" y="40" width="12" height="12" rx="3.5" fill="#bae6fd"/>
+                        <rect x="40" y="40" width="12" height="12" rx="3.5" fill="#e0f2fe"/>
+                    </svg>
+                    <span>Mines</span>
+                </div>
             </div>
-            <svg class="banner-art" viewBox="0 0 120 120" fill="none">
-                <circle cx="60" cy="60" r="38" fill="#fbbf24" stroke="#fef08a" stroke-width="5"/>
-                <circle cx="60" cy="60" r="28" stroke="#b45309" stroke-width="3" stroke-dasharray="6 4"/>
-                <text x="60" y="68" text-anchor="middle" fill="#451a03" font-size="24" font-weight="900">X</text>
-            </svg>
         </div>
 
         <div class="free-grid">
@@ -1569,6 +1744,62 @@
                     <path d="M40 24C48 14 58 16 54 24H40Z" fill="#fde047"/>
                 </svg>
                 <div class="free-sub">Открыть кейс</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= ЭКРАН 1B: PLAY HUB ================= -->
+    <div id="screen-playhub" class="screen">
+        <div class="back-bar">
+            <div class="back-left">
+                <button class="back-btn" onclick="openScreen('home')">← Назад</button>
+                <h3>Play Hub</h3>
+            </div>
+            <div class="online-pill">
+                <span class="live-dot"></span>
+                <span>2 игры</span>
+            </div>
+        </div>
+
+        <div class="panel-box">
+            <div class="playhub-games-grid">
+                <div class="playhub-game-card card-mines" onclick="openScreen('mines')">
+                    <span class="playhub-card-tag">● NEW</span>
+                    <div class="playhub-card-art">
+                        <svg width="64" height="64" viewBox="0 0 120 120" fill="none">
+                            <g transform="rotate(-8 60 60)">
+                                <rect x="20" y="22" width="24" height="24" rx="6" fill="#38bdf8"/>
+                                <rect x="48" y="22" width="24" height="24" rx="6" fill="#818cf8"/>
+                                <rect x="76" y="22" width="24" height="24" rx="6" fill="#38bdf8"/>
+                                <rect x="20" y="50" width="24" height="24" rx="6" fill="#818cf8"/>
+                                <rect x="48" y="50" width="24" height="24" rx="6" fill="#10b981"/>
+                                <rect x="76" y="50" width="24" height="24" rx="6" fill="#818cf8"/>
+                                <rect x="20" y="78" width="24" height="24" rx="6" fill="#38bdf8"/>
+                                <rect x="48" y="78" width="24" height="24" rx="6" fill="#818cf8"/>
+                                <rect x="76" y="78" width="24" height="24" rx="6" fill="#f43f5e"/>
+                            </g>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="playhub-card-title">MINES HUB</div>
+                        <div class="playhub-card-sub">Открывай кристаллы</div>
+                    </div>
+                </div>
+
+                <div class="playhub-game-card card-coin" onclick="openScreen('coin')">
+                    <span class="playhub-card-tag">🪙 1.95x</span>
+                    <div class="playhub-card-art">
+                        <svg width="64" height="64" viewBox="0 0 120 120" fill="none">
+                            <circle cx="60" cy="60" r="42" fill="#fbbf24" stroke="#fef08a" stroke-width="5"/>
+                            <circle cx="60" cy="60" r="30" stroke="#b45309" stroke-width="3" stroke-dasharray="6 4"/>
+                            <text x="60" y="69" text-anchor="middle" fill="#451a03" font-size="28" font-weight="900">X</text>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="playhub-card-title">МОНЕТКА</div>
+                        <div class="playhub-card-sub">Орёл или Решка</div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -1638,7 +1869,7 @@
     <div id="screen-mines" class="screen">
         <div class="back-bar">
             <div class="back-left">
-                <button class="back-btn" onclick="openScreen('home')">← Назад</button>
+                <button class="back-btn" onclick="openScreen('playhub')">← Play Hub</button>
                 <h3>Mines (Сапёр)</h3>
             </div>
         </div>
@@ -1662,7 +1893,7 @@
     <div id="screen-coin" class="screen">
         <div class="back-bar">
             <div class="back-left">
-                <button class="back-btn" onclick="openScreen('home')">← Назад</button>
+                <button class="back-btn" onclick="openScreen('playhub')">← Play Hub</button>
                 <h3>Монетка</h3>
             </div>
             <div class="online-pill">
@@ -2732,8 +2963,6 @@
         }
 
         // ================= LIVE-ЛЕНТА (ЛАВБАР) — 40 NFT-ИЗОБРАЖЕНИЙ И НАСТРОЙКА ШАНСОВ =================
-        // Загружай свои PNG в корень репозитория (например nft1.png .. nft40.png) или меняй путь в поле `img`.
-        // Поле `chance` — вес/шанс появления предмета в ленте (0 = отключён).
         const LIVE_NFT_CATALOG = [
             { id: "nft_01", name: "Star",       img: "LIVEnft1.png",  reward: 1,  chance: 40, fallbackSvg: ITEM_FALLBACK_SVG.tamagotchi },
             { id: "nft_02", name: "Stars", img: "LIVEnft2.png",  reward: 3,  chance: 20, fallbackSvg: ITEM_FALLBACK_SVG.frostMitts },
@@ -4040,7 +4269,6 @@
             return Math.min(quest.target, raw);
         }
 
-        // День входа (вызывается при запуске)
         function registerDailyVisit() {
             const state = loadQuestState();
             const entry = getQuestEntry(state, "visit5");
@@ -4052,7 +4280,6 @@
             }
         }
 
-        // Сыгранный раунд ракетки (вызывается при ставке)
         function registerRocketPlay() {
             const state = loadQuestState();
             const entry = getQuestEntry(state, "rocket15");
