@@ -1250,6 +1250,79 @@
             text-align: left;
         }
 
+        /* --- ЗАДАНИЯ --- */
+        .quests-title {
+            font-size: 14px;
+            font-weight: 800;
+            text-align: left;
+            color: #e5e7eb;
+            margin: 16px 0 4px 0;
+        }
+        .quest-card {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 12px 14px;
+            margin-top: 10px;
+            text-align: left;
+        }
+        .quest-card.done { border-color: rgba(16, 185, 129, 0.45); }
+        .quest-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .quest-name { font-size: 14px; font-weight: 700; }
+        .quest-reward {
+            font-size: 12px;
+            color: var(--gold);
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            margin-top: 2px;
+        }
+        .quest-bar {
+            height: 8px;
+            background: var(--bg);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        .quest-bar-fill {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, #8b5cf6, #6366f1);
+            border-radius: 6px;
+            transition: width 0.3s ease;
+        }
+        .quest-card.done .quest-bar-fill {
+            background: linear-gradient(90deg, #10b981, #059669);
+        }
+        .quest-progress-text {
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 700;
+            margin-top: 5px;
+        }
+        .quest-btn {
+            border: none;
+            border-radius: 12px;
+            padding: 8px 14px;
+            font-size: 12px;
+            font-weight: 800;
+            color: #fff;
+            cursor: pointer;
+            white-space: nowrap;
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+        .quest-btn:disabled {
+            background: #272b3a;
+            color: #9ca3af;
+            cursor: not-allowed;
+        }
+
         /* --- НИЖНЕЕ МЕНЮ --- */
         .bottom-nav {
             position: fixed;
@@ -1807,6 +1880,9 @@
                 <div><b>Ежедневный бонус</b><div style="font-size:12px; color:var(--muted);">+3 <span class="star-slot" data-size="12"></span> раз в 24 часа</div></div>
                 <button class="action-btn" style="width:auto; padding:8px 14px;" onclick="claimFree24()">Забрать</button>
             </div>
+
+            <div class="quests-title">📋 Задания</div>
+            <div id="questsList"></div>
         </div>
     </div>
 
@@ -2420,6 +2496,7 @@
                 updateRocketButtonUI();
                 renderPlayerBets();
             }
+            if (currentScreenName === 'rewards' && typeof renderQuests === 'function') renderQuests();
         }
         refreshAllStarSlots();
 
@@ -2575,6 +2652,10 @@
                         }
                     }
                 }
+                if (typeof registerDailyVisit === 'function') {
+                    registerDailyVisit();
+                    renderQuests();
+                }
             } else {
                 localStorage.setItem('luxy_balance', String(balance));
                 scheduleExternalSync(true, true, true);
@@ -2608,6 +2689,7 @@
             if (name === 'coin') renderCoinChancesAndBtn();
             if (name === 'cases') initCaseVisuals();
             if (name === 'case-detail') renderCaseDetailScreen();
+            if (name === 'rewards') renderQuests();
             tg.HapticFeedback?.selectionChanged();
         }
         function navTo(name, btn) {
@@ -2796,6 +2878,7 @@
             document.getElementById('rewardBadge').style.display = "none";
             tg.HapticFeedback?.notificationOccurred('success');
             tg.showAlert("Начислено +3 бесплатные звезды!");
+            updateRewardBadge();
         }
 
         // ================= ЛЕНТА ПОСЛЕДНИХ X ВНИЗУ РАКЕТКИ =================
@@ -3093,6 +3176,7 @@
                 const stakeAmount = Math.max(1, rBet);
                 if (balance < stakeAmount) { openTopup(); return; }
                 updateBalance(balance - stakeAmount);
+                registerRocketPlay();
                 myActiveBet = { stake: stakeAmount, status: 'playing', cashMult: null };
                 renderPlayerBets();
                 updateRocketButtonUI();
@@ -3917,6 +4001,133 @@
 
         isCaseSystemReady = true;
         initCaseVisuals();
+
+        // ================= ЗАДАНИЯ =================
+        const QUESTS_STORAGE_KEY = "luxy_quests_v1";
+
+        const QUESTS = [
+            { id: "rocket15", title: "Сыграй в Ракетку 15 раз", target: 15, reward: 10, type: "counter" },
+            { id: "visit5",   title: "Заходи в приложение 5 дней", target: 5, reward: 15, type: "days" }
+        ];
+
+        function loadQuestState() {
+            try {
+                const raw = localStorage.getItem(QUESTS_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : {};
+                return parsed && typeof parsed === "object" ? parsed : {};
+            } catch (_) {
+                return {};
+            }
+        }
+
+        function saveQuestState(state) {
+            localStorage.setItem(QUESTS_STORAGE_KEY, JSON.stringify(state));
+        }
+
+        function getQuestEntry(state, id) {
+            if (!state[id]) state[id] = { progress: 0, days: [], claimed: false };
+            if (!Array.isArray(state[id].days)) state[id].days = [];
+            return state[id];
+        }
+
+        function todayKey() {
+            const d = new Date();
+            return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+        }
+
+        function getQuestProgress(quest, entry) {
+            const raw = quest.type === "days" ? entry.days.length : entry.progress;
+            return Math.min(quest.target, raw);
+        }
+
+        // День входа (вызывается при запуске)
+        function registerDailyVisit() {
+            const state = loadQuestState();
+            const entry = getQuestEntry(state, "visit5");
+            if (entry.claimed) return;
+            const key = todayKey();
+            if (!entry.days.includes(key)) {
+                entry.days.push(key);
+                saveQuestState(state);
+            }
+        }
+
+        // Сыгранный раунд ракетки (вызывается при ставке)
+        function registerRocketPlay() {
+            const state = loadQuestState();
+            const entry = getQuestEntry(state, "rocket15");
+            if (entry.claimed || entry.progress >= 15) return;
+            entry.progress += 1;
+            saveQuestState(state);
+            if (currentScreenName === "rewards") renderQuests();
+            else updateRewardBadge();
+        }
+
+        function claimQuest(id) {
+            const quest = QUESTS.find(q => q.id === id);
+            if (!quest) return;
+            const state = loadQuestState();
+            const entry = getQuestEntry(state, id);
+            if (entry.claimed || getQuestProgress(quest, entry) < quest.target) return;
+
+            entry.claimed = true;
+            saveQuestState(state);
+            updateBalance(balance + quest.reward);
+            tg.HapticFeedback?.notificationOccurred("success");
+            tg.showAlert(`Задание выполнено! Начислено +${quest.reward} звёзд!`);
+            renderQuests();
+        }
+
+        function updateRewardBadge() {
+            const badge = document.getElementById("rewardBadge");
+            if (!badge) return;
+            const state = loadQuestState();
+            let count = QUESTS.filter(q => {
+                const e = getQuestEntry(state, q.id);
+                return !e.claimed && getQuestProgress(q, e) >= q.target;
+            }).length;
+            const lastFree = parseInt(localStorage.getItem("luxy_free24") || "0", 10);
+            if (Date.now() - lastFree >= 86400000) count += 1;
+            badge.innerText = String(count);
+            badge.style.display = count > 0 ? "flex" : "none";
+        }
+
+        function renderQuests() {
+            const list = document.getElementById("questsList");
+            if (!list) return;
+            const state = loadQuestState();
+
+            list.innerHTML = QUESTS.map(q => {
+                const entry = getQuestEntry(state, q.id);
+                const progress = getQuestProgress(q, entry);
+                const completed = progress >= q.target;
+                const pct = Math.round((progress / q.target) * 100);
+
+                let btn;
+                if (entry.claimed) btn = `<button class="quest-btn" disabled>Получено ✓</button>`;
+                else if (completed) btn = `<button class="quest-btn" onclick="claimQuest('${q.id}')">Забрать</button>`;
+                else btn = `<button class="quest-btn" disabled>${progress}/${q.target}</button>`;
+
+                return `
+                    <div class="quest-card ${completed ? "done" : ""}">
+                        <div class="quest-top">
+                            <div>
+                                <div class="quest-name">${q.title}</div>
+                                <div class="quest-reward">+${q.reward} ${starHtml(12)}</div>
+                            </div>
+                            ${btn}
+                        </div>
+                        <div class="quest-bar"><div class="quest-bar-fill" style="width:${pct}%"></div></div>
+                        <div class="quest-progress-text">Прогресс: ${progress} из ${q.target}</div>
+                    </div>
+                `;
+            }).join("");
+
+            updateRewardBadge();
+        }
+
+        registerDailyVisit();
+        renderQuests();
     </script>
 </body>
 </html>
