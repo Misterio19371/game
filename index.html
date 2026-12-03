@@ -2137,14 +2137,14 @@
             <div class="history-strip" id="rocketHistory"></div>
 
             <div class="custom-bet-box">
-                <span class="custom-bet-label">Ставка (мин. 1):</span>
+                <span class="custom-bet-label">Ставка (мин. 10):</span>
                 <div class="custom-bet-right">
                     <input
                         type="number"
                         id="rocketCustomBetInput"
                         class="custom-bet-input"
-                        value="1"
-                        min="1"
+                        value="10"
+                        min="10"
                         step="1"
                         inputmode="numeric"
                         oninput="onCustomRocketBetInput(this.value)"
@@ -2155,10 +2155,10 @@
             </div>
 
             <div class="bets-row" id="rocketBets">
-                <button type="button" class="bet-chip active" data-preset="1" onclick="setRocketBet(1, this)">1 <span class="star-slot" data-size="14"></span></button>
-                <button type="button" class="bet-chip" data-preset="5" onclick="setRocketBet(5, this)">5 <span class="star-slot" data-size="14"></span></button>
-                <button type="button" class="bet-chip" data-preset="15" onclick="setRocketBet(15, this)">15 <span class="star-slot" data-size="14"></span></button>
+                <button type="button" class="bet-chip active" data-preset="10" onclick="setRocketBet(10, this)">10 <span class="star-slot" data-size="14"></span></button>
+                <button type="button" class="bet-chip" data-preset="25" onclick="setRocketBet(25, this)">25 <span class="star-slot" data-size="14"></span></button>
                 <button type="button" class="bet-chip" data-preset="50" onclick="setRocketBet(50, this)">50 <span class="star-slot" data-size="14"></span></button>
+                <button type="button" class="bet-chip" data-preset="100" onclick="setRocketBet(100, this)">100 <span class="star-slot" data-size="14"></span></button>
             </div>
 
             <button class="action-btn" id="rocketBtn" onclick="handleRocketAction()"></button>
@@ -2188,10 +2188,10 @@
             </div>
             <div class="mines-grid" id="minesGrid"></div>
             <div class="bets-row" id="minesBets">
-                <button class="bet-chip active" onclick="setMinesBet(1, this)">1 <span class="star-slot" data-size="14"></span></button>
-                <button class="bet-chip" onclick="setMinesBet(5, this)">5 <span class="star-slot" data-size="14"></span></button>
-                <button class="bet-chip" onclick="setMinesBet(10, this)">10 <span class="star-slot" data-size="14"></span></button>
+                <button class="bet-chip active" onclick="setMinesBet(10, this)">10 <span class="star-slot" data-size="14"></span></button>
                 <button class="bet-chip" onclick="setMinesBet(25, this)">25 <span class="star-slot" data-size="14"></span></button>
+                <button class="bet-chip" onclick="setMinesBet(50, this)">50 <span class="star-slot" data-size="14"></span></button>
+                <button class="bet-chip" onclick="setMinesBet(100, this)">100 <span class="star-slot" data-size="14"></span></button>
             </div>
             <button class="action-btn" id="minesBtn" onclick="handleMinesBtn()"></button>
         </div>
@@ -2234,14 +2234,14 @@
             </div>
 
             <div class="custom-bet-box">
-                <span class="custom-bet-label">Ставка (мин. 1):</span>
+                <span class="custom-bet-label">Ставка (мин. 10):</span>
                 <div class="custom-bet-right">
                     <input
                         type="number"
                         id="coinCustomBetInput"
                         class="custom-bet-input"
-                        value="1"
-                        min="1"
+                        value="10"
+                        min="10"
                         step="1"
                         inputmode="numeric"
                         oninput="onCustomCoinBetInput(this.value)"
@@ -2252,10 +2252,10 @@
             </div>
 
             <div class="bets-row" id="coinBets">
-                <button type="button" class="bet-chip active" data-preset="1" onclick="setCoinBet(1, this)">1 <span class="star-slot" data-size="14"></span></button>
-                <button type="button" class="bet-chip" data-preset="5" onclick="setCoinBet(5, this)">5 <span class="star-slot" data-size="14"></span></button>
-                <button type="button" class="bet-chip" data-preset="15" onclick="setCoinBet(15, this)">15 <span class="star-slot" data-size="14"></span></button>
+                <button type="button" class="bet-chip active" data-preset="10" onclick="setCoinBet(10, this)">10 <span class="star-slot" data-size="14"></span></button>
+                <button type="button" class="bet-chip" data-preset="25" onclick="setCoinBet(25, this)">25 <span class="star-slot" data-size="14"></span></button>
                 <button type="button" class="bet-chip" data-preset="50" onclick="setCoinBet(50, this)">50 <span class="star-slot" data-size="14"></span></button>
+                <button type="button" class="bet-chip" data-preset="100" onclick="setCoinBet(100, this)">100 <span class="star-slot" data-size="14"></span></button>
             </div>
 
             <button class="action-btn" id="coinPlayBtn" onclick="handleCoinPlay()"></button>
@@ -2366,14 +2366,14 @@
             </div>
 
             <div class="custom-bet-box">
-                <span class="custom-bet-label">Ставка (мин. 1):</span>
+                <span class="custom-bet-label">Ставка (мин. 10):</span>
                 <div class="custom-bet-right">
                     <input
                         type="number"
                         id="cupsCustomBetInput"
                         class="custom-bet-input"
-                        value="1"
-                        min="1"
+                        value="10"
+                        min="10"
                         step="1"
                         inputmode="numeric"
                         oninput="onCustomCupsBetInput(this.value)"
@@ -2384,10 +2384,10 @@
             </div>
 
             <div class="bets-row" id="cupsBets">
-                <button type="button" class="bet-chip active" data-preset="1" onclick="setCupsBet(1, this)">1 <span class="star-slot" data-size="14"></span></button>
-                <button type="button" class="bet-chip" data-preset="5" onclick="setCupsBet(5, this)">5 <span class="star-slot" data-size="14"></span></button>
-                <button type="button" class="bet-chip" data-preset="15" onclick="setCupsBet(15, this)">15 <span class="star-slot" data-size="14"></span></button>
+                <button type="button" class="bet-chip active" data-preset="10" onclick="setCupsBet(10, this)">10 <span class="star-slot" data-size="14"></span></button>
+                <button type="button" class="bet-chip" data-preset="25" onclick="setCupsBet(25, this)">25 <span class="star-slot" data-size="14"></span></button>
                 <button type="button" class="bet-chip" data-preset="50" onclick="setCupsBet(50, this)">50 <span class="star-slot" data-size="14"></span></button>
+                <button type="button" class="bet-chip" data-preset="100" onclick="setCupsBet(100, this)">100 <span class="star-slot" data-size="14"></span></button>
             </div>
 
             <button class="action-btn" id="cupsPlayBtn" onclick="handleCupsPlay()"></button>
@@ -2594,7 +2594,7 @@
             </div>
 
             <div class="presets-row">
-                <button class="preset-btn" onclick="setStarInput(1)">1 <span class="star-slot" data-size="13"></span></button>
+                <button class="preset-btn" onclick="setStarInput(10)">10 <span class="star-slot" data-size="13"></span></button>
                 <button class="preset-btn" onclick="setStarInput(25)">25 <span class="star-slot" data-size="13"></span></button>
                 <button class="preset-btn" onclick="setStarInput(100)">100 <span class="star-slot" data-size="13"></span></button>
                 <button class="preset-btn" onclick="setStarInput(500)">500 <span class="star-slot" data-size="13"></span></button>
@@ -2614,6 +2614,21 @@
         const REEL_STEP_MS = 75;
 
         const SYNC_API_URL = "https://luxywin-sync.playegor897.workers.dev";
+
+        // ================= ГЛОБАЛЬНАЯ МИНИМАЛЬНАЯ СТАВКА (10 ЗВЁЗД) =================
+        const MIN_BET_STARS = 10;
+
+        // ================= НАСТРОЙКА АНТИ-СТРИКА (СЛИВ ПОСЛЕ СЕРИИ ПОБЕД В РАКЕТКЕ) =================
+        const ROCKET_ANTI_STREAK_CONFIG = {
+            enabled: true,              // Включить/выключить контроль серии побед
+            minWinStreak: 3,            // Сколько побед подряд нужно набрать (2 или 3 -> следующая ставка 3-я или 4-я идёт под слив)
+            minBetToTrigger: 10,        // От какой суммы ставки срабатывает слив (например: 10, 25, 50)
+            loseChancePercent: 85,      // Шанс слива в % (0 - отключено, 85 - почти гарантированный слив, 100 - 100% слив)
+            crashRange: {               // На каком X взорвётся ракета при срабатывании слива
+                min: 1.01,
+                max: 1.07
+            }
+        };
 
         const ROCKET_CLIMB_CONFIG = {
             maxMultiplierCap: 50.00,
@@ -2635,9 +2650,9 @@
             ],
             initialVisibleRatio: 0.45,
             stakeTiers: [
-                { name: "small",  stakes: [1, 2, 3, 4, 5],       weight: 48 },
-                { name: "medium", stakes: [6, 8, 10, 12, 15],    weight: 34 },
-                { name: "high",   stakes: [20, 25, 35, 50, 75],  weight: 18 }
+                { name: "small",  stakes: [10, 12, 15, 20],       weight: 48 },
+                { name: "medium", stakes: [25, 30, 40, 50],       weight: 34 },
+                { name: "high",   stakes: [60, 75, 100, 150],     weight: 18 }
             ]
         };
 
@@ -2666,7 +2681,22 @@
             return chosen.min + Math.floor(Math.random() * (chosen.max - chosen.min + 1));
         }
 
-        function rollCrashMultiplier() {
+        function rollCrashMultiplier(playerStake = 0, currentWinStreak = 0) {
+            // Проверка на анти-стрик (если игрок поставил в текущем раунде)
+            if (
+                ROCKET_ANTI_STREAK_CONFIG.enabled &&
+                playerStake >= Math.max(MIN_BET_STARS, Number(ROCKET_ANTI_STREAK_CONFIG.minBetToTrigger) || MIN_BET_STARS) &&
+                currentWinStreak >= Math.max(1, parseInt(ROCKET_ANTI_STREAK_CONFIG.minWinStreak, 10) || 3)
+            ) {
+                const chance = Math.min(100, Math.max(0, Number(ROCKET_ANTI_STREAK_CONFIG.loseChancePercent) || 0));
+                if (Math.random() * 100 < chance) {
+                    const cMin = Math.max(1.01, Number(ROCKET_ANTI_STREAK_CONFIG.crashRange?.min) || 1.01);
+                    const cMax = Math.max(cMin, Number(ROCKET_ANTI_STREAK_CONFIG.crashRange?.max) || 1.07);
+                    const forcedCrash = cMin + Math.random() * (cMax - cMin);
+                    return +forcedCrash.toFixed(2);
+                }
+            }
+
             const cap = Math.max(1.1, Number(ROCKET_CLIMB_CONFIG.maxMultiplierCap) || 50);
             const activeTiers = (ROCKET_CLIMB_CONFIG.tiers || [])
                 .map(t => ({
@@ -3138,14 +3168,22 @@
             }
         }
 
-        // Состояние ракетки
+        // Состояние ракетки и счётчик серии побед подряд
+        const ROCKET_WIN_STREAK_KEY = "luxy_rocket_win_streak_v1";
+        let rocketWinStreak = Math.max(0, parseInt(localStorage.getItem(ROCKET_WIN_STREAK_KEY) || "0", 10) || 0);
+
+        function setRocketWinStreak(val) {
+            rocketWinStreak = Math.max(0, parseInt(val, 10) || 0);
+            localStorage.setItem(ROCKET_WIN_STREAK_KEY, String(rocketWinStreak));
+        }
+
         const WAIT_DURATION_SEC = 10.0;
         let gamePhase = 'waiting';
         let rMult = 1.00;
         let rCrash = 2.00;
         let waitTimeLeft = WAIT_DURATION_SEC;
         let roundTransitionTimer = null;
-        let rBet = 1;
+        let rBet = MIN_BET_STARS;
         let myActiveBet = null;
         let roundPlayers = [];
         let targetRoundBotsCount = 8;
@@ -3153,19 +3191,19 @@
         let rocketHistoryList = [2.91, 4.77, 1.12, 2.96, 3.38, 2.19, 1.06, 2.21];
 
         // Состояние Mines
-        let mBet = 1;
+        let mBet = MIN_BET_STARS;
         let mActive = false;
         let mBombs = [];
         let mOpened = 0;
 
         // Состояние Монетки
         let selectedCoinSide = 'heads';
-        let coinBet = 1;
+        let coinBet = MIN_BET_STARS;
         let isCoinFlipping = false;
         let coinHistoryList = ['heads', 'tails', 'tails', 'heads'];
 
         // Состояние Колпаков
-        let cupsBet = 1;
+        let cupsBet = MIN_BET_STARS;
         let cupsMultiplier = 1.5;
         let cupsState = 'idle'; // 'idle' | 'shuffling' | 'picking'
         let cupsBallLogicalSlot = 1; // 0, 1, 2
@@ -3734,9 +3772,9 @@
 
             if (tiers.length === 0) {
                 const r = Math.random();
-                if (r < 0.55) return [1, 2, 3, 5][Math.floor(Math.random() * 4)];
-                if (r < 0.88) return [6, 8, 10, 12, 15][Math.floor(Math.random() * 5)];
-                return [20, 25][Math.floor(Math.random() * 2)];
+                if (r < 0.55) return [10, 12, 15, 20][Math.floor(Math.random() * 4)];
+                if (r < 0.88) return [25, 30, 40, 50][Math.floor(Math.random() * 4)];
+                return [75, 100][Math.floor(Math.random() * 2)];
             }
 
             const totalWeight = tiers.reduce((acc, t) => acc + Math.max(0, Number(t.weight) || 0), 0);
@@ -3752,10 +3790,10 @@
             }
 
             const pool = chosen.stakes;
-            const baseStake = Math.max(1, Number(pool[Math.floor(Math.random() * pool.length)]) || 1);
-            if (baseStake >= 10 && Math.random() < 0.45) {
-                const jitter = Math.floor(Math.random() * 5) - 2;
-                return Math.max(1, baseStake + jitter);
+            const baseStake = Math.max(MIN_BET_STARS, Number(pool[Math.floor(Math.random() * pool.length)]) || MIN_BET_STARS);
+            if (baseStake >= 20 && Math.random() < 0.45) {
+                const jitter = Math.floor(Math.random() * 7) - 3;
+                return Math.max(MIN_BET_STARS, baseStake + jitter);
             }
             return baseStake;
         }
@@ -3877,14 +3915,14 @@
         function getSanitizedRocketBet() {
             const input = document.getElementById('rocketCustomBetInput');
             const parsed = parseInt(input?.value ?? String(rBet), 10);
-            return Number.isFinite(parsed) && parsed >= 1 ? Math.floor(parsed) : 1;
+            return Number.isFinite(parsed) && parsed >= MIN_BET_STARS ? Math.floor(parsed) : MIN_BET_STARS;
         }
 
         function onCustomRocketBetInput(rawVal) {
             if (myActiveBet) return;
             const digitsOnly = String(rawVal).replace(/[^\d]/g, '');
             const num = parseInt(digitsOnly, 10);
-            rBet = Number.isFinite(num) && num >= 1 ? num : 1;
+            rBet = Number.isFinite(num) && num >= MIN_BET_STARS ? num : MIN_BET_STARS;
             syncPresetButtonsHighlight(Number.isFinite(num) ? num : -1);
             updateRocketButtonUI();
         }
@@ -3935,7 +3973,7 @@
 
         function setRocketBet(v, b) {
             if (myActiveBet) return;
-            rBet = Math.max(1, parseInt(v, 10) || 1);
+            rBet = Math.max(MIN_BET_STARS, parseInt(v, 10) || MIN_BET_STARS);
             const input = document.getElementById('rocketCustomBetInput');
             if (input) input.value = String(rBet);
             document.querySelectorAll('#rocketBets .bet-chip').forEach(c => c.classList.remove('active'));
@@ -3949,6 +3987,7 @@
                 updateBalance(balance + win);
                 myActiveBet.status = 'cashed';
                 myActiveBet.cashMult = rMult;
+                setRocketWinStreak(rocketWinStreak + 1);
                 renderPlayerBets();
                 updateRocketButtonUI();
                 tg.HapticFeedback?.notificationOccurred('success');
@@ -3957,7 +3996,7 @@
 
             if (gamePhase === 'waiting' && !myActiveBet && waitTimeLeft > 0) {
                 normalizeRocketBetInput();
-                const stakeAmount = Math.max(1, rBet);
+                const stakeAmount = Math.max(MIN_BET_STARS, rBet);
                 if (balance < stakeAmount) { openTopup(); return; }
                 updateBalance(balance - stakeAmount);
                 registerRocketPlay();
@@ -4004,8 +4043,11 @@
             waitTimeLeft = 0;
             rMult = initialMult;
 
-            const rolledCrash = rollCrashMultiplier();
-            rCrash = Math.max(+(initialMult + 0.35).toFixed(2), rolledCrash);
+            const currentPlayerStake = myActiveBet ? myActiveBet.stake : 0;
+            const rolledCrash = rollCrashMultiplier(currentPlayerStake, rocketWinStreak);
+            rCrash = initialMult > 1.00
+                ? Math.max(+(initialMult + 0.35).toFixed(2), rolledCrash)
+                : rolledCrash;
 
             if (!existingBotsSeeded) {
                 seedInitialBots(initialMult > 1.01 ? initialMult : null, true);
@@ -4058,6 +4100,7 @@
 
             if (myActiveBet && myActiveBet.status === 'playing') {
                 myActiveBet.status = 'lost';
+                setRocketWinStreak(0);
                 tg.HapticFeedback?.notificationOccurred('error');
             }
             roundPlayers.forEach(p => {
@@ -4133,7 +4176,7 @@
                 const startM = +(1.18 + Math.random() * 1.4).toFixed(2);
                 startFlyingPhase(startM, false);
             } else {
-                const finishedX = rollCrashMultiplier();
+                const finishedX = rollCrashMultiplier(0, 0);
                 triggerCrashPhase(finishedX, true);
             }
         })();
@@ -4382,7 +4425,7 @@
 
         function setMinesBet(v, b) {
             if (mActive) return;
-            mBet = v;
+            mBet = Math.max(MIN_BET_STARS, parseInt(v, 10) || MIN_BET_STARS);
             document.querySelectorAll('#minesBets .bet-chip').forEach(c => c.classList.remove('active'));
             b.classList.add('active');
             syncMinesBtnText();
@@ -4509,14 +4552,14 @@
         function getSanitizedCoinBet() {
             const input = document.getElementById('coinCustomBetInput');
             const parsed = parseInt(input?.value ?? String(coinBet), 10);
-            return Number.isFinite(parsed) && parsed >= 1 ? Math.floor(parsed) : 1;
+            return Number.isFinite(parsed) && parsed >= MIN_BET_STARS ? Math.floor(parsed) : MIN_BET_STARS;
         }
 
         function onCustomCoinBetInput(rawVal) {
             if (isCoinFlipping) return;
             const digitsOnly = String(rawVal).replace(/[^\d]/g, '');
             const num = parseInt(digitsOnly, 10);
-            coinBet = Number.isFinite(num) && num >= 1 ? num : 1;
+            coinBet = Number.isFinite(num) && num >= MIN_BET_STARS ? num : MIN_BET_STARS;
             document.querySelectorAll('#coinBets .bet-chip').forEach(chip => {
                 const presetVal = parseInt(chip.dataset.preset || '0', 10);
                 chip.classList.toggle('active', presetVal === num);
@@ -4538,7 +4581,7 @@
 
         function setCoinBet(v, btnEl) {
             if (isCoinFlipping) return;
-            coinBet = Math.max(1, parseInt(v, 10) || 1);
+            coinBet = Math.max(MIN_BET_STARS, parseInt(v, 10) || MIN_BET_STARS);
             const input = document.getElementById('coinCustomBetInput');
             if (input) input.value = String(coinBet);
             document.querySelectorAll('#coinBets .bet-chip').forEach(c => c.classList.remove('active'));
@@ -4549,7 +4592,7 @@
         function handleCoinPlay() {
             if (isCoinFlipping) return;
             normalizeCoinBetInput();
-            const stake = Math.max(1, coinBet);
+            const stake = Math.max(MIN_BET_STARS, coinBet);
 
             if (balance < stake) { openTopup(); return; }
 
@@ -4672,25 +4715,24 @@
                 } else if (cupsState === 'picking') {
                     playBtn.classList.add('win-state');
                     playBtn.disabled = true;
-                    playBtn.innerText = 'ВЫБЕРИ КОЛПАК НА ПОЛЕ';
+                    playBtn.innerText = 'НАЖМИ НА КОЛПАК С МЯЧИКОМ!';
                 } else {
                     playBtn.disabled = false;
                     const potentialWin = Math.round(cupsBet * params.mult);
-                    playBtn.innerHTML = `ИГРАТЬ (${cupsBet} ${starHtml(15)}) • ВЫИГРЫШ ${potentialWin} ${starHtml(15)}`;
+                    playBtn.innerHTML = `ИГРАТЬ (${cupsBet} ${starHtml(15)}) • ПРИЗ ${potentialWin} ${starHtml(15)}`;
                 }
             }
         }
 
-        function onCupsSliderInput(rawVal) {
+        function onCupsSliderInput(val) {
             if (cupsState !== 'idle') return;
-            const parsed = parseFloat(rawVal);
-            cupsMultiplier = Number.isFinite(parsed) ? Math.min(15, Math.max(1.5, +parsed.toFixed(1))) : 1.5;
+            cupsMultiplier = Math.min(15, Math.max(1.5, parseFloat(val) || 1.5));
             renderCupsControls();
         }
 
         function setCupsMultiplier(val) {
             if (cupsState !== 'idle') return;
-            cupsMultiplier = Math.min(15, Math.max(1.5, +Number(val).toFixed(1)));
+            cupsMultiplier = Math.min(15, Math.max(1.5, Number(val) || 1.5));
             renderCupsControls();
             tg.HapticFeedback?.selectionChanged();
         }
@@ -4698,14 +4740,14 @@
         function getSanitizedCupsBet() {
             const input = document.getElementById('cupsCustomBetInput');
             const parsed = parseInt(input?.value ?? String(cupsBet), 10);
-            return Number.isFinite(parsed) && parsed >= 1 ? Math.floor(parsed) : 1;
+            return Number.isFinite(parsed) && parsed >= MIN_BET_STARS ? Math.floor(parsed) : MIN_BET_STARS;
         }
 
         function onCustomCupsBetInput(rawVal) {
             if (cupsState !== 'idle') return;
             const digitsOnly = String(rawVal).replace(/[^\d]/g, '');
             const num = parseInt(digitsOnly, 10);
-            cupsBet = Number.isFinite(num) && num >= 1 ? num : 1;
+            cupsBet = Number.isFinite(num) && num >= MIN_BET_STARS ? num : MIN_BET_STARS;
             document.querySelectorAll('#cupsBets .bet-chip').forEach(chip => {
                 const presetVal = parseInt(chip.dataset.preset || '0', 10);
                 chip.classList.toggle('active', presetVal === num);
@@ -4727,7 +4769,7 @@
 
         function setCupsBet(v, btnEl) {
             if (cupsState !== 'idle') return;
-            cupsBet = Math.max(1, parseInt(v, 10) || 1);
+            cupsBet = Math.max(MIN_BET_STARS, parseInt(v, 10) || MIN_BET_STARS);
             const input = document.getElementById('cupsCustomBetInput');
             if (input) input.value = String(cupsBet);
             document.querySelectorAll('#cupsBets .bet-chip').forEach(c => c.classList.remove('active'));
@@ -4735,14 +4777,31 @@
             renderCupsControls();
         }
 
+        function updateCupsVisualState({ liftedCups = [], visibleBallCups = [], pickable = false, winCup = -1, loseCup = -1 }) {
+            for (let i = 0; i < 3; i++) {
+                const item = document.getElementById(`cupItem${i}`);
+                const ball = document.getElementById(`cupBall${i}`);
+                if (!item || !ball) continue;
+
+                item.classList.toggle('lifted', liftedCups.includes(i));
+                item.classList.toggle('pickable', pickable);
+                item.classList.toggle('win-glow', winCup === i);
+                item.classList.toggle('lose-glow', loseCup === i);
+                ball.classList.toggle('visible', visibleBallCups.includes(i));
+            }
+        }
+
         function handleCupsPlay() {
             if (cupsState !== 'idle') return;
             normalizeCupsBetInput();
-            const stake = Math.max(1, cupsBet);
+            const stake = Math.max(MIN_BET_STARS, cupsBet);
             if (balance < stake) { openTopup(); return; }
 
             updateBalance(balance - stake);
             cupsState = 'shuffling';
+            cupsBallLogicalSlot = Math.floor(Math.random() * 3);
+            cupsSlotPositions = [0, 1, 2];
+            layoutCupsPositions(0);
             renderCupsControls();
 
             const statusEl = document.getElementById('cupsStatusText');
@@ -4751,372 +4810,401 @@
                 statusEl.innerText = 'Запоминай, где белый мячик...';
             }
 
-            // Выбираем случайный колпак под которым лежит белый мячик и показываем его перед стартом
-            cupsBallLogicalSlot = Math.floor(Math.random() * 3);
-            for (let i = 0; i < 3; i++) {
-                const itemEl = document.getElementById(`cupItem${i}`);
-                const ballEl = document.getElementById(`cupBall${i}`);
-                itemEl?.classList.remove('lifted', 'pickable', 'win-glow', 'lose-glow');
-                ballEl?.classList.remove('visible');
-                if (i === cupsBallLogicalSlot) {
-                    itemEl?.classList.add('lifted');
-                    ballEl?.classList.add('visible');
-                }
-            }
+            // 1. Показываем белый мячик под его стартовым колпаком
+            updateCupsVisualState({
+                liftedCups: [cupsBallLogicalSlot],
+                visibleBallCups: [cupsBallLogicalSlot],
+                pickable: false
+            });
 
             const params = getCupsDifficultyParams(cupsMultiplier);
 
-            // Опускаем колпак и начинаем перемешивание
+            // 2. Накрываем мячик и начинаем перемешивание
             setTimeout(() => {
-                for (let i = 0; i < 3; i++) {
-                    document.getElementById(`cupItem${i}`)?.classList.remove('lifted');
-                    document.getElementById(`cupBall${i}`)?.classList.remove('visible');
-                }
-                if (statusEl) statusEl.innerText = `Перемешиваем (${params.mult.toFixed(1)}x)...`;
+                updateCupsVisualState({
+                    liftedCups: [],
+                    visibleBallCups: [],
+                    pickable: false
+                });
+                if (statusEl) statusEl.innerText = 'Следи за колпаками!';
 
-                let stepDone = 0;
-                let lastPairKey = '';
+                setTimeout(() => {
+                    let step = 0;
+                    let lastPairKey = '';
 
-                const runNextSwap = () => {
-                    if (stepDone >= params.swaps) {
-                        cupsState = 'picking';
-                        for (let i = 0; i < 3; i++) {
-                            document.getElementById(`cupItem${i}`)?.classList.add('pickable');
+                    const runSwapStep = () => {
+                        if (step >= params.swaps) {
+                            cupsState = 'picking';
+                            updateCupsVisualState({
+                                liftedCups: [],
+                                visibleBallCups: [],
+                                pickable: true
+                            });
+                            if (statusEl) {
+                                statusEl.className = 'cups-status-text';
+                                statusEl.innerText = 'Выбери колпак, под которым спрятан белый мячик!';
+                            }
+                            renderCupsControls();
+                            return;
                         }
-                        if (statusEl) statusEl.innerText = 'Нажми на колпак, под которым белый мячик!';
-                        renderCupsControls();
-                        return;
-                    }
 
-                    // Выбираем пару разных колпаков для обмена местами
-                    let a = Math.floor(Math.random() * 3);
-                    let b = (a + 1 + Math.floor(Math.random() * 2)) % 3;
-                    const pairKey = [Math.min(a, b), Math.max(a, b)].join('-');
-                    if (pairKey === lastPairKey) {
-                        a = (a + 1) % 3;
-                        b = (a + 1) % 3;
-                    }
-                    lastPairKey = [Math.min(a, b), Math.max(a, b)].join('-');
+                        // Выбираем два разных колпака для обмена местами
+                        let a = Math.floor(Math.random() * 3);
+                        let b = (a + 1 + Math.floor(Math.random() * 2)) % 3;
+                        const pairKey = a < b ? `${a}-${b}` : `${b}-${a}`;
+                        if (pairKey === lastPairKey) {
+                            a = (a + 1) % 3;
+                            b = (a + 1) % 3;
+                        }
+                        lastPairKey = a < b ? `${a}-${b}` : `${b}-${a}`;
 
-                    const tmp = cupsSlotPositions[a];
-                    cupsSlotPositions[a] = cupsSlotPositions[b];
-                    cupsSlotPositions[b] = tmp;
+                        const tmpPos = cupsSlotPositions[a];
+                        cupsSlotPositions[a] = cupsSlotPositions[b];
+                        cupsSlotPositions[b] = tmpPos;
 
-                    layoutCupsPositions(Math.max(70, params.stepMs - 20));
-                    stepDone++;
-                    setTimeout(runNextSwap, params.stepMs);
-                };
+                        layoutCupsPositions(params.stepMs);
+                        step++;
+                        setTimeout(runSwapStep, params.stepMs + 18);
+                    };
 
-                setTimeout(runNextSwap, 260);
+                    runSwapStep();
+                }, 260);
             }, 650);
         }
 
-        function pickCupSlot(cupIdx) {
+        function pickCupSlot(cupIndex) {
             if (cupsState !== 'picking') return;
+            cupsState = 'idle';
 
-            for (let i = 0; i < 3; i++) {
-                const el = document.getElementById(`cupItem${i}`);
-                const ball = document.getElementById(`cupBall${i}`);
-                el?.classList.remove('pickable');
-                if (i === cupsBallLogicalSlot) {
-                    el?.classList.add('lifted', 'win-glow');
-                    ball?.classList.add('visible');
-                }
-            }
-
-            const chosenEl = document.getElementById(`cupItem${cupIdx}`);
-            const statusEl = document.getElementById('cupsStatusText');
+            const won = cupIndex === cupsBallLogicalSlot;
             const params = getCupsDifficultyParams(cupsMultiplier);
+            const winAmount = won ? Math.round(cupsBet * params.mult) : 0;
+            const statusEl = document.getElementById('cupsStatusText');
 
-            if (cupIdx === cupsBallLogicalSlot) {
-                const winAmount = Math.round(cupsBet * params.mult);
+            if (won) {
                 updateBalance(balance + winAmount);
+                updateCupsVisualState({
+                    liftedCups: [cupIndex],
+                    visibleBallCups: [cupsBallLogicalSlot],
+                    pickable: false,
+                    winCup: cupIndex
+                });
                 if (statusEl) {
                     statusEl.className = 'cups-status-text win';
-                    statusEl.innerHTML = `Угадал! Белый мячик здесь • +${winAmount} ${starHtml(14)}`;
+                    statusEl.innerHTML = `Угадал! Мячик здесь • Выигрыш: +${winAmount} ${starHtml(14)}`;
                 }
                 tg.HapticFeedback?.notificationOccurred('success');
             } else {
-                chosenEl?.classList.add('lifted', 'lose-glow');
+                updateCupsVisualState({
+                    liftedCups: [cupIndex, cupsBallLogicalSlot],
+                    visibleBallCups: [cupsBallLogicalSlot],
+                    pickable: false,
+                    winCup: cupsBallLogicalSlot,
+                    loseCup: cupIndex
+                });
                 if (statusEl) {
                     statusEl.className = 'cups-status-text lose';
-                    statusEl.innerText = `Мимо! Белый мячик был под другим колпаком.`;
+                    statusEl.innerText = `Пусто! Мячик был под другим колпаком. Ставка ${cupsBet} сгорела.`;
                 }
                 tg.HapticFeedback?.notificationOccurred('error');
             }
 
-            cupsState = 'idle';
             renderCupsControls();
         }
 
         layoutCupsPositions(0);
         renderCupsControls();
 
-        // ================= КЕЙСЫ И РУЛЕТКА =================
-        function renderCaseArt(container, caseKey) {
-            if (!container) return;
-            const cfg = CASE_SETTINGS[caseKey];
-            const fallback = CASE_FALLBACK_SVG[caseKey] || '';
-            if (cfg && cfg.coverImg) {
+        // ================= СИСТЕМА КЕЙСОВ, ПРОМОКОДА И РУЛЕТКИ =================
+        function renderCaseArt(holderEl, imgFile, fallbackSvg) {
+            holderEl.innerHTML = '';
+            if (imgFile) {
                 const img = document.createElement('img');
-                img.src = cfg.coverImg;
-                img.alt = caseKey;
+                img.src = imgFile;
+                img.alt = 'case';
                 img.decoding = 'async';
-                img.onerror = () => { container.innerHTML = fallback; };
-                container.innerHTML = '';
-                container.appendChild(img);
+                img.onerror = () => {
+                    holderEl.innerHTML = fallbackSvg || fallbackStarSvg(48);
+                };
+                holderEl.appendChild(img);
             } else {
-                container.innerHTML = fallback;
-            }
-        }
-
-        function renderItemArt(container, item) {
-            if (!container) return;
-            const fallback = ITEM_FALLBACK_SVG[item?.artId] || ITEM_FALLBACK_SVG.tamagotchi;
-            if (item && item.img) {
-                const img = document.createElement('img');
-                img.src = item.img;
-                img.alt = item.name || 'nft';
-                img.decoding = 'async';
-                img.onerror = () => { container.innerHTML = fallback; };
-                container.innerHTML = '';
-                container.appendChild(img);
-            } else {
-                container.innerHTML = fallback;
+                holderEl.innerHTML = fallbackSvg || fallbackStarSvg(48);
             }
         }
 
         function initCaseVisuals() {
             Object.keys(CASE_SETTINGS).forEach(key => {
-                renderCaseArt(document.getElementById(`caseVisual-${key}`), key);
+                const cfg = CASE_SETTINGS[key];
+                const holder = document.getElementById(`caseVisual-${key}`);
+                const pill = document.getElementById(`casePill-${key}`);
+                if (holder) renderCaseArt(holder, cfg.coverImg, CASE_FALLBACK_SVG[key]);
+                if (pill) {
+                    if (cfg.requiresPromo) {
+                        pill.innerHTML = activeFreePromoCode ? 'АКТИВЕН ✓' : 'PROMO';
+                    } else if (cfg.price === 0) {
+                        pill.innerHTML = 'FREE';
+                    } else {
+                        pill.innerHTML = `${cfg.price} ${starHtml(12)}`;
+                    }
+                }
             });
-            const farmBtn = document.getElementById('casePill-farm');
-            const limBtn = document.getElementById('casePill-limited');
-            if (farmBtn) farmBtn.innerHTML = `${CASE_SETTINGS.farm.price} ${starHtml(12)}`;
-            if (limBtn) limBtn.innerHTML = `${CASE_SETTINGS.limited.price} ${starHtml(12)}`;
-        }
-        isCaseSystemReady = true;
-        initCaseVisuals();
-
-        function validatePromoCode(rawCode, targetCaseKey = 'free') {
-            const code = normalizePromoCode(rawCode);
-            if (!code) {
-                return { ok: false, reason: "Введи промокод для открытия FREE Кейса." };
-            }
-            const entry = PROMO_DATABASE[code];
-            if (!entry || !entry.active || entry.caseKey !== targetCaseKey) {
-                return { ok: false, reason: "Неверный или неактивный промокод." };
-            }
-            const usedCount = getPromoUsesCount(code);
-            const maxUses = Math.max(1, parseInt(entry.maxUsesPerUser || 1, 10) || 1);
-            if (usedCount >= maxUses) {
-                return { ok: false, reason: "Лимит активаций этого промокода уже исчерпан." };
-            }
-            return {
-                ok: true,
-                code,
-                remaining: maxUses - usedCount,
-                maxUses
-            };
         }
 
-        function getActivePromoCheck() {
-            if (!activeFreePromoCode) return { ok: false };
-            const check = validatePromoCode(activeFreePromoCode, 'free');
-            if (!check.ok) {
-                activeFreePromoCode = null;
+        function openCaseDetail(caseKey) {
+            if (isCaseSpinning) return;
+            selectedCaseKey = CASE_SETTINGS[caseKey] ? caseKey : 'limited';
+            lastWonUid = null;
+            openScreen('case-detail');
+        }
+
+        function buildSparklesOverlayHtml() {
+            return `
+                <div class="nft-sparkle-layer">
+                    <svg class="nft-sparkle-star s1" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z" fill="#ffffff"/>
+                    </svg>
+                    <svg class="nft-sparkle-star s2" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z" fill="#fef08a"/>
+                    </svg>
+                    <svg class="nft-sparkle-star s3" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z" fill="#ffffff"/>
+                    </svg>
+                </div>
+            `;
+        }
+
+        function buildItemMediaHtml(item, isForCollectionCard = false) {
+            const fallback = ITEM_FALLBACK_SVG[item.artId] || fallbackStarSvg(44);
+            const escapedFallback = fallback.replace(/"/g, '&quot;');
+            const imgTag = item.img
+                ? `<img src="${item.img}" alt="${item.name}" decoding="async" onerror="this.parentElement.innerHTML='${escapedFallback}'">`
+                : fallback;
+            const sparkles = isForCollectionCard ? buildSparklesOverlayHtml() : '';
+            return `<span>${imgTag}</span>${sparkles}`;
+        }
+
+        function renderPromoGateUI(cfg) {
+            const box = document.getElementById('promoGateBox');
+            const statusEl = document.getElementById('promoGateStatus');
+            const quotaEl = document.getElementById('promoGateQuotaLabel');
+            const inputEl = document.getElementById('promoCodeInput');
+
+            if (!box) return;
+            if (!cfg.requiresPromo) {
+                box.style.display = 'none';
+                return;
             }
-            return check;
+
+            box.style.display = 'block';
+            if (activeFreePromoCode && PROMO_DATABASE[activeFreePromoCode]) {
+                const entry = PROMO_DATABASE[activeFreePromoCode];
+                const used = getPromoUsesCount(activeFreePromoCode);
+                const left = Math.max(0, (entry.maxUsesPerUser || 1) - used);
+                if (left > 0) {
+                    if (inputEl && !inputEl.value) inputEl.value = activeFreePromoCode;
+                    quotaEl.innerText = `Осталось открытий: ${left}`;
+                    statusEl.className = 'promo-gate-status ok';
+                    statusEl.innerText = `Промокод ${activeFreePromoCode} активен! Можешь открыть кейс.`;
+                    return;
+                } else {
+                    activeFreePromoCode = null;
+                }
+            }
+
+            quotaEl.innerText = 'Нужен промокод';
+            statusEl.className = `promo-gate-status ${promoStatusMessage.type || ''}`;
+            statusEl.innerText = promoStatusMessage.text;
         }
 
         function activatePromoForCase() {
             if (isCaseSpinning) return;
-            const input = document.getElementById('promoCodeInput');
-            const raw = input ? input.value : '';
-            const check = validatePromoCode(raw, 'free');
-            if (!check.ok) {
-                activeFreePromoCode = null;
-                promoStatusMessage = { text: check.reason, type: "err" };
-                tg.HapticFeedback?.notificationOccurred('error');
+            const inputEl = document.getElementById('promoCodeInput');
+            const code = normalizePromoCode(inputEl?.value || '');
+            if (!code) {
+                promoStatusMessage = { text: 'Введи промокод в поле выше.', type: 'err' };
                 renderCaseDetailScreen();
+                tg.HapticFeedback?.notificationOccurred('error');
                 return;
             }
-            activeFreePromoCode = check.code;
-            promoStatusMessage = {
-                text: `Промокод ${check.code} активирован! Доступно открытий: ${check.remaining}.`,
-                type: "ok"
-            };
-            tg.HapticFeedback?.notificationOccurred('success');
+
+            const promoEntry = PROMO_DATABASE[code];
+            if (!promoEntry || !promoEntry.active || promoEntry.caseKey !== selectedCaseKey) {
+                activeFreePromoCode = null;
+                promoStatusMessage = { text: 'Неверный или неактивный промокод.', type: 'err' };
+                renderCaseDetailScreen();
+                tg.HapticFeedback?.notificationOccurred('error');
+                return;
+            }
+
+            const usedCount = getPromoUsesCount(code);
+            const maxUses = Math.max(1, parseInt(promoEntry.maxUsesPerUser || 1, 10));
+            if (usedCount >= maxUses) {
+                activeFreePromoCode = null;
+                promoStatusMessage = { text: 'Этот промокод уже использован.', type: 'err' };
+                renderCaseDetailScreen();
+                tg.HapticFeedback?.notificationOccurred('error');
+                return;
+            }
+
+            activeFreePromoCode = code;
+            promoStatusMessage = { text: `Промокод ${code} активирован!`, type: 'ok' };
+            initCaseVisuals();
             renderCaseDetailScreen();
+            tg.HapticFeedback?.notificationOccurred('success');
         }
 
-        function openCaseDetail(caseKey) {
-            if (isCaseSpinning || !CASE_SETTINGS[caseKey]) return;
-            selectedCaseKey = caseKey;
-            lastWonUid = null;
-            document.getElementById('caseDetailResult').innerText = '';
-            openScreen('case-detail');
-        }
-
-        function buildReelSlots(items) {
+        function buildReelTiles(items, forcedWinItem = null) {
             const track = document.getElementById('reelTrack');
-            if (!track) return;
+            if (!track || items.length === 0) return;
+
             track.style.transition = 'none';
             track.style.transform = 'translateX(0px)';
-            track.innerHTML = '';
 
-            const pool = items && items.length > 0 ? items : getNormalizedCaseItems('limited');
+            const tilesHtml = [];
             for (let i = 0; i < REEL_TOTAL_SLOTS; i++) {
-                const it = pool[i % pool.length];
-                const tile = document.createElement('div');
-                tile.className = `reel-tile ${it.tileBg}`;
-                tile.dataset.slot = String(i);
-                renderItemArt(tile, it);
-                track.appendChild(tile);
-            }
-        }
-
-        function buildSparkleOverlayHtml() {
-            return `<div class="nft-sparkle-layer">
-                <svg class="nft-sparkle-star s1" viewBox="0 0 24 24" fill="none">
-                    <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z" fill="#ffffff"/>
-                </svg>
-                <svg class="nft-sparkle-star s2" viewBox="0 0 24 24" fill="none">
-                    <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z" fill="#fef08a"/>
-                </svg>
-                <svg class="nft-sparkle-star s3" viewBox="0 0 24 24" fill="none">
-                    <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z" fill="#e0f2fe"/>
-                </svg>
-            </div>`;
-        }
-
-        function renderCaseDetailScreen() {
-            const cfg = CASE_SETTINGS[selectedCaseKey];
-            if (!cfg) return;
-
-            const normalizedItems = getNormalizedCaseItems(selectedCaseKey);
-            const isPromoRequired = Boolean(cfg.requiresPromo);
-
-            document.getElementById('caseDetailTopHeader').innerText = cfg.topLabel;
-            document.getElementById('caseDetailTitle').innerText = cfg.title;
-            document.getElementById('caseItemsCountLabel').innerText = `${normalizedItems.length} предметов`;
-
-            const costBadge = document.getElementById('caseDetailCostBadge');
-            costBadge.classList.remove('promo-lock');
-            if (isPromoRequired) {
-                costBadge.classList.add('promo-lock');
-                costBadge.innerText = '🎟 PROMO';
-            } else if (cfg.price > 0) {
-                costBadge.innerHTML = `${cfg.price} ${starHtml(12)}`;
-            } else {
-                costBadge.innerText = cfg.badge || 'FREE';
-            }
-
-            const promoBox = document.getElementById('promoGateBox');
-            const promoInput = document.getElementById('promoCodeInput');
-            const promoQuotaLbl = document.getElementById('promoGateQuotaLabel');
-            const promoStatusEl = document.getElementById('promoGateStatus');
-            const activePromo = isPromoRequired ? getActivePromoCheck() : { ok: false };
-
-            if (promoBox) {
-                if (isPromoRequired) {
-                    promoBox.style.display = 'block';
-                    if (promoInput && activePromo.ok && !promoInput.value) {
-                        promoInput.value = activePromo.code;
-                    }
-                    if (promoQuotaLbl) {
-                        promoQuotaLbl.innerText = activePromo.ok
-                            ? `Осталось: ${activePromo.remaining}`
-                            : 'Нужен промокод';
-                    }
-                    if (promoStatusEl) {
-                        promoStatusEl.className = 'promo-gate-status' + (promoStatusMessage.type ? ` ${promoStatusMessage.type}` : '');
-                        promoStatusEl.innerText = promoStatusMessage.text;
-                    }
+                let item;
+                if (i === REEL_WIN_INDEX && forcedWinItem) {
+                    item = forcedWinItem;
+                } else if (forcedWinItem) {
+                    item = pickWeightedItem(items);
                 } else {
-                    promoBox.style.display = 'none';
+                    item = items[i % items.length];
                 }
+                tilesHtml.push(`
+                    <div class="reel-tile ${item.tileBg}" data-slot="${i}">
+                        ${buildItemMediaHtml(item, false)}
+                    </div>
+                `);
+            }
+            track.innerHTML = tilesHtml.join('');
+        }
+
+        function renderCaseCollections(items) {
+            const grid = document.getElementById('caseCollectionsGrid');
+            const countLabel = document.getElementById('caseItemsCountLabel');
+            if (!grid) return;
+
+            if (countLabel) {
+                countLabel.innerText = `${items.length} шт.`;
             }
 
-            buildReelSlots(normalizedItems);
+            grid.innerHTML = items.map((item, idx) => {
+                const isWinner = lastWonUid && item.uid === lastWonUid;
+                const fxDelay = `${(idx * 0.45) % 3.2}s`;
+                return `
+                    <div class="collection-nft-card ${isWinner ? 'highlighted-win' : ''}">
+                        <div class="collection-art-frame fx-glare ${item.frameClass}" style="--fx-delay: ${fxDelay};">
+                            ${buildItemMediaHtml(item, true)}
+                        </div>
+                        <div class="collection-price-pill">
+                            <span>${item.reward}</span>
+                            ${starHtml(12)}
+                        </div>
+                        <div class="collection-item-name">${item.name}</div>
+                    </div>
+                `;
+            }).join('');
+        }
 
-            const grid = document.getElementById('caseCollectionsGrid');
-            grid.innerHTML = '';
+        function isFree24Ready() {
+            const last = parseInt(localStorage.getItem('luxy_free24') || '0', 10);
+            return (Date.now() - last) >= 86400000;
+        }
 
-            const sortedItems = [...normalizedItems].sort((a, b) => b.reward - a.reward);
-            const maxReward = sortedItems.length > 0 ? sortedItems[0].reward : 0;
+        function isPromoCaseUnlocked(cfg) {
+            if (!cfg.requiresPromo) return true;
+            if (!activeFreePromoCode) return false;
+            const entry = PROMO_DATABASE[activeFreePromoCode];
+            if (!entry || !entry.active || entry.caseKey !== selectedCaseKey) return false;
+            return getPromoUsesCount(activeFreePromoCode) < (entry.maxUsesPerUser || 1);
+        }
 
-            sortedItems.forEach((it, idx) => {
-                const isWon = lastWonUid && it.uid === lastWonUid;
-                const isTopPrize = it.reward === maxReward && maxReward > 0;
-                const isMidOrHighPrize = it.reward >= Math.max(15, maxReward * 0.25);
-
-                const card = document.createElement('div');
-                card.className = `collection-nft-card${isWon ? ' highlighted-win' : ''}`;
-
-                const frame = document.createElement('div');
-                frame.className = `collection-art-frame ${it.frameClass}${isMidOrHighPrize ? ' fx-glare' : ''}`;
-                frame.style.setProperty('--fx-delay', `${(idx * 0.45).toFixed(2)}s`);
-
-                const artSpan = document.createElement('span');
-                artSpan.style.cssText = 'width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative;z-index:2;';
-                renderItemArt(artSpan, it);
-                frame.appendChild(artSpan);
-
-                if (isTopPrize) {
-                    frame.insertAdjacentHTML('beforeend', buildSparkleOverlayHtml());
-                }
-
-                const pricePill = document.createElement('div');
-                pricePill.className = 'collection-price-pill';
-                pricePill.innerHTML = `${it.reward} ${starHtml(12)}`;
-
-                const nameEl = document.createElement('div');
-                nameEl.className = 'collection-item-name';
-                nameEl.innerText = it.name;
-
-                card.appendChild(frame);
-                card.appendChild(pricePill);
-                card.appendChild(nameEl);
-                grid.appendChild(card);
-            });
-
+        function updateCaseActionButton() {
+            const cfg = CASE_SETTINGS[selectedCaseKey];
             const btn = document.getElementById('caseDetailActionBtn');
-            btn.classList.remove('topup-orange', 'win-state', 'locked-state');
+            const badge = document.getElementById('caseDetailCostBadge');
+            if (!cfg || !btn) return;
+
+            btn.classList.remove('win-state', 'locked-state', 'topup-orange');
             btn.disabled = false;
+            if (badge) badge.classList.remove('promo-lock');
 
             if (isCaseSpinning) {
                 btn.classList.add('locked-state');
                 btn.disabled = true;
                 btn.innerText = 'ОТКРЫВАЕМ КЕЙС...';
-            } else if (isPromoRequired) {
-                if (activePromo.ok) {
-                    btn.classList.add('win-state');
-                    btn.innerHTML = `Открыть FREE кейс (${activePromo.code})`;
-                } else {
-                    btn.classList.add('locked-state');
-                    btn.disabled = true;
-                    btn.innerText = 'Введи промокод выше';
-                }
-            } else if (cfg.price > 0) {
-                if (balance < cfg.price) {
-                    const missing = cfg.price - balance;
-                    btn.classList.add('topup-orange');
-                    btn.innerHTML = `Пополнить +${missing} ${starHtml(16)}`;
-                } else {
-                    btn.innerHTML = `Открыть за ${cfg.price} ${starHtml(16)}`;
-                }
-            } else if (selectedCaseKey === 'free24') {
-                const last = parseInt(localStorage.getItem('luxy_free24_case') || '0', 10);
-                if (Date.now() - last < 86400000) {
-                    btn.classList.add('locked-state');
-                    btn.disabled = true;
-                    btn.innerText = 'Уже открыто • Жди 24ч';
-                } else {
-                    btn.classList.add('win-state');
-                    btn.innerText = 'Открыть бесплатно (24ч)';
-                }
+                return;
             }
+
+            if (cfg.requiresPromo) {
+                const unlocked = isPromoCaseUnlocked(cfg);
+                if (badge) {
+                    badge.classList.add('promo-lock');
+                    badge.innerHTML = unlocked ? `PROMO: ${activeFreePromoCode}` : 'ТОЛЬКО ПО ПРОМОКОДУ';
+                }
+                if (!unlocked) {
+                    btn.classList.add('locked-state');
+                    btn.disabled = true;
+                    btn.innerText = 'ВВЕДИТЕ ПРОМОКОД ВЫШЕ';
+                    return;
+                }
+                btn.classList.add('win-state');
+                btn.innerHTML = 'ОТКРЫТЬ ПО ПРОМОКОДУ';
+                return;
+            }
+
+            if (selectedCaseKey === 'free24') {
+                const ready = isFree24Ready();
+                if (badge) badge.innerHTML = ready ? 'FREE • ДОСТУПНО' : 'КУЛДАУН 24Ч';
+                if (!ready) {
+                    btn.classList.add('locked-state');
+                    btn.disabled = true;
+                    btn.innerText = 'УЖЕ ПОЛУЧЕНО (ЖДИ 24Ч)';
+                    return;
+                }
+                btn.classList.add('win-state');
+                btn.innerHTML = 'ОТКРЫТЬ БЕСПЛАТНО';
+                return;
+            }
+
+            if (cfg.price === 0) {
+                if (badge) badge.innerHTML = 'FREE';
+                btn.classList.add('win-state');
+                btn.innerHTML = 'ОТКРЫТЬ БЕСПЛАТНО';
+                return;
+            }
+
+            if (badge) {
+                badge.innerHTML = `${cfg.price} ${starHtml(12)}`;
+            }
+
+            if (balance < cfg.price) {
+                const missing = cfg.price - balance;
+                btn.classList.add('topup-orange');
+                btn.innerHTML = `Пополнить баланс +${missing} ${starHtml(16)}`;
+            } else {
+                btn.innerHTML = `Открыть за ${cfg.price} ${starHtml(16)}`;
+            }
+        }
+
+        function renderCaseDetailScreen() {
+            const cfg = CASE_SETTINGS[selectedCaseKey];
+            if (!cfg) return;
+            const items = getNormalizedCaseItems(selectedCaseKey);
+
+            document.getElementById('caseDetailTopHeader').innerText = cfg.topLabel;
+            document.getElementById('caseDetailTitle').innerText = cfg.title;
+
+            renderPromoGateUI(cfg);
+
+            const resEl = document.getElementById('caseDetailResult');
+            if (resEl && !lastWonUid) {
+                resEl.innerHTML = '';
+            }
+
+            buildReelTiles(items, null);
+            renderCaseCollections(items);
+            updateCaseActionButton();
         }
 
         function handleCaseDetailAction() {
@@ -5124,230 +5212,221 @@
             const cfg = CASE_SETTINGS[selectedCaseKey];
             if (!cfg) return;
 
-            const normalizedItems = getNormalizedCaseItems(selectedCaseKey);
-            if (normalizedItems.length === 0) return;
-
-            let usedPromoCodeNow = null;
-
             if (cfg.requiresPromo) {
-                const check = getActivePromoCheck();
-                if (!check.ok) {
-                    promoStatusMessage = { text: "Сначала введи и активируй действующий промокод!", type: "err" };
-                    renderCaseDetailScreen();
+                if (!isPromoCaseUnlocked(cfg)) {
+                    promoStatusMessage = { text: 'Сначала введи и активируй рабочий промокод!', type: 'err' };
+                    renderPromoGateUI(cfg);
                     tg.HapticFeedback?.notificationOccurred('error');
                     return;
                 }
-                usedPromoCodeNow = check.code;
-            } else if (cfg.price > 0) {
+                incrementPromoUses(activeFreePromoCode);
+                if (!isPromoCaseUnlocked(cfg)) {
+                    activeFreePromoCode = null;
+                    promoStatusMessage = { text: 'Промокод использован. Введи новый код для следующего открытия.', type: '' };
+                }
+                initCaseVisuals();
+                spinSelectedCase();
+                return;
+            }
+
+            if (selectedCaseKey === 'free24') {
+                if (!isFree24Ready()) {
+                    tg.showAlert("Бесплатный кейс FREE24 доступен раз в 24 часа!");
+                    return;
+                }
+                localStorage.setItem('luxy_free24', Date.now());
+                document.getElementById('free24Timer').innerText = "Получено ✓";
+                document.getElementById('rewardBadge').style.display = "none";
+                updateRewardBadge();
+                spinSelectedCase();
+                return;
+            }
+
+            if (cfg.price > 0) {
                 if (balance < cfg.price) {
-                    const missing = cfg.price - balance;
-                    setStarInput(missing);
                     openTopup();
                     return;
                 }
                 updateBalance(balance - cfg.price);
-            } else if (selectedCaseKey === 'free24') {
-                const last = parseInt(localStorage.getItem('luxy_free24_case') || '0', 10);
-                if (Date.now() - last < 86400000) {
-                    tg.showAlert("Бесплатный кейс раз в 24 часа уже открыт!");
-                    return;
-                }
-                localStorage.setItem('luxy_free24_case', Date.now());
             }
 
-            if (usedPromoCodeNow) {
-                incrementPromoUses(usedPromoCodeNow);
-                const recheck = validatePromoCode(usedPromoCodeNow, 'free');
-                if (recheck.ok) {
-                    activeFreePromoCode = recheck.code;
-                    promoStatusMessage = {
-                        text: `Промокод ${recheck.code} применён! Осталось открытий: ${recheck.remaining}.`,
-                        type: "ok"
-                    };
-                } else {
-                    activeFreePromoCode = null;
-                    promoStatusMessage = {
-                        text: `Промокод ${usedPromoCodeNow} использован. Введи новый код для следующего открытия.`,
-                        type: ""
-                    };
-                }
-            }
+            spinSelectedCase();
+        }
+
+        function spinSelectedCase() {
+            const cfg = CASE_SETTINGS[selectedCaseKey];
+            const items = getNormalizedCaseItems(selectedCaseKey);
+            if (!cfg || items.length === 0) return;
+
+            const wonItem = pickWeightedItem(items);
+            if (!wonItem) return;
 
             isCaseSpinning = true;
             lastWonUid = null;
-            document.getElementById('caseDetailResult').innerText = '';
-            renderCaseDetailScreen();
+            registerCaseOpen();
+            updateCaseActionButton();
 
-            const wonItem = pickWeightedItem(normalizedItems);
-
-            const track = document.getElementById('reelTrack');
-            const winWindow = document.getElementById('reelWindow');
-            track.style.transition = 'none';
-            track.style.transform = 'translateX(0px)';
-            track.innerHTML = '';
-
-            for (let i = 0; i < REEL_TOTAL_SLOTS; i++) {
-                const itemForSlot = (i === REEL_WIN_INDEX)
-                    ? wonItem
-                    : normalizedItems[Math.floor(Math.random() * normalizedItems.length)];
-                const tile = document.createElement('div');
-                tile.className = `reel-tile ${itemForSlot.tileBg}`;
-                tile.dataset.slot = String(i);
-                renderItemArt(tile, itemForSlot);
-                track.appendChild(tile);
+            const resEl = document.getElementById('caseDetailResult');
+            if (resEl) {
+                resEl.style.color = 'var(--muted)';
+                resEl.innerText = 'Крутим рулетку...';
             }
 
-            const winTile = track.querySelector(`[data-slot="${REEL_WIN_INDEX}"]`);
-            const rawShift = Math.max(0, (winTile.offsetLeft + winTile.offsetWidth / 2) - (winWindow.clientWidth / 2));
-            const targetShift = Math.min(REEL_MAX_SHIFT_PX, rawShift);
+            buildReelTiles(items, wonItem);
+
+            const track = document.getElementById('reelTrack');
+            const reelWin = document.getElementById('reelWindow');
+            const winTile = track.querySelector(`.reel-tile[data-slot="${REEL_WIN_INDEX}"]`);
+
+            const winRect = reelWin.getBoundingClientRect();
+            const tileRect = winTile.getBoundingClientRect();
+            const rawOffset = (tileRect.left + tileRect.width / 2) - (winRect.left + winRect.width / 2);
+            const targetShift = Math.min(REEL_MAX_SHIFT_PX, Math.max(0, rawOffset));
 
             let step = 0;
-
-            const spinInterval = setInterval(() => {
+            const timer = setInterval(() => {
                 step++;
-                const t = Math.min(1, step / REEL_TOTAL_STEPS);
-                const ease = 1 - Math.pow(1 - t, 3);
-                track.style.transform = `translateX(-${Math.round(targetShift * ease)}px)`;
+                const t = step / REEL_TOTAL_STEPS;
+                const easeOut = 1 - Math.pow(1 - t, 3);
+                track.style.transform = `translateX(-${targetShift * easeOut}px)`;
 
                 if (step >= REEL_TOTAL_STEPS) {
-                    clearInterval(spinInterval);
+                    clearInterval(timer);
                     winTile.classList.add('won-center');
-                    updateBalance(balance + wonItem.reward);
-                    lastWonUid = wonItem.uid;
                     isCaseSpinning = false;
-                    registerCaseOpen();
+                    lastWonUid = wonItem.uid;
 
-                    document.getElementById('caseDetailResult').innerHTML =
-                        `Выпал ${wonItem.name}: +${wonItem.reward} ${starHtml(15)}`;
+                    updateBalance(balance + wonItem.reward);
+                    renderCaseCollections(items);
+                    renderPromoGateUI(cfg);
+                    updateCaseActionButton();
 
-                    renderCaseDetailScreen();
+                    if (resEl) {
+                        resEl.style.color = 'var(--win)';
+                        resEl.innerHTML = `Выпал «${wonItem.name}»! +${wonItem.reward} ${starHtml(14)}`;
+                    }
+
                     tg.HapticFeedback?.notificationOccurred('success');
                 }
             }, REEL_STEP_MS);
         }
 
-        // ================= ЗАДАНИЯ И ЕЖЕДНЕВНОЕ ПОСЕЩЕНИЕ =================
-        const QUEST_STATE_KEY = 'luxy_quests_v1';
+        isCaseSystemReady = true;
+        initCaseVisuals();
 
-        function getTodayStr() {
+        // ================= ЗАДАНИЯ =================
+        const QUESTS_STORAGE_KEY = "luxy_quests_v1";
+
+        const QUEST_DEFINITIONS = [
+            { id: "open_3_cases", title: "Открыть 3 кейса", target: 3, reward: 5 },
+            { id: "play_rocket_10", title: "Сыграть в ракетку 10 раз", target: 10, reward: 15 },
+            { id: "visit_7_days", title: "Заходить 7 дней подряд", target: 7, reward: 20 }
+        ];
+
+        function getLocalDateKey(dateObj = new Date()) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function getYesterdayDateKey() {
             const d = new Date();
-            const y = d.getFullYear();
-            const m = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            return `${y}-${m}-${day}`;
+            d.setDate(d.getDate() - 1);
+            return getLocalDateKey(d);
         }
 
-        function getYesterdayStr() {
-            const d = new Date(Date.now() - 86400000);
-            const y = d.getFullYear();
-            const m = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            return `${y}-${m}-${day}`;
-        }
-
-        function loadQuestState() {
+        function loadQuestsState() {
+            let state = null;
             try {
-                const raw = localStorage.getItem(QUEST_STATE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    return {
-                        casesOpened: parsed.casesOpened || 0,
-                        rocketPlays: parsed.rocketPlays || 0,
-                        visitStreak: parsed.visitStreak || 0,
-                        lastVisitDate: parsed.lastVisitDate || null,
-                        claimed: parsed.claimed || {}
-                    };
-                }
-            } catch (_) {}
-            return {
-                casesOpened: 0,
-                rocketPlays: 0,
-                visitStreak: 0,
-                lastVisitDate: null,
-                claimed: {}
-            };
+                state = JSON.parse(localStorage.getItem(QUESTS_STORAGE_KEY) || "null");
+            } catch (_) {
+                state = null;
+            }
+            if (!state || typeof state !== "object") state = {};
+            if (!state.progress || typeof state.progress !== "object") state.progress = {};
+            if (!state.claimed || typeof state.claimed !== "object") state.claimed = {};
+
+            QUEST_DEFINITIONS.forEach(q => {
+                if (typeof state.progress[q.id] !== "number") state.progress[q.id] = 0;
+                if (typeof state.claimed[q.id] !== "boolean") state.claimed[q.id] = false;
+            });
+            return state;
         }
 
-        function saveQuestState(st) {
-            localStorage.setItem(QUEST_STATE_KEY, JSON.stringify(st));
+        function saveQuestsState(state) {
+            localStorage.setItem(QUESTS_STORAGE_KEY, JSON.stringify(state));
         }
 
         function registerDailyVisit() {
-            const st = loadQuestState();
-            const today = getTodayStr();
-            if (st.lastVisitDate === today) {
-                if (st.visitStreak < 1) {
-                    st.visitStreak = 1;
-                    saveQuestState(st);
+            const state = loadQuestsState();
+            const today = getLocalDateKey();
+            const yesterday = getYesterdayDateKey();
+
+            if (state.lastVisitDate !== today) {
+                if (state.lastVisitDate === yesterday) {
+                    state.progress.visit_7_days = (state.progress.visit_7_days || 0) + 1;
+                } else {
+                    state.progress.visit_7_days = 1;
+                    state.claimed.visit_7_days = false;
                 }
-                return;
+                state.lastVisitDate = today;
+                saveQuestsState(state);
             }
-            if (st.lastVisitDate === getYesterdayStr()) {
-                st.visitStreak = (st.visitStreak || 0) + 1;
-            } else {
-                st.visitStreak = 1;
-            }
-            st.lastVisitDate = today;
-            saveQuestState(st);
             updateRewardBadge();
         }
 
         function registerCaseOpen() {
-            const st = loadQuestState();
-            st.casesOpened = (st.casesOpened || 0) + 1;
-            saveQuestState(st);
+            const state = loadQuestsState();
+            state.progress.open_3_cases = (state.progress.open_3_cases || 0) + 1;
+            saveQuestsState(state);
             updateRewardBadge();
             if (currentScreenName === 'rewards') renderQuests();
         }
 
         function registerRocketPlay() {
-            const st = loadQuestState();
-            st.rocketPlays = (st.rocketPlays || 0) + 1;
-            saveQuestState(st);
+            const state = loadQuestsState();
+            state.progress.play_rocket_10 = (state.progress.play_rocket_10 || 0) + 1;
+            saveQuestsState(state);
             updateRewardBadge();
             if (currentScreenName === 'rewards') renderQuests();
         }
 
-        function getQuestsList() {
-            const st = loadQuestState();
-            return [
-                {
-                    id: 'open_5_cases',
-                    title: 'Открыть 5 кейсов',
-                    reward: 3,
-                    progress: Math.min(5, st.casesOpened || 0),
-                    target: 5,
-                    claimed: Boolean(st.claimed?.open_5_cases)
-                },
-                {
-                    id: 'play_10_rocket',
-                    title: 'Сыграть в ракетку 10 раз',
-                    reward: 2,
-                    progress: Math.min(10, st.rocketPlays || 0),
-                    target: 10,
-                    claimed: Boolean(st.claimed?.play_10_rocket)
-                },
-                {
-                    id: 'visit_3_days',
-                    title: 'Посетить сайт 3 дня подряд',
-                    reward: 4,
-                    progress: Math.min(3, st.visitStreak || 0),
-                    target: 3,
-                    claimed: Boolean(st.claimed?.visit_3_days)
-                }
-            ];
+        function claimQuestReward(questId) {
+            const def = QUEST_DEFINITIONS.find(q => q.id === questId);
+            if (!def) return;
+
+            const state = loadQuestsState();
+            const currentVal = state.progress[questId] || 0;
+            if (state.claimed[questId] || currentVal < def.target) return;
+
+            state.claimed[questId] = true;
+            saveQuestsState(state);
+
+            updateBalance(balance + def.reward);
+            renderQuests();
+            updateRewardBadge();
+            tg.HapticFeedback?.notificationOccurred('success');
+            tg.showAlert(`Задание выполнено! Начислено +${def.reward} звёзд!`);
         }
 
         function updateRewardBadge() {
             const badge = document.getElementById('rewardBadge');
             if (!badge) return;
+
+            const state = loadQuestsState();
             const lastFree = parseInt(localStorage.getItem('luxy_free24') || '0', 10);
-            const freeAvailable = (Date.now() - lastFree >= 86400000) ? 1 : 0;
-            const readyQuests = getQuestsList().filter(q => !q.claimed && q.progress >= q.target).length;
-            const total = freeAvailable + readyQuests;
-            if (total > 0) {
+            let available = (Date.now() - lastFree >= 86400000) ? 1 : 0;
+
+            QUEST_DEFINITIONS.forEach(q => {
+                if (!state.claimed[q.id] && (state.progress[q.id] || 0) >= q.target) {
+                    available++;
+                }
+            });
+
+            if (available > 0) {
                 badge.style.display = 'flex';
-                badge.innerText = total;
+                badge.innerText = String(available);
             } else {
                 badge.style.display = 'none';
             }
@@ -5356,51 +5435,35 @@
         function renderQuests() {
             const container = document.getElementById('questsList');
             if (!container) return;
-            const quests = getQuestsList();
-            container.innerHTML = quests.map(q => {
-                const pct = Math.min(100, Math.round((q.progress / q.target) * 100));
-                const isReady = q.progress >= q.target && !q.claimed;
-                let btnHtml = '';
-                if (q.claimed) {
-                    btnHtml = `<button class="quest-btn" disabled>Получено ✓</button>`;
-                } else if (isReady) {
-                    btnHtml = `<button class="quest-btn" onclick="claimQuest('${q.id}')">Забрать</button>`;
-                } else {
-                    btnHtml = `<button class="quest-btn" disabled>В процессе</button>`;
-                }
+
+            const state = loadQuestsState();
+            container.innerHTML = QUEST_DEFINITIONS.map(q => {
+                const rawVal = state.progress[q.id] || 0;
+                const clamped = Math.min(rawVal, q.target);
+                const pct = Math.round((clamped / q.target) * 100);
+                const isClaimed = Boolean(state.claimed[q.id]);
+                const canClaim = !isClaimed && rawVal >= q.target;
+
+                let btnText = `${clamped} / ${q.target}`;
+                if (isClaimed) btnText = 'Получено ✓';
+                else if (canClaim) btnText = 'Забрать';
 
                 return `
-                    <div class="quest-card ${q.claimed || isReady ? 'done' : ''}">
+                    <div class="quest-card ${(isClaimed || canClaim) ? 'done' : ''}">
                         <div class="quest-top">
                             <div>
                                 <div class="quest-name">${q.title}</div>
                                 <div class="quest-reward">Награда: +${q.reward} ${starHtml(13)}</div>
                             </div>
-                            ${btnHtml}
+                            <button class="quest-btn" ${canClaim ? '' : 'disabled'} onclick="claimQuestReward('${q.id}')">${btnText}</button>
                         </div>
                         <div class="quest-bar">
                             <div class="quest-bar-fill" style="width:${pct}%"></div>
                         </div>
-                        <div class="quest-progress-text">Прогресс: ${q.progress} / ${q.target}</div>
+                        <div class="quest-progress-text">Прогресс: ${clamped} из ${q.target}</div>
                     </div>
                 `;
             }).join('');
-            updateRewardBadge();
-        }
-
-        function claimQuest(questId) {
-            const quests = getQuestsList();
-            const q = quests.find(item => item.id === questId);
-            if (!q || q.claimed || q.progress < q.target) return;
-
-            const st = loadQuestState();
-            st.claimed[questId] = true;
-            saveQuestState(st);
-
-            updateBalance(balance + q.reward);
-            renderQuests();
-            tg.HapticFeedback?.notificationOccurred('success');
-            tg.showAlert(`Задание выполнено! Начислено +${q.reward} звёзд!`);
         }
 
         registerDailyVisit();
