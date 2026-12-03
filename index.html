@@ -1766,6 +1766,55 @@
             cursor: not-allowed;
         }
 
+        /* --- ПРОФИЛЬ --- */
+        .profile-top {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .profile-ava {
+            width: 84px;
+            height: 84px;
+            border-radius: 26px;
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 34px;
+            font-weight: 800;
+            overflow: hidden;
+            box-shadow: 0 8px 22px rgba(99, 102, 241, 0.4);
+        }
+        .profile-ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .profile-name { font-size: 20px; font-weight: 900; }
+        .profile-balance {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--gold);
+        }
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .stat-box {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        .stat-box-num { font-size: 26px; font-weight: 900; color: #fff; }
+        .stat-box-label { font-size: 11px; font-weight: 700; color: var(--muted); text-align: center; }
+
         /* --- НИЖНЕЕ МЕНЮ --- */
         .bottom-nav {
             position: fixed;
@@ -2533,13 +2582,43 @@
         </div>
     </div>
 
-    <div id="screen-rating" class="screen">
+    <!-- ================= ЭКРАН: ПРОФИЛЬ ================= -->
+    <div id="screen-profile" class="screen">
         <div class="panel-box">
-            <h3>Топ игроков</h3>
-            <div style="text-align:left; margin-top:14px; display:flex; flex-direction:column; gap:12px; font-size:14px;">
-                <div style="display:flex; justify-content:space-between;"><span>1. Al**ar</span><b style="color:var(--gold);">14 250 <span class="star-slot" data-size="14"></span></b></div>
-                <div style="display:flex; justify-content:space-between;"><span>2. Cr*****ng</span><b style="color:var(--gold);">9 840 <span class="star-slot" data-size="14"></span></b></div>
-                <div style="display:flex; justify-content:space-between;"><span>3. Di***in</span><b style="color:var(--gold);">6 120 <span class="star-slot" data-size="14"></span></b></div>
+            <div class="profile-top">
+                <div class="profile-ava" id="profileAvatar">L</div>
+                <div class="profile-name" id="profileName">Игрок</div>
+                <div class="profile-balance" id="profileBalance"></div>
+            </div>
+            <div class="stat-grid">
+                <div class="stat-box">
+                    <div class="stat-box-num" id="profileRocketPlays">0</div>
+                    <div class="stat-box-label">🚀 Игр в Ракетку</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-box-num" id="profileCasesOpened">0</div>
+                    <div class="stat-box-label">🎁 Открыто кейсов</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel-box">
+            <h3>🎟 Промокоды</h3>
+            <p style="font-size:12px; color:var(--muted); margin:8px 0 4px;">Введи промокод и получи звёзды на баланс</p>
+            <div class="promo-gate-box" style="margin:10px 0 0; background:transparent; border:none; padding:0;">
+                <div class="promo-gate-row">
+                    <input
+                        type="text"
+                        id="profilePromoInput"
+                        class="promo-gate-input"
+                        placeholder="ВВЕДИ ПРОМОКОД"
+                        maxlength="32"
+                        autocomplete="off"
+                        onkeydown="if(event.key==='Enter'){event.preventDefault();redeemBonusPromo();}"
+                    >
+                    <button type="button" class="promo-gate-btn" onclick="redeemBonusPromo()">Активировать</button>
+                </div>
+                <div class="promo-gate-status" id="profilePromoStatus"></div>
             </div>
         </div>
     </div>
@@ -2571,9 +2650,9 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
             <span>Главная</span>
         </button>
-        <button class="nav-item" onclick="navTo('rating', this)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/><path d="M4 22h16"/></svg>
-            <span>Рейтинг</span>
+        <button class="nav-item" onclick="navTo('profile', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>
+            <span>Профиль</span>
         </button>
         <button class="nav-item" onclick="navTo('rewards', this)">
             <span class="badge-count" id="rewardBadge">1</span>
@@ -3128,6 +3207,9 @@
             const disp = document.getElementById('balanceDisplay');
             if (disp) disp.innerText = String(balance);
 
+            // обновляем баланс в профиле, если он открыт
+            if (currentScreenName === 'profile' && typeof renderProfile === 'function') renderProfile();
+
             scheduleExternalSync(shouldSync, pushCloud, false);
         }
 
@@ -3255,6 +3337,7 @@
                 renderPlayerBets();
             }
             if (currentScreenName === 'rewards' && typeof renderQuests === 'function') renderQuests();
+            if (currentScreenName === 'profile' && typeof renderProfile === 'function') renderProfile();
         }
         refreshAllStarSlots();
 
@@ -3460,6 +3543,7 @@
             if (name === 'cases') initCaseVisuals();
             if (name === 'case-detail') renderCaseDetailScreen();
             if (name === 'rewards') renderQuests();
+            if (name === 'profile') renderProfile();
             tg.HapticFeedback?.selectionChanged();
         }
         function navTo(name, btn) {
@@ -5314,6 +5398,133 @@
         isCaseSystemReady = true;
         initCaseVisuals();
 
+        // ================= ПРОМОКОДЫ НА ЗВЁЗДЫ (ПРОФИЛЬ) =================
+        // Сюда добавляй новые промокоды:
+        //   reward   — сколько звёзд даёт промокод
+        //   maxUses  — сколько раз один игрок может активировать этот код
+        //   active   — true/false, включить или выключить код
+        const PROMO_CODES = {
+            "WELCOME10": { reward: 10,  maxUses: 1, active: true },
+            "LUXY50":    { reward: 50,  maxUses: 1, active: true },
+            "BONUS25":   { reward: 25,  maxUses: 3, active: true },
+            "VIP100":    { reward: 100, maxUses: 1, active: true },
+            "OLDCODE":   { reward: 15,  maxUses: 1, active: false }
+        };
+
+        const BONUS_PROMO_USAGE_KEY = "luxy_bonus_promo_usage_v1";
+        const STATS_KEY = "luxy_stats_v1";
+
+        function loadBonusPromoUsage() {
+            try {
+                const parsed = JSON.parse(localStorage.getItem(BONUS_PROMO_USAGE_KEY) || "{}");
+                return parsed && typeof parsed === "object" ? parsed : {};
+            } catch (_) { return {}; }
+        }
+
+        function getBonusPromoUses(code) {
+            return Math.max(0, parseInt(loadBonusPromoUsage()[code] || 0, 10) || 0);
+        }
+
+        function incrementBonusPromoUses(code) {
+            const usage = loadBonusPromoUsage();
+            usage[code] = getBonusPromoUses(code) + 1;
+            localStorage.setItem(BONUS_PROMO_USAGE_KEY, JSON.stringify(usage));
+        }
+
+        function setProfilePromoStatus(text, type = "") {
+            const el = document.getElementById('profilePromoStatus');
+            if (!el) return;
+            el.className = `promo-gate-status ${type}`;
+            el.innerText = text;
+        }
+
+        function redeemBonusPromo() {
+            const input = document.getElementById('profilePromoInput');
+            const code = normalizePromoCode(input?.value || '');
+
+            if (!code) {
+                setProfilePromoStatus('Введи промокод в поле выше.', 'err');
+                tg.HapticFeedback?.notificationOccurred('error');
+                return;
+            }
+
+            const entry = PROMO_CODES[code];
+            if (!entry || !entry.active) {
+                setProfilePromoStatus('Неверный или неактивный промокод.', 'err');
+                tg.HapticFeedback?.notificationOccurred('error');
+                return;
+            }
+
+            if (getBonusPromoUses(code) >= Math.max(1, entry.maxUses || 1)) {
+                setProfilePromoStatus('Ты уже использовал этот промокод максимальное число раз.', 'err');
+                tg.HapticFeedback?.notificationOccurred('error');
+                return;
+            }
+
+            incrementBonusPromoUses(code);
+            updateBalance(balance + entry.reward);
+            if (input) input.value = '';
+            const left = Math.max(0, entry.maxUses - getBonusPromoUses(code));
+            setProfilePromoStatus(`Промокод активирован! +${entry.reward} звёзд. Осталось использований: ${left}`, 'ok');
+            renderProfile();
+            tg.HapticFeedback?.notificationOccurred('success');
+            tg.showAlert(`Промокод ${code}: начислено +${entry.reward} звёзд!`);
+        }
+
+        // ================= СТАТИСТИКА И ПРОФИЛЬ =================
+        function loadStats() {
+            let s = null;
+            try { s = JSON.parse(localStorage.getItem(STATS_KEY) || "null"); } catch (_) {}
+            if (!s || typeof s !== "object") {
+                // первый запуск: подтягиваем уже накопленный прогресс из заданий
+                const q = loadQuestsState();
+                s = {
+                    rocketPlays: q.progress.play_rocket_10 || 0,
+                    casesOpened: q.progress.open_3_cases || 0
+                };
+                localStorage.setItem(STATS_KEY, JSON.stringify(s));
+            }
+            s.rocketPlays = Math.max(0, parseInt(s.rocketPlays, 10) || 0);
+            s.casesOpened = Math.max(0, parseInt(s.casesOpened, 10) || 0);
+            return s;
+        }
+
+        function bumpStat(field) {
+            const s = loadStats();
+            s[field] = (s[field] || 0) + 1;
+            localStorage.setItem(STATS_KEY, JSON.stringify(s));
+            if (currentScreenName === 'profile') renderProfile();
+        }
+
+        function renderProfile() {
+            const avaEl = document.getElementById('profileAvatar');
+            const nameEl = document.getElementById('profileName');
+            const balEl = document.getElementById('profileBalance');
+            if (!avaEl) return;
+
+            const displayName = user ? (user.first_name + (user.last_name ? ' ' + user.last_name : '')) : myName;
+            nameEl.innerText = displayName;
+            balEl.innerHTML = `Баланс: ${balance} ${starHtml(14)}`;
+
+            const initial = (myName[0] || 'L').toUpperCase();
+            if (myPhotoUrl) {
+                if (!avaEl.querySelector('img')) {
+                    const img = document.createElement('img');
+                    img.src = myPhotoUrl;
+                    img.onerror = () => { avaEl.innerHTML = ''; avaEl.innerText = initial; };
+                    avaEl.innerHTML = '';
+                    avaEl.appendChild(img);
+                }
+            } else {
+                avaEl.innerHTML = '';
+                avaEl.innerText = initial;
+            }
+
+            const stats = loadStats();
+            document.getElementById('profileRocketPlays').innerText = String(stats.rocketPlays);
+            document.getElementById('profileCasesOpened').innerText = String(stats.casesOpened);
+        }
+
         // ================= ЗАДАНИЯ =================
         const QUESTS_STORAGE_KEY = "luxy_quests_v1";
 
@@ -5377,6 +5588,7 @@
         }
 
         function registerCaseOpen() {
+            bumpStat('casesOpened');
             const state = loadQuestsState();
             state.progress.open_3_cases = (state.progress.open_3_cases || 0) + 1;
             saveQuestsState(state);
@@ -5385,6 +5597,7 @@
         }
 
         function registerRocketPlay() {
+            bumpStat('rocketPlays');
             const state = loadQuestsState();
             state.progress.play_rocket_10 = (state.progress.play_rocket_10 || 0) + 1;
             saveQuestsState(state);
