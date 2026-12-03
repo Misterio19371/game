@@ -869,6 +869,9 @@
             border: 1px solid transparent;
             font-size: 12px;
         }
+        .player-bet-row.anim-join {
+            animation: popIn 0.22s ease-out;
+        }
         .player-bet-row.me {
             border-color: rgba(139, 92, 246, 0.5);
             background: rgba(139, 92, 246, 0.12);
@@ -2259,6 +2262,49 @@
             ]
         };
 
+        // ================= НАСТРОЙКА РАНДОМА УЧАСТНИКОВ И БАНКА В РАКЕТКЕ =================
+        const ROCKET_PARTICIPANTS_CONFIG = {
+            // Шансы на итоговое количество людей в раунде (minPeople..maxPeople и weight = шанс)
+            countTiers: [
+                { name: "quiet",  minPeople: 4,  maxPeople: 6,  weight: 25 }, // 25% шанс: тихий раунд (4-6 чел.)
+                { name: "normal", minPeople: 7,  maxPeople: 10, weight: 45 }, // 45% шанс: обычный раунд (7-10 чел.)
+                { name: "crowd",  minPeople: 11, maxPeople: 14, weight: 30 }  // 30% шанс: аншлаг (11-14 чел.)
+            ],
+            // Доля участников, которая видна сразу при старте ожидания (остальные дозаходят в течение 10с)
+            initialVisibleRatio: 0.45,
+            // Настройка ставок участников для формирования случайного банка раунда
+            stakeTiers: [
+                { name: "small",  stakes: [1, 2, 3, 4, 5],       weight: 48 }, // 48% шанс на мелкую ставку
+                { name: "medium", stakes: [6, 8, 10, 12, 15],    weight: 34 }, // 34% шанс на среднюю ставку
+                { name: "high",   stakes: [20, 25, 35, 50, 75],  weight: 18 }  // 18% шанс на крупную ставку (разгоняет банк)
+            ]
+        };
+
+        function rollTargetRoundParticipants() {
+            const tiers = (ROCKET_PARTICIPANTS_CONFIG.countTiers || [])
+                .map(t => ({
+                    min: Math.max(1, parseInt(t.minPeople, 10) || 4),
+                    max: Math.max(1, parseInt(t.maxPeople, 10) || 8),
+                    weight: Math.max(0, Number(t.weight) || 0)
+                }))
+                .filter(t => t.weight > 0 && t.max >= t.min);
+
+            if (tiers.length === 0) return 5 + Math.floor(Math.random() * 6);
+
+            const totalWeight = tiers.reduce((acc, t) => acc + t.weight, 0);
+            let roll = Math.random() * totalWeight;
+            let chosen = tiers[tiers.length - 1];
+
+            for (const tier of tiers) {
+                roll -= tier.weight;
+                if (roll <= 0) {
+                    chosen = tier;
+                    break;
+                }
+            }
+            return chosen.min + Math.floor(Math.random() * (chosen.max - chosen.min + 1));
+        }
+
         function rollCrashMultiplier() {
             const cap = Math.max(1.1, Number(ROCKET_CLIMB_CONFIG.maxMultiplierCap) || 50);
             const activeTiers = (ROCKET_CLIMB_CONFIG.tiers || [])
@@ -2741,6 +2787,7 @@
         let rBet = 1;
         let myActiveBet = null;
         let roundPlayers = [];
+        let targetRoundBotsCount = 8;
         let usedNicksInRound = new Set();
         let rocketHistoryList = [2.91, 4.77, 1.12, 2.96, 3.38, 2.19, 1.06, 2.21];
 
@@ -3295,13 +3342,39 @@
         setInterval(updateSmoothOnline, 2500);
 
         function pickRealisticStake() {
-            const r = Math.random();
-            if (r < 0.55) return [1, 2, 3, 5][Math.floor(Math.random() * 4)];
-            if (r < 0.88) return [6, 8, 10, 12, 15][Math.floor(Math.random() * 5)];
-            return [20, 25][Math.floor(Math.random() * 2)];
+            const tiers = (ROCKET_PARTICIPANTS_CONFIG.stakeTiers || [])
+                .filter(t => Array.isArray(t.stakes) && t.stakes.length > 0 && (Number(t.weight) || 0) > 0);
+
+            if (tiers.length === 0) {
+                const r = Math.random();
+                if (r < 0.55) return [1, 2, 3, 5][Math.floor(Math.random() * 4)];
+                if (r < 0.88) return [6, 8, 10, 12, 15][Math.floor(Math.random() * 5)];
+                return [20, 25][Math.floor(Math.random() * 2)];
+            }
+
+            const totalWeight = tiers.reduce((acc, t) => acc + Math.max(0, Number(t.weight) || 0), 0);
+            let roll = Math.random() * totalWeight;
+            let chosen = tiers[tiers.length - 1];
+
+            for (const tier of tiers) {
+                roll -= Math.max(0, Number(tier.weight) || 0);
+                if (roll <= 0) {
+                    chosen = tier;
+                    break;
+                }
+            }
+
+            const pool = chosen.stakes;
+            const baseStake = Math.max(1, Number(pool[Math.floor(Math.random() * pool.length)]) || 1);
+            // Небольшой разброс +/- 1..2 звёзды для крупных ставок, чтобы банк выглядел живее
+            if (baseStake >= 10 && Math.random() < 0.45) {
+                const jitter = Math.floor(Math.random() * 5) - 2;
+                return Math.max(1, baseStake + jitter);
+            }
+            return baseStake;
         }
 
-        function createGeneratedBot(idx, alreadyFlyingMult = null) {
+        function createGeneratedBot(idx, alreadyFlyingMult = null, animateJoin = false) {
             const rawNick = generateRandomNickname(usedNicksInRound);
             const displayNick = maskNickname(rawNick);
             let status = 'playing';
@@ -3322,22 +3395,34 @@
                 targetMult,
                 status,
                 cashMult,
-                isMe: false
+                isMe: false,
+                isNew: animateJoin
             };
         }
 
-        function seedInitialBots(alreadyFlyingMult = null) {
+        function seedInitialBots(alreadyFlyingMult = null, fullImmediately = false) {
             usedNicksInRound = new Set();
             roundPlayers = [];
-            const initialCount = 4 + Math.floor(Math.random() * 4);
+
+            const totalPlanned = rollTargetRoundParticipants();
+            targetRoundBotsCount = totalPlanned;
+
+            const ratio = Math.min(1, Math.max(0.2, Number(ROCKET_PARTICIPANTS_CONFIG.initialVisibleRatio) || 0.45));
+            const initialCount = fullImmediately
+                ? totalPlanned
+                : Math.max(2, Math.min(totalPlanned, Math.round(totalPlanned * ratio)));
+
             for (let i = 0; i < initialCount; i++) {
-                roundPlayers.push(createGeneratedBot(i, alreadyFlyingMult));
+                roundPlayers.push(createGeneratedBot(i, alreadyFlyingMult, false));
             }
         }
 
         function addRandomBotDuringWait() {
-            if (gamePhase !== 'waiting' || roundPlayers.length >= 9) return;
-            roundPlayers.unshift(createGeneratedBot(roundPlayers.length));
+            if (gamePhase !== 'waiting') return;
+            const currentTotal = roundPlayers.length + (myActiveBet ? 1 : 0);
+            if (currentTotal >= targetRoundBotsCount) return;
+
+            roundPlayers.unshift(createGeneratedBot(roundPlayers.length, null, true));
             if (currentScreenName === 'rocket') renderPlayerBets();
         }
 
@@ -3354,7 +3439,8 @@
                     stake: myActiveBet.stake,
                     status: myActiveBet.status,
                     cashMult: myActiveBet.cashMult,
-                    isMe: true
+                    isMe: true,
+                    isNew: false
                 });
             }
             allEntries.push(...roundPlayers);
@@ -3366,6 +3452,7 @@
             list.innerHTML = allEntries.map(p => {
                 let rowClass = 'player-bet-row';
                 if (p.isMe) rowClass += ' me';
+                if (p.isNew) rowClass += ' anim-join';
                 if (p.status === 'cashed') rowClass += ' cashed';
                 if (p.status === 'lost') rowClass += ' lost';
 
@@ -3390,6 +3477,8 @@
                     </div>
                 `;
             }).join('');
+
+            roundPlayers.forEach(p => { p.isNew = false; });
         }
 
         function syncPresetButtonsHighlight(amount) {
@@ -3506,7 +3595,7 @@
 
             setRandomRocketArt(shipEl);
             shipEl.style.opacity = '1';
-            seedInitialBots(null);
+            seedInitialBots(null, false);
 
             document.getElementById('rocketMult').style.color = '#fff';
             document.getElementById('rocketMult').innerText = '1.00x';
@@ -3527,7 +3616,12 @@
             rCrash = Math.max(+(initialMult + 0.35).toFixed(2), rolledCrash);
 
             if (!existingBotsSeeded) {
-                seedInitialBots(initialMult > 1.01 ? initialMult : null);
+                seedInitialBots(initialMult > 1.01 ? initialMult : null, true);
+            } else {
+                // Добираем оставшихся до целевого числа участников, если кто-то не успел зайти за 10с
+                while ((roundPlayers.length + (myActiveBet ? 1 : 0)) < targetRoundBotsCount) {
+                    roundPlayers.unshift(createGeneratedBot(roundPlayers.length, null, false));
+                }
             }
 
             flightProgress = Math.min(0.85, Math.log10(Math.max(1.01, rMult)) / 1.4);
@@ -3548,7 +3642,7 @@
             if (crashValue !== null) {
                 rCrash = crashValue;
                 rMult = crashValue;
-                seedInitialBots(null);
+                seedInitialBots(null, true);
             }
 
             flightProgress = Math.min(0.85, Math.max(0.25, Math.log10(Math.max(1.1, rCrash)) / 1.4));
@@ -3588,7 +3682,13 @@
 
             if (gamePhase === 'waiting') {
                 waitTimeLeft = Math.max(0, +(waitTimeLeft - 0.16).toFixed(1));
-                if (Math.random() < 0.22) addRandomBotDuringWait();
+                const currentTotal = roundPlayers.length + (myActiveBet ? 1 : 0);
+                const remainingBots = targetRoundBotsCount - currentTotal;
+                if (remainingBots > 0) {
+                    const ticksLeft = Math.max(1, waitTimeLeft / 0.16);
+                    const joinProb = Math.min(0.85, (remainingBots / ticksLeft) * 1.35);
+                    if (Math.random() < joinProb) addRandomBotDuringWait();
+                }
 
                 if (currentScreenName === 'rocket' && (now - lastRocketUiSyncAt >= 450 || waitTimeLeft <= 0)) {
                     lastRocketUiSyncAt = now;
