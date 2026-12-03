@@ -98,7 +98,7 @@
         }
         .add-star-btn:active { transform: scale(0.96); }
 
-        /* --- LIVE ЛЕНТА --- */
+        /* --- LIVE ЛЕНТА ПОБЕД С ПЛАВНЫМ ПРОЛЁТОМ --- */
         .live-bar {
             display: flex;
             align-items: center;
@@ -116,6 +116,7 @@
             gap: 4px;
             letter-spacing: 0.8px;
             text-transform: uppercase;
+            flex-shrink: 0;
         }
         .live-dot {
             width: 6px;
@@ -126,32 +127,70 @@
         }
         .live-track {
             display: flex;
+            align-items: center;
             gap: 8px;
             overflow: hidden;
             flex: 1;
+            padding: 3px 0;
         }
         .live-item {
-            min-width: 56px;
-            height: 56px;
-            border-radius: 14px;
+            min-width: 72px;
+            height: 68px;
+            border-radius: 15px;
             background: var(--surface);
             border: 1px solid var(--border);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            animation: popIn 0.35s ease;
-            padding: 4px;
+            padding: 5px 6px;
+            flex-shrink: 0;
+            transform: translateX(76px);
+            opacity: 0;
+            transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
         }
-        .live-item > img, .live-item > svg { width: 26px; height: 26px; object-fit: contain; }
-        .live-item span {
+        .live-item.entered {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        .live-item.rare-glow {
+            border-color: rgba(251, 191, 36, 0.45);
+            background: linear-gradient(160deg, #221e2e 0%, #161821 100%);
+        }
+        .live-item-art {
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .live-item-art img,
+        .live-item-art svg {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 7px;
+        }
+        .live-item-who {
             font-size: 9px;
+            font-weight: 700;
+            color: var(--muted);
+            margin-top: 2px;
+            max-width: 62px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .live-item-val {
+            font-size: 10px;
             font-weight: 800;
             color: var(--gold);
-            margin-top: 3px;
+            margin-top: 1px;
             display: inline-flex;
             align-items: center;
             gap: 2px;
+            line-height: 1.1;
         }
         @keyframes popIn { from { transform: scale(0.75); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
@@ -1894,8 +1933,6 @@
         }
 
         // ================= НАСТРОЙКА ШАНСОВ МОНЕТКИ =================
-        // Меняй headsChance и tailsChance (в процентах), чтобы настраивать шанс выпадения каждой стороны.
-        // payoutMultiplier — множитель при победе (например, 1.95x или 2.00x).
         const COIN_FLIP_CONFIG = {
             headsChance: 48,
             tailsChance: 52,
@@ -2694,24 +2731,139 @@
             tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent('Залетай в LuxyWin и забирай бонус!')}`);
         }
 
-        // Live-лента сверху
-        function pushLiveItem() {
-            const track = document.getElementById('liveTrack');
-            const pool = [
-                { icon: starHtml(26), val: `15 ${starHtml(10)}` },
-                { icon: SVG_DIAMOND, val: `40 ${starHtml(10)}` },
-                { icon: SVG_CROWN, val: `100 ${starHtml(10)}` },
-                { icon: starHtml(26), val: "x4.2" }
-            ];
-            const item = pool[Math.floor(Math.random() * pool.length)];
-            const div = document.createElement('div');
-            div.className = 'live-item';
-            div.innerHTML = `${item.icon}<span>${item.val}</span>`;
-            track.prepend(div);
-            if (track.children.length > 7) track.lastChild.remove();
+        // ================= НАСТРОЙКА ПОТОКА ПОДАРКОВ В LIVE-ЛЕНТЕ =================
+        // Добавляй свои подарки в gifts:
+        //   img: путь к картинке ("nft1.png" ... "nft12.png" или свой файл)
+        //   reward: выигрыш в звёздах
+        //   chance: вес/шанс появления в ленте (чем больше число, тем чаще выпадает)
+        const LIVE_GIFT_STREAM_CONFIG = {
+            intervalMs: 2400,
+            maxVisible: 7,
+            rareThreshold: 100,
+            gifts: [
+                { id: "g_star",      name: "Star",           img: "nft1.png",  reward: 15,  chance: 26, fallbackSvg: fallbackStarSvg(26) },
+                { id: "g_cupcake",   name: "Berry Cake",     img: "nft5.png",  reward: 25,  chance: 22, fallbackSvg: ITEM_FALLBACK_SVG.berryCupcake },
+                { id: "g_giftbox",   name: "Mystery Box",    img: "nft6.png",  reward: 40,  chance: 18, fallbackSvg: ITEM_FALLBACK_SVG.giftBox },
+                { id: "g_cyberfox",  name: "Cyber Fox",      img: "nft11.png", reward: 65,  chance: 13, fallbackSvg: ITEM_FALLBACK_SVG.cyberFox },
+                { id: "g_mightyarm", name: "Mighty Arm",     img: "nft8.png",  reward: 100, chance: 8,  fallbackSvg: ITEM_FALLBACK_SVG.mightyArm },
+                { id: "g_resistdog", name: "Resistance Dog", img: "nft7.png",  reward: 180, chance: 4.5, fallbackSvg: ITEM_FALLBACK_SVG.resistanceDog },
+                { id: "g_icedragon", name: "Ice Dragon",     img: "nft12.png", reward: 320, chance: 2.5, fallbackSvg: ITEM_FALLBACK_SVG.iceDragon }
+            ]
+        };
+
+        function setGiftDropChance(giftId, newChance) {
+            const target = LIVE_GIFT_STREAM_CONFIG.gifts.find(g => g.id === giftId);
+            if (!target) return false;
+            target.chance = Math.max(0, Number(newChance) || 0);
+            return true;
         }
-        for (let i = 0; i < 6; i++) pushLiveItem();
-        setInterval(pushLiveItem, 3200);
+
+        function addGiftDropItem(newGift) {
+            if (!newGift || typeof newGift !== "object") return;
+            LIVE_GIFT_STREAM_CONFIG.gifts.push({
+                id: newGift.id || `gift_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                name: newGift.name || "Gift",
+                img: newGift.img || "",
+                reward: Math.max(0, Number(newGift.reward) || 10),
+                chance: Math.max(0.01, Number(newGift.chance) || 10),
+                fallbackSvg: newGift.fallbackSvg || fallbackStarSvg(26)
+            });
+        }
+
+        function pickWeightedGiftDrop() {
+            const pool = Array.isArray(LIVE_GIFT_STREAM_CONFIG.gifts) ? LIVE_GIFT_STREAM_CONFIG.gifts : [];
+            const active = pool.filter(g => (Number(g.chance) || 0) > 0);
+            const list = active.length > 0 ? active : pool;
+            if (list.length === 0) {
+                return { name: "Star", img: "", reward: 15, fallbackSvg: fallbackStarSvg(26) };
+            }
+            const totalWeight = list.reduce((sum, g) => sum + Math.max(0.01, Number(g.chance) || 0.01), 0);
+            let roll = Math.random() * totalWeight;
+            for (let i = 0; i < list.length; i++) {
+                roll -= Math.max(0.01, Number(list[i].chance) || 0.01);
+                if (roll <= 0) return list[i];
+            }
+            return list[list.length - 1];
+        }
+
+        function generateFeedWinnerNick() {
+            const raw = NICK_BASES[Math.floor(Math.random() * NICK_BASES.length)];
+            return maskNickname(raw);
+        }
+
+        function createLiveGiftCard(gift, instant = false) {
+            const div = document.createElement('div');
+            const isRare = (Number(gift.reward) || 0) >= (LIVE_GIFT_STREAM_CONFIG.rareThreshold || 100);
+            div.className = `live-item${isRare ? ' rare-glow' : ''}${instant ? ' entered' : ''}`;
+
+            const artWrap = document.createElement('div');
+            artWrap.className = 'live-item-art';
+
+            const renderFallback = () => {
+                artWrap.innerHTML = gift.fallbackSvg || fallbackStarSvg(26);
+            };
+
+            if (gift.img) {
+                const img = document.createElement('img');
+                img.src = gift.img;
+                img.alt = gift.name || 'gift';
+                img.onerror = renderFallback;
+                artWrap.appendChild(img);
+            } else {
+                renderFallback();
+            }
+
+            const whoEl = document.createElement('div');
+            whoEl.className = 'live-item-who';
+            whoEl.innerText = generateFeedWinnerNick();
+
+            const valEl = document.createElement('div');
+            valEl.className = 'live-item-val';
+            valEl.innerHTML = `${gift.reward} ${starHtml(10)}`;
+
+            div.appendChild(artWrap);
+            div.appendChild(whoEl);
+            div.appendChild(valEl);
+
+            if (!instant) {
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        div.classList.add('entered');
+                    });
+                });
+            }
+
+            return div;
+        }
+
+        let liveStreamTimerId = null;
+
+        function pushLiveItem(instant = false) {
+            const track = document.getElementById('liveTrack');
+            if (!track) return;
+
+            const gift = pickWeightedGiftDrop();
+            const card = createLiveGiftCard(gift, instant);
+            track.prepend(card);
+
+            const limit = Math.max(3, Number(LIVE_GIFT_STREAM_CONFIG.maxVisible) || 7);
+            while (track.children.length > limit) {
+                const last = track.lastChild;
+                last.style.opacity = '0';
+                last.style.transform = 'translateX(-24px) scale(0.92)';
+                setTimeout(() => last.remove(), 180);
+            }
+        }
+
+        function restartLiveStreamLoop() {
+            if (liveStreamTimerId) clearInterval(liveStreamTimerId);
+            liveStreamTimerId = setInterval(() => pushLiveItem(false), Math.max(800, Number(LIVE_GIFT_STREAM_CONFIG.intervalMs) || 2400));
+        }
+
+        for (let i = 0; i < (LIVE_GIFT_STREAM_CONFIG.maxVisible || 7); i++) {
+            pushLiveItem(true);
+        }
+        restartLiveStreamLoop();
 
         // FREE24
         function claimFree24() {
