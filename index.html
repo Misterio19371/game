@@ -2649,36 +2649,85 @@
             tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent('Залетай в LuxyWin и забирай бонус!')}`);
         }
 
-        // ================= ОПТИМИЗИРОВАННАЯ LIVE-ЛЕНТА ПОДАРКОВ =================
+        // ================= LIVE-ЛЕНТА (ЛАВБАР) — 40 NFT-ИЗОБРАЖЕНИЙ И НАСТРОЙКА ШАНСОВ =================
+        // Загружай свои PNG в корень репозитория (например nft1.png .. nft40.png) или меняй путь в поле `img`.
+        // Поле `chance` — вес/шанс появления предмета в ленте (0 = отключён).
+        const LIVE_NFT_CATALOG = [
+            { id: "nft_01", name: "Star #01",       img: "nft1.png",  reward: 10,  chance: 6.0, fallbackSvg: ITEM_FALLBACK_SVG.tamagotchi },
+            { id: "nft_02", name: "Frost Mitts #02", img: "nft2.png",  reward: 12,  chance: 5.5, fallbackSvg: ITEM_FALLBACK_SVG.frostMitts },
+            { id: "nft_03", name: "Perfume #03",     img: "nft3.png",  reward: 15,  chance: 5.0, fallbackSvg: ITEM_FALLBACK_SVG.winterPerfume },
+            { id: "nft_04", name: "Snow Wand #04",   img: "nft4.png",  reward: 18,  chance: 4.5, fallbackSvg: ITEM_FALLBACK_SVG.snowWand },
+            { id: "nft_05", name: "Berry Cake #05",  img: "nft5.png",  reward: 20,  chance: 4.5, fallbackSvg: ITEM_FALLBACK_SVG.berryCupcake },
+            { id: "nft_06", name: "Gift Box #06",    img: "nft6.png",  reward: 22,  chance: 4.2, fallbackSvg: ITEM_FALLBACK_SVG.giftBox },
+            { id: "nft_07", name: "Res Dog #07",     img: "nft7.png",  reward: 25,  chance: 4.0, fallbackSvg: ITEM_FALLBACK_SVG.resistanceDog },
+            { id: "nft_08", name: "Mighty Arm #08",  img: "nft8.png",  reward: 28,  chance: 3.8, fallbackSvg: ITEM_FALLBACK_SVG.mightyArm },
+            { id: "nft_09", name: "Star Crown #09",  img: "nft9.png",  reward: 30,  chance: 3.6, fallbackSvg: ITEM_FALLBACK_SVG.starCrown },
+            { id: "nft_10", name: "Neon Gem #10",    img: "nft10.png", reward: 32,  chance: 3.5, fallbackSvg: ITEM_FALLBACK_SVG.neonGem },
+            { id: "nft_11", name: "Cyber Fox #11",   img: "nft11.png", reward: 35,  chance: 3.4, fallbackSvg: ITEM_FALLBACK_SVG.cyberFox },
+            { id: "nft_12", name: "Ice Dragon #12",  img: "nft12.png", reward: 40,  chance: 3.2, fallbackSvg: ITEM_FALLBACK_SVG.iceDragon },
+            { id: "nft_13", name: "NFT #13",         img: "nft13.png", reward: 42,  chance: 3.0, fallbackSvg: ITEM_FALLBACK_SVG.neonGem },
+            { id: "nft_14", name: "NFT #14",         img: "nft14.png", reward: 45,  chance: 3.0, fallbackSvg: ITEM_FALLBACK_SVG.starCrown },
+            { id: "nft_15", name: "NFT #15",         img: "nft15.png", reward: 48,  chance: 2.8, fallbackSvg: ITEM_FALLBACK_SVG.giftBox },
+            { id: "nft_16", name: "NFT #16",         img: "nft16.png", reward: 50,  chance: 2.8, fallbackSvg: ITEM_FALLBACK_SVG.berryCupcake },
+            { id: "nft_17", name: "NFT #17",         img: "nft17.png", reward: 55,  chance: 2.6, fallbackSvg: ITEM_FALLBACK_SVG.tamagotchi },
+            { id: "nft_18", name: "NFT #18",         img: "nft18.png", reward: 60,  chance: 2.5, fallbackSvg: ITEM_FALLBACK_SVG.frostMitts },
+            { id: "nft_19", name: "NFT #19",         img: "nft19.png", reward: 65,  chance: 2.4, fallbackSvg: ITEM_FALLBACK_SVG.cyberFox },
+            { id: "nft_20", name: "NFT #20",         img: "nft20.png", reward: 70,  chance: 2.3, fallbackSvg: ITEM_FALLBACK_SVG.mightyArm },
+            { id: "nft_21", name: "NFT #21",         img: "nft21.png", reward: 75,  chance: 2.2, fallbackSvg: ITEM_FALLBACK_SVG.resistanceDog },
+            { id: "nft_22", name: "NFT #22",         img: "nft22.png", reward: 80,  chance: 2.1, fallbackSvg: ITEM_FALLBACK_SVG.iceDragon },
+            { id: "nft_23", name: "NFT #23",         img: "nft23.png", reward: 85,  chance: 2.0, fallbackSvg: ITEM_FALLBACK_SVG.winterPerfume },
+            { id: "nft_24", name: "NFT #24",         img: "nft24.png", reward: 90,  chance: 2.0, fallbackSvg: ITEM_FALLBACK_SVG.snowWand },
+            { id: "nft_25", name: "NFT #25",         img: "nft25.png", reward: 95,  chance: 1.9, fallbackSvg: ITEM_FALLBACK_SVG.neonGem },
+            { id: "nft_26", name: "NFT #26",         img: "nft26.png", reward: 100, chance: 1.8, fallbackSvg: ITEM_FALLBACK_SVG.starCrown },
+            { id: "nft_27", name: "NFT #27",         img: "nft27.png", reward: 110, chance: 1.7, fallbackSvg: ITEM_FALLBACK_SVG.giftBox },
+            { id: "nft_28", name: "NFT #28",         img: "nft28.png", reward: 120, chance: 1.6, fallbackSvg: ITEM_FALLBACK_SVG.berryCupcake },
+            { id: "nft_29", name: "NFT #29",         img: "nft29.png", reward: 130, chance: 1.5, fallbackSvg: ITEM_FALLBACK_SVG.cyberFox },
+            { id: "nft_30", name: "NFT #30",         img: "nft30.png", reward: 140, chance: 1.4, fallbackSvg: ITEM_FALLBACK_SVG.mightyArm },
+            { id: "nft_31", name: "NFT #31",         img: "nft31.png", reward: 150, chance: 1.3, fallbackSvg: ITEM_FALLBACK_SVG.resistanceDog },
+            { id: "nft_32", name: "NFT #32",         img: "nft32.png", reward: 170, chance: 1.2, fallbackSvg: ITEM_FALLBACK_SVG.iceDragon },
+            { id: "nft_33", name: "NFT #33",         img: "nft33.png", reward: 190, chance: 1.1, fallbackSvg: ITEM_FALLBACK_SVG.tamagotchi },
+            { id: "nft_34", name: "NFT #34",         img: "nft34.png", reward: 210, chance: 1.0, fallbackSvg: ITEM_FALLBACK_SVG.frostMitts },
+            { id: "nft_35", name: "NFT #35",         img: "nft35.png", reward: 240, chance: 0.9, fallbackSvg: ITEM_FALLBACK_SVG.winterPerfume },
+            { id: "nft_36", name: "NFT #36",         img: "nft36.png", reward: 270, chance: 0.8, fallbackSvg: ITEM_FALLBACK_SVG.snowWand },
+            { id: "nft_37", name: "NFT #37",         img: "nft37.png", reward: 300, chance: 0.7, fallbackSvg: ITEM_FALLBACK_SVG.neonGem },
+            { id: "nft_38", name: "NFT #38",         img: "nft38.png", reward: 350, chance: 0.6, fallbackSvg: ITEM_FALLBACK_SVG.starCrown },
+            { id: "nft_39", name: "NFT #39",         img: "nft39.png", reward: 420, chance: 0.5, fallbackSvg: ITEM_FALLBACK_SVG.resistanceDog },
+            { id: "nft_40", name: "NFT #40",         img: "nft40.png", reward: 500, chance: 0.4, fallbackSvg: ITEM_FALLBACK_SVG.iceDragon }
+        ];
+
         const LIVE_GIFT_STREAM_CONFIG = {
             intervalMs: 3800,
             maxVisible: 6,
-            rareThreshold: 100,
-            gifts: [
-                { id: "g_star", name: "Star", img: "nft1.png", reward: 15, chance: 26, fallbackSvg: fallbackStarSvg(26) },
-                { id: "g_cupcake", name: "Berry Cake", img: "nft5.png", reward: 25, chance: 22, fallbackSvg: ITEM_FALLBACK_SVG.berryCupcake },
-                { id: "g_giftbox", name: "Mystery Box", img: "nft6.png", reward: 40, chance: 18, fallbackSvg: ITEM_FALLBACK_SVG.giftBox },
-                { id: "g_cyberfox", name: "Cyber Fox", img: "nft11.png", reward: 65, chance: 13, fallbackSvg: ITEM_FALLBACK_SVG.cyberFox },
-                { id: "g_mightyarm", name: "Mighty Arm", img: "nft8.png", reward: 100, chance: 8, fallbackSvg: ITEM_FALLBACK_SVG.mightyArm },
-                { id: "g_resistdog", name: "Resistance Dog", img: "nft7.png", reward: 180, chance: 4.5, fallbackSvg: ITEM_FALLBACK_SVG.resistanceDog },
-                { id: "g_icedragon", name: "Ice Dragon", img: "nft12.png", reward: 320, chance: 2.5, fallbackSvg: ITEM_FALLBACK_SVG.iceDragon }
-            ]
+            rareThreshold: 120,
+            gifts: LIVE_NFT_CATALOG
         };
 
         function pickWeightedGiftDrop() {
-            const pool = LIVE_GIFT_STREAM_CONFIG.gifts;
-            const totalWeight = pool.reduce((sum, g) => sum + Math.max(0.01, Number(g.chance) || 0.01), 0);
-            let roll = Math.random() * totalWeight;
-            for (let i = 0; i < pool.length; i++) {
-                roll -= Math.max(0.01, Number(pool[i].chance) || 0.01);
-                if (roll <= 0) return pool[i];
+            const pool = Array.isArray(LIVE_GIFT_STREAM_CONFIG.gifts) ? LIVE_GIFT_STREAM_CONFIG.gifts : [];
+            if (pool.length === 0) {
+                return { id: "fallback", name: "Star", img: "nft1.png", reward: 10, chance: 1, fallbackSvg: fallbackStarSvg(26) };
             }
-            return pool[pool.length - 1];
+
+            const weighted = pool
+                .map(g => ({ item: g, weight: Math.max(0, Number(g.chance) || 0) }))
+                .filter(entry => entry.weight > 0);
+
+            if (weighted.length === 0) {
+                return pool[Math.floor(Math.random() * pool.length)];
+            }
+
+            const totalWeight = weighted.reduce((sum, entry) => sum + entry.weight, 0);
+            let roll = Math.random() * totalWeight;
+            for (let i = 0; i < weighted.length; i++) {
+                roll -= weighted[i].weight;
+                if (roll <= 0) return weighted[i].item;
+            }
+            return weighted[weighted.length - 1].item;
         }
 
         function createLiveGiftCard(gift, animateNew = false) {
             const div = document.createElement('div');
-            const isRare = (Number(gift.reward) || 0) >= (LIVE_GIFT_STREAM_CONFIG.rareThreshold || 100);
+            const isRare = (Number(gift.reward) || 0) >= (LIVE_GIFT_STREAM_CONFIG.rareThreshold || 120);
             div.className = `live-item${isRare ? ' rare-glow' : ''}${animateNew ? ' anim-new' : ''}`;
 
             const artWrap = document.createElement('div');
@@ -2691,7 +2740,7 @@
             if (gift.img) {
                 const img = document.createElement('img');
                 img.src = gift.img;
-                img.alt = gift.name || 'gift';
+                img.alt = gift.name || 'nft';
                 img.decoding = 'async';
                 img.onerror = renderFallback;
                 artWrap.appendChild(img);
