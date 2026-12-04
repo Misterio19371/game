@@ -6250,6 +6250,243 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
 
         registerDailyVisit();
         renderQuests();
+    registerDailyVisit();
+        renderQuests();
+
+        // ================= АПГРЕЙДЕР =================
+        let upgSelectedIndices = [];
+        let upgTargetGift = null;
+        let upgPickerMode = null;
+        let upgBusy = false;
+
+        function getUpgradeInventoryList() {
+            if (Array.isArray(window.inventory)) return window.inventory;
+            if (typeof inventory !== "undefined" && Array.isArray(inventory)) return inventory;
+            return [];
+        }
+
+        function getUpgradeItemStars(item) {
+            if (!item) return 0;
+            if (typeof getItemRewardStars === "function") {
+                const v = Number(getItemRewardStars(item));
+                if (Number.isFinite(v) && v > 0) return Math.round(v);
+            }
+            const fallback = Number(item.reward ?? item.stars ?? item.price ?? 0);
+            return Number.isFinite(fallback) && fallback > 0 ? Math.round(fallback) : 0;
+        }
+
+        function getUpgradeTargetsCatalog() {
+            const map = new Map();
+            if (typeof CASE_SETTINGS === "object" && CASE_SETTINGS) {
+                Object.values(CASE_SETTINGS).forEach(cfg => {
+                    if (!cfg || !Array.isArray(cfg.items)) return;
+                    cfg.items.forEach(it => {
+                        const name = String(it?.name || "").trim();
+                        if (!name || /^star(s)?$/i.test(name) || /^nft\s*#/i.test(name)) return;
+                        const stars = getUpgradeItemStars(it);
+                        if (stars > 0 && !map.has(name)) {
+                            map.set(name, { name, stars, img: it.img || "" });
+                        }
+                    });
+                });
+            }
+            return Array.from(map.values()).sort((a, b) => a.stars - b.stars);
+        }
+
+        function calcUpgradeChance() {
+            const inv = getUpgradeInventoryList();
+            const inputStars = upgSelectedIndices.reduce((sum, idx) => sum + getUpgradeItemStars(inv[idx]), 0);
+            const targetStars = upgTargetGift ? getUpgradeItemStars(upgTargetGift) : 0;
+            if (inputStars <= 0 || targetStars <= 0) return { chance: 0, inputStars, targetStars };
+            const rawChance = (inputStars / targetStars) * 100 * 0.85;
+            const chance = Math.max(1, Math.min(85, Math.round(rawChance * 10) / 10));
+            return { chance, inputStars, targetStars };
+        }
+
+        function updateUpgradeUI() {
+            const inv = getUpgradeInventoryList();
+            const { chance, inputStars, targetStars } = calcUpgradeChance();
+
+            const countEl = document.getElementById("upgSelectedCount");
+            const inputEl = document.getElementById("upgInputStarsText");
+            const targetNameEl = document.getElementById("upgTargetName");
+            const targetStarsEl = document.getElementById("upgTargetStarsText");
+            const chanceEl = document.getElementById("upgChanceText");
+            const hintEl = document.getElementById("upgStatusHint");
+            const ringEl = document.getElementById("upgWheelRing");
+
+            if (countEl) {
+                countEl.textContent = upgSelectedIndices.length
+                    ? `Выбрано: ${upgSelectedIndices.length} шт.`
+                    : "Выберите подарки";
+            }
+            if (inputEl) {
+                inputEl.textContent = `Из вашего инвентаря (${inputStars} ★)`;
+            }
+            if (targetNameEl) {
+                targetNameEl.textContent = upgTargetGift ? upgTargetGift.name : "Выберите цель";
+            }
+            if (targetStarsEl) {
+                targetStarsEl.textContent = upgTargetGift ? `${targetStars} ★` : "Или пресет ниже";
+            }
+            if (chanceEl) {
+                chanceEl.textContent = `${chance}%`;
+            }
+            if (hintEl && !upgBusy) {
+                hintEl.textContent = (inputStars > 0 && targetStars > 0)
+                    ? `ШАНС УСПЕХА: ${chance}%`
+                    : "ВЫБЕРИТЕ ПОДАРКИ ДЛЯ УЛУЧШЕНИЯ";
+            }
+            if (ringEl) {
+                const deg = Math.round((chance / 100) * 360);
+                ringEl.style.background = `conic-gradient(#10b981 0deg ${deg}deg, rgba(255,255,255,0.12) ${deg}deg 360deg)`;
+            }
+        }
+
+        function toggleUpgradePicker(mode) {
+            if (upgBusy) return;
+            const box = document.getElementById("upgPickerBox");
+            if (!box) return;
+
+            if (upgPickerMode === mode && box.style.display === "block") {
+                box.style.display = "none";
+                upgPickerMode = null;
+                return;
+            }
+
+            upgPickerMode = mode;
+            box.style.display = "block";
+            box.innerHTML = "";
+
+            if (mode === "inv") {
+                const inv = getUpgradeInventoryList();
+                if (!inv.length) {
+                    box.innerHTML = `<div style="color:#9ca3af; font-size:12px; padding:8px; text-align:center;">Инвентарь пуст</div>`;
+                    return;
+                }
+                inv.forEach((item, idx) => {
+                    const active = upgSelectedIndices.includes(idx);
+                    const row = document.createElement("div");
+                    row.style.cssText = `display:flex; justify-content:space-between; align-items:center; padding:8px 10px; margin-bottom:6px; border-radius:10px; cursor:pointer; background:${active ? "rgba(16,185,129,0.22)" : "rgba(255,255,255,0.04)"}; border:1px solid ${active ? "#10b981" : "transparent"};`;
+                    row.innerHTML = `<span style="font-size:13px; font-weight:600;">${item.name || "Gift"}</span><span style="font-size:12px; color:#fbbf24;">${getUpgradeItemStars(item)} ★</span>`;
+                    row.onclick = () => {
+                        if (active) {
+                            upgSelectedIndices = upgSelectedIndices.filter(i => i !== idx);
+                        } else {
+                            upgSelectedIndices.push(idx);
+                        }
+                        updateUpgradeUI();
+                        toggleUpgradePicker("inv");
+                        toggleUpgradePicker("inv");
+                    };
+                    box.appendChild(row);
+                });
+            } else {
+                const targets = getUpgradeTargetsCatalog();
+                targets.forEach(t => {
+                    const active = upgTargetGift && upgTargetGift.name === t.name;
+                    const row = document.createElement("div");
+                    row.style.cssText = `display:flex; justify-content:space-between; align-items:center; padding:8px 10px; margin-bottom:6px; border-radius:10px; cursor:pointer; background:${active ? "rgba(16,185,129,0.22)" : "rgba(255,255,255,0.04)"}; border:1px solid ${active ? "#10b981" : "transparent"};`;
+                    row.innerHTML = `<span style="font-size:13px; font-weight:600;">${t.name}</span><span style="font-size:12px; color:#fbbf24;">${t.stars} ★</span>`;
+                    row.onclick = () => {
+                        upgTargetGift = t;
+                        updateUpgradeUI();
+                        box.style.display = "none";
+                        upgPickerMode = null;
+                    };
+                    box.appendChild(row);
+                });
+            }
+        }
+
+        function openUpgradeModal() {
+            const modal = document.getElementById("upgradeModal");
+            if (!modal) return;
+            upgSelectedIndices = [];
+            upgTargetGift = null;
+            upgPickerMode = null;
+            const box = document.getElementById("upgPickerBox");
+            if (box) box.style.display = "none";
+            updateUpgradeUI();
+            modal.style.display = "block";
+        }
+
+        function closeUpgradeModal() {
+            if (upgBusy) return;
+            const modal = document.getElementById("upgradeModal");
+            if (modal) modal.style.display = "none";
+        }
+
+        async function runUpgradeSpin() {
+            if (upgBusy) return;
+            const inv = getUpgradeInventoryList();
+            const { chance, inputStars, targetStars } = calcUpgradeChance();
+
+            if (!upgSelectedIndices.length || inputStars <= 0) {
+                window.Telegram?.WebApp?.showAlert?.("Выбери хотя бы один подарок из инвентаря.");
+                return;
+            }
+            if (!upgTargetGift || targetStars <= 0) {
+                window.Telegram?.WebApp?.showAlert?.("Выбери целевой подарок для улучшения.");
+                return;
+            }
+
+            upgBusy = true;
+            const btn = document.getElementById("upgRunBtn");
+            const hintEl = document.getElementById("upgStatusHint");
+            const ringEl = document.getElementById("upgWheelRing");
+            if (btn) btn.disabled = true;
+            if (hintEl) hintEl.textContent = "КРУТИМ УЛУЧШЕНИЕ...";
+
+            const removeSet = new Set(upgSelectedIndices);
+            const nextInventory = inv.filter((_, idx) => !removeSet.has(idx));
+
+            const roll = Math.random() * 100;
+            const won = roll < chance;
+
+            const stopDeg = won
+                ? Math.max(2, Math.random() * Math.max(4, (chance / 100) * 360 - 4))
+                : Math.min(358, (chance / 100) * 360 + 8 + Math.random() * Math.max(10, 350 - (chance / 100) * 360));
+            const extraTurns = 4 * 360;
+            if (ringEl) {
+                ringEl.style.transform = `rotate(${extraTurns + (360 - stopDeg)}deg)`;
+            }
+
+            setTimeout(async () => {
+                if (won) {
+                    nextInventory.push({
+                        name: upgTargetGift.name,
+                        reward: upgTargetGift.stars,
+                        img: upgTargetGift.img || ""
+                    });
+                    if (hintEl) hintEl.textContent = `УСПЕХ! ПОЛУЧЕН ${upgTargetGift.name.toUpperCase()}`;
+                    window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred?.("success");
+                } else {
+                    if (hintEl) hintEl.textContent = "НЕ УДАЛОСЬ — ПОДАРКИ СГОРЕЛИ";
+                    window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred?.("error");
+                }
+
+                if (Array.isArray(window.inventory)) {
+                    window.inventory.length = 0;
+                    window.inventory.push(...nextInventory);
+                } else if (typeof inventory !== "undefined" && Array.isArray(inventory)) {
+                    inventory.length = 0;
+                    inventory.push(...nextInventory);
+                }
+
+                if (typeof syncInventoryToCloud === "function") {
+                    try { await syncInventoryToCloud(nextInventory); } catch (_) {}
+                }
+                if (typeof renderInventory === "function") {
+                    try { renderInventory(); } catch (_) {}
+                }
+
+                upgSelectedIndices = [];
+                upgBusy = false;
+                if (btn) btn.disabled = false;
+                updateUpgradeUI();
+            }, 2450);
+        }
     </script>
 </body>
 </html>
