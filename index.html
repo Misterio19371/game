@@ -3097,6 +3097,9 @@
                         localStorage.setItem(INVENTORY_STORAGE_KEY, JSON.stringify(data.inventory));
                         if (currentScreenName === 'inventory' && typeof renderInventory === 'function') renderInventory();
                     }
+                    if (typeof syncGiftPricesFromCloud === "function") {
+                        syncGiftPricesFromCloud();
+                    }
                     return Math.max(0, Math.round(data.balance));
                 }
             } catch (_) {}
