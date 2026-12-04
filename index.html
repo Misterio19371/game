@@ -5825,7 +5825,7 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
                 sellAllBtn.innerHTML = `Продать всё (${total} ${starHtml(12)})`;
             }
 
-            grid.innerHTML = inv.map(it => {
+            grid.innerHTML = inv.map((it, idx) => {
                 const media = it.img
                     ? `<img src="${it.img}" alt="${it.name}" style="width:64px; height:64px; object-fit:contain; margin:0 auto 6px; display:block;">`
                     : `<div style="font-size:42px; line-height:64px; text-align:center; margin-bottom:6px;">${it.emoji || '★'}</div>`;
@@ -5835,9 +5835,14 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
                             ${media}
                             <div style="font-size:13px; font-weight:700; color:#fff; margin-bottom:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${it.name}</div>
                         </div>
-                        <button type="button" class="action-btn" style="padding:7px 8px; font-size:12px;" onclick="sellInventoryItem('${it.id}')">
-                            Продать ${it.reward} ${starHtml(12)}
-                        </button>
+                        <div style="display:flex; flex-direction:column; gap:6px;">
+                            <button type="button" class="action-btn" style="padding:7px 8px; font-size:12px; background:linear-gradient(90deg, #059669, #10b981); color:#fff;" onclick="openUpgradeWithInventoryIndex(${idx})">
+                                В апгрейдер
+                            </button>
+                            <button type="button" class="action-btn" style="padding:7px 8px; font-size:12px;" onclick="sellInventoryItem('${it.id}')">
+                                Продать ${it.reward} ${starHtml(12)}
+                            </button>
+                        </div>
                     </div>
                 `;
             }).join('');
