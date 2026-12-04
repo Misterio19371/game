@@ -6610,15 +6610,15 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
         function getUpgradeSpinConfig() {
             if (upgSpinSpeedMode === "fast") {
                 return {
-                    durationSec: 2,
-                    timeoutMs: 1000,
+                    durationSec: 4,
+                    timeoutMs: 4000,
                     easing: "cubic-bezier(0.22, 1, 0.36, 1)",
                     turns: 3
                 };
             }
             return {
-                durationSec: 4,
-                timeoutMs: 3950,
+                durationSec: 8,
+                timeoutMs: 6800,
                 easing: "cubic-bezier(0.16, 1, 0.3, 1)",
                 turns: 6
             };
