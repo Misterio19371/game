@@ -5185,7 +5185,7 @@
                     item = pickVisualFillerItem(items, richPool, prevUid, 1.0);
                 } else if (forcedWinItem) {
                     // При ЛЮБОМ спине 68% ленты занимают дорогие NFT-подарки, чтобы лента не была жёлтой
-                    const richChance = isNearMiss ? 0.80 : 0.68;
+                    const richChance = isNearMiss ? 0.80 : 0.48;
                     item = pickVisualFillerItem(items, richPool, prevUid, richChance);
                 } else {
                     item = items[i % items.length];
