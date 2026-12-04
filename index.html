@@ -5324,6 +5324,11 @@
                     btn.innerText = 'УЖЕ ПОЛУЧЕНО (ЖДИ 24Ч)';
                     return;
                 }
+                if (cfg.requiresSubChannel && isChannelSubscribed !== true) {
+                    btn.classList.add('locked-state');
+                    btn.innerHTML = 'ПОДПИШИСЬ НА КАНАЛ';
+                    return;
+                }
                 btn.classList.add('win-state');
                 btn.innerHTML = 'ОТКРЫТЬ БЕСПЛАТНО';
                 return;
