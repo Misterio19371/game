@@ -3094,6 +3094,10 @@
                         localStorage.setItem("luxy_used_promos", JSON.stringify(savedCasePromos));
                         localStorage.setItem(BONUS_PROMO_USAGE_KEY, JSON.stringify(savedBonusPromos));
                     }
+                    if (Array.isArray(data.inventory)) {
+                        localStorage.setItem(INVENTORY_STORAGE_KEY, JSON.stringify(data.inventory));
+                        if (currentScreenName === 'inventory' && typeof renderInventory === 'function') renderInventory();
+                    }
                     return Math.max(0, Math.round(data.balance));
                 }
             } catch (_) {}
