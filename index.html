@@ -6352,60 +6352,147 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
             }
         }
 
-        function toggleUpgradePicker(mode) {
-            if (upgBusy) return;
+        let upgActiveTab = "mine";
+
+        function upgGetItemStars(item) {
+            if (typeof getUpgradeItemStars === "function") {
+                const v = Number(getUpgradeItemStars(item));
+                if (Number.isFinite(v)) return v;
+            }
+            if (!item || typeof item !== "object") return 0;
+            const raw = item.reward ?? item.stars ?? item.price ?? 0;
+            const num = Number(raw);
+            return Number.isFinite(num) ? num : 0;
+        }
+
+        function renderGiftThumbHTML(item, sizePx = 44) {
+            if (item && item.img) {
+                return `<img src="${item.img}" alt="${item.name || ""}" style="width:${sizePx}px; height:${sizePx}px; object-fit:contain; border-radius:10px; display:block;">`;
+            }
+            const emoji = (item && item.emoji) || "🎁";
+            return `<span style="font-size:${Math.round(sizePx * 0.65)}px; line-height:1;">${emoji}</span>`;
+        }
+
+        function switchUpgradePickerTab(tab) {
+            upgActiveTab = tab === "targets" ? "targets" : "mine";
+            const mineBtn = document.getElementById("upgTabMineBtn");
+            const targetsBtn = document.getElementById("upgTabTargetsBtn");
+            const isMine = upgActiveTab === "mine";
+
+            if (mineBtn) {
+                mineBtn.style.background = isMine ? "#10b981" : "rgba(255,255,255,0.05)";
+                mineBtn.style.color = isMine ? "#052e16" : "#ecfdf5";
+                mineBtn.style.borderColor = isMine ? "#10b981" : "rgba(52,211,153,0.3)";
+            }
+            if (targetsBtn) {
+                targetsBtn.style.background = !isMine ? "#10b981" : "rgba(255,255,255,0.05)";
+                targetsBtn.style.color = !isMine ? "#052e16" : "#ecfdf5";
+                targetsBtn.style.borderColor = !isMine ? "#10b981" : "rgba(52,211,153,0.3)";
+            }
+
+            renderUpgradePickerList();
+        }
+
+        function renderUpgradePickerList() {
             const box = document.getElementById("upgPickerBox");
             if (!box) return;
-
-            if (upgPickerMode === mode && box.style.display === "block") {
-                box.style.display = "none";
-                upgPickerMode = null;
-                return;
-            }
-
-            upgPickerMode = mode;
-            box.style.display = "block";
+            box.style.display = "grid";
             box.innerHTML = "";
 
-            if (mode === "inv") {
-                const inv = getUpgradeInventoryList();
-                if (!inv.length) {
-                    box.innerHTML = `<div style="color:#9ca3af; font-size:12px; padding:8px; text-align:center;">Инвентарь пуст</div>`;
+            if (upgActiveTab === "mine") {
+                const inv = typeof getUpgradeInventoryList === "function" ? getUpgradeInventoryList() : [];
+                if (!Array.isArray(inv) || inv.length === 0) {
+                    box.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:14px; font-size:12px; color:#9ca3af;">Инвентарь пуст</div>`;
                     return;
                 }
-                inv.forEach((item, idx) => {
-                    const active = upgSelectedIndices.includes(idx);
-                    const row = document.createElement("div");
-                    row.style.cssText = `display:flex; justify-content:space-between; align-items:center; padding:8px 10px; margin-bottom:6px; border-radius:10px; cursor:pointer; background:${active ? "rgba(16,185,129,0.22)" : "rgba(255,255,255,0.04)"}; border:1px solid ${active ? "#10b981" : "transparent"};`;
-                    row.innerHTML = `<span style="font-size:13px; font-weight:600;">${item.name || "Gift"}</span><span style="font-size:12px; color:#fbbf24;">${getUpgradeItemStars(item)} ★</span>`;
-                    row.onclick = () => {
-                        if (active) {
-                            upgSelectedIndices = upgSelectedIndices.filter(i => i !== idx);
-                        } else {
-                            upgSelectedIndices.push(idx);
-                        }
-                        updateUpgradeUI();
-                        toggleUpgradePicker("inv");
-                        toggleUpgradePicker("inv");
+                inv.forEach((gift, idx) => {
+                    const selected = Array.isArray(upgSelectedIndices) && upgSelectedIndices.includes(idx);
+                    const stars = upgGetItemStars(gift);
+                    const card = document.createElement("div");
+                    card.style.cssText = `display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:4px; padding:8px; border-radius:12px; cursor:pointer; background:${selected ? "rgba(16,185,129,0.22)" : "rgba(255,255,255,0.04)"}; border:1px solid ${selected ? "#10b981" : "rgba(255,255,255,0.08)"}; text-align:center;`;
+                    card.innerHTML = `
+                        ${renderGiftThumbHTML(gift, 42)}
+                        <div style="font-size:11px; font-weight:700; width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${gift.name || "Подарок"}</div>
+                        <div style="font-size:11px; font-weight:800; color:#34d399;">${stars} ★</div>
+                    `;
+                    card.onclick = () => {
+                        if (!Array.isArray(upgSelectedIndices)) upgSelectedIndices = [];
+                        const pos = upgSelectedIndices.indexOf(idx);
+                        if (pos >= 0) upgSelectedIndices.splice(pos, 1);
+                        else upgSelectedIndices.push(idx);
+                        if (typeof updateUpgradeUI === "function") updateUpgradeUI();
+                        syncUpgradeCardsVisuals();
+                        renderUpgradePickerList();
                     };
-                    box.appendChild(row);
+                    box.appendChild(card);
                 });
             } else {
-                const targets = getUpgradeTargetsCatalog();
+                const targets = typeof getUpgradeTargetsCatalog === "function" ? getUpgradeTargetsCatalog() : [];
+                if (!Array.isArray(targets) || targets.length === 0) {
+                    box.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:14px; font-size:12px; color:#9ca3af;">Список призов пуст</div>`;
+                    return;
+                }
                 targets.forEach(t => {
                     const active = upgTargetGift && upgTargetGift.name === t.name;
-                    const row = document.createElement("div");
-                    row.style.cssText = `display:flex; justify-content:space-between; align-items:center; padding:8px 10px; margin-bottom:6px; border-radius:10px; cursor:pointer; background:${active ? "rgba(16,185,129,0.22)" : "rgba(255,255,255,0.04)"}; border:1px solid ${active ? "#10b981" : "transparent"};`;
-                    row.innerHTML = `<span style="font-size:13px; font-weight:600;">${t.name}</span><span style="font-size:12px; color:#fbbf24;">${t.stars} ★</span>`;
-                    row.onclick = () => {
+                    const stars = upgGetItemStars(t);
+                    const card = document.createElement("div");
+                    card.style.cssText = `display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:4px; padding:8px; border-radius:12px; cursor:pointer; background:${active ? "rgba(16,185,129,0.22)" : "rgba(255,255,255,0.04)"}; border:1px solid ${active ? "#10b981" : "rgba(255,255,255,0.08)"}; text-align:center;`;
+                    card.innerHTML = `
+                        ${renderGiftThumbHTML(t, 42)}
+                        <div style="font-size:11px; font-weight:700; width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${t.name || "Приз"}</div>
+                        <div style="font-size:11px; font-weight:800; color:#34d399;">${stars} ★</div>
+                    `;
+                    card.onclick = () => {
                         upgTargetGift = t;
-                        updateUpgradeUI();
-                        box.style.display = "none";
-                        upgPickerMode = null;
+                        if (typeof updateUpgradeUI === "function") updateUpgradeUI();
+                        syncUpgradeCardsVisuals();
+                        renderUpgradePickerList();
                     };
-                    box.appendChild(row);
+                    box.appendChild(card);
                 });
             }
+        }
+
+        function syncUpgradeCardsVisuals() {
+            const inv = typeof getUpgradeInventoryList === "function" ? getUpgradeInventoryList() : [];
+            const leftVis = document.getElementById("upgLeftVisual");
+            const leftTitle = document.getElementById("upgLeftTitle");
+            const rightVis = document.getElementById("upgRightVisual");
+            const rightTitle = document.getElementById("upgTargetName");
+
+            const selectedGifts = Array.isArray(upgSelectedIndices)
+                ? upgSelectedIndices.map(i => inv[i]).filter(Boolean)
+                : [];
+
+            if (leftVis && leftTitle) {
+                if (selectedGifts.length === 1) {
+                    leftVis.innerHTML = renderGiftThumbHTML(selectedGifts[0], 48);
+                    leftTitle.textContent = selectedGifts[0].name || "Подарок";
+                } else if (selectedGifts.length > 1) {
+                    leftVis.innerHTML = renderGiftThumbHTML(selectedGifts[selectedGifts.length - 1], 48);
+                    leftTitle.textContent = `Выбрано: ${selectedGifts.length}`;
+                } else {
+                    leftVis.textContent = "+";
+                    leftTitle.textContent = "Выберите подарок";
+                }
+            }
+
+            if (rightVis && rightTitle) {
+                if (upgTargetGift) {
+                    rightVis.innerHTML = renderGiftThumbHTML(upgTargetGift, 48);
+                    rightTitle.textContent = upgTargetGift.name || "Цель";
+                } else {
+                    rightVis.textContent = "+";
+                    rightTitle.textContent = "Выберите цель";
+                }
+            }
+        }
+
+        function toggleUpgradePicker(mode) {
+            if (upgBusy) return;
+            upgPickerMode = mode;
+            switchUpgradePickerTab(mode === "target" ? "targets" : "mine");
+            syncUpgradeCardsVisuals();
         }
 
         function openUpgradeWithInventoryIndex(idx) {
@@ -6414,13 +6501,9 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
 
             openUpgradeModal();
             upgSelectedIndices = [idx];
-            updateUpgradeUI();
-
-            const box = document.getElementById("upgPickerBox");
-            if (box) {
-                box.style.display = "none";
-                upgPickerMode = null;
-            }
+            if (typeof updateUpgradeUI === "function") updateUpgradeUI();
+            switchUpgradePickerTab("mine");
+            syncUpgradeCardsVisuals();
         }
 
         function openUpgradeModal() {
@@ -6428,7 +6511,7 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
             if (!modal) return;
             upgSelectedIndices = [];
             upgTargetGift = null;
-            upgPickerMode = null;
+            upgPickerMode = "inv";
 
             const ringEl = document.getElementById("upgWheelRing");
             if (ringEl) {
@@ -6438,9 +6521,9 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
                 ringEl.style.transition = "transform 2.4s cubic-bezier(0.16, 1, 0.3, 1)";
             }
 
-            const box = document.getElementById("upgPickerBox");
-            if (box) box.style.display = "none";
-            updateUpgradeUI();
+            if (typeof updateUpgradeUI === "function") updateUpgradeUI();
+            switchUpgradePickerTab("mine");
+            syncUpgradeCardsVisuals();
             modal.style.display = "block";
         }
 
@@ -6521,7 +6604,9 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
                 upgSelectedIndices = [];
                 upgBusy = false;
                 if (btn) btn.disabled = false;
-                updateUpgradeUI();
+                if (typeof updateUpgradeUI === "function") updateUpgradeUI();
+                switchUpgradePickerTab("mine");
+                syncUpgradeCardsVisuals();
             }, 2450);
         }
     </script>
@@ -6631,6 +6716,7 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
         const chanceLabel = document.getElementById("upgChanceLabel");
         const statusHint = document.getElementById("upgStatusHint");
         const pickerBox = document.getElementById("upgPickerBox");
+        const dualPanel = document.getElementById("upgDualPickerPanel");
         const darkBtn = document.getElementById("upgThemeDarkBtn");
         const lightBtn = document.getElementById("upgThemeLightBtn");
         const themeSwitch = document.getElementById("upgThemeSwitch");
@@ -6672,10 +6758,12 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
         if (chanceLabel) chanceLabel.style.color = isLight ? "#047857" : "#a7f3d0";
         if (statusHint) statusHint.style.color = isLight ? "#374151" : "#9ca3af";
 
+        if (dualPanel) {
+            dualPanel.style.background = isLight ? "#ffffff" : "rgba(12,22,18,0.94)";
+            dualPanel.style.borderColor = isLight ? "rgba(5,150,105,0.28)" : "rgba(52,211,153,0.28)";
+        }
         if (pickerBox) {
-            pickerBox.style.background = isLight ? "#ffffff" : "rgba(12,22,18,0.98)";
             pickerBox.style.color = isLight ? "#06281e" : "#ecfdf5";
-            pickerBox.style.borderColor = isLight ? "rgba(5,150,105,0.28)" : "rgba(52,211,153,0.25)";
         }
 
         if (themeSwitch) {
@@ -6699,6 +6787,10 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
                 lightBtn.style.background = "transparent";
                 lightBtn.style.color = "#cbd5e1";
             }
+        }
+
+        if (typeof switchUpgradePickerTab === "function") {
+            switchUpgradePickerTab(upgActiveTab || "mine");
         }
 
         try { localStorage.setItem("upg_theme_mode", isLight ? "light" : "dark"); } catch (_) {}
