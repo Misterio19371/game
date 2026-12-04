@@ -3249,6 +3249,17 @@
             if (typeof initCaseVisuals === 'function') {
                 try { initCaseVisuals(); } catch (_) {}
             }
+
+            const liveTrack = typeof document !== 'undefined' ? document.getElementById('liveTrack') : null;
+            if (liveTrack && typeof LIVE_GIFT_STREAM_CONFIG === 'object' && typeof pushLiveItem === 'function') {
+                try {
+                    liveTrack.innerHTML = '';
+                    const count = Math.max(3, Number(LIVE_GIFT_STREAM_CONFIG.maxVisible) || 6);
+                    for (let i = 0; i < count; i++) {
+                        pushLiveItem(true);
+                    }
+                } catch (_) {}
+            }
         }
 
         async function syncGiftPricesFromCloud(force = false) {
