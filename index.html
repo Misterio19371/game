@@ -6255,14 +6255,120 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
 
         registerDailyVisit();
         renderQuests();
-    registerDailyVisit();
-        renderQuests();
 
         // ================= АПГРЕЙДЕР =================
         let upgSelectedIndices = [];
         let upgTargetGift = null;
         let upgPickerMode = null;
         let upgBusy = false;
+        let upgSelectedMult = 2;
+        let upgSpinSpeedMode = "slow"; // "slow" | "fast"
+        let upgSpinFinishTimer = null;
+        let upgVerdictHideTimer = null;
+
+        function clearUpgradeVerdict() {
+            if (upgVerdictHideTimer) {
+                clearTimeout(upgVerdictHideTimer);
+                upgVerdictHideTimer = null;
+            }
+            const verdictEl = document.getElementById("upgCenterVerdict");
+            if (!verdictEl) return;
+            verdictEl.style.display = "none";
+            verdictEl.textContent = "";
+        }
+
+        function showUpgradeVerdict(isSuccess) {
+            clearUpgradeVerdict();
+            const verdictEl = document.getElementById("upgCenterVerdict");
+            if (!verdictEl) return;
+
+            if (isSuccess) {
+                verdictEl.textContent = "УСПЕХ!";
+                verdictEl.style.color = "#34d399";
+                verdictEl.style.textShadow = "0 0 12px rgba(52,211,153,0.45)";
+            } else {
+                verdictEl.textContent = "ПРОВАЛ";
+                verdictEl.style.color = "#ef4444";
+                verdictEl.style.textShadow = "0 0 12px rgba(239,68,68,0.45)";
+            }
+            verdictEl.style.display = "flex";
+
+            upgVerdictHideTimer = setTimeout(() => {
+                clearUpgradeVerdict();
+            }, 2500);
+        }
+
+        function launchUpgradeConfetti() {
+            const modal = document.getElementById("upgradeModal");
+            if (!modal) return;
+
+            const oldCanvas = document.getElementById("upgConfettiCanvas");
+            if (oldCanvas) oldCanvas.remove();
+
+            const canvas = document.createElement("canvas");
+            canvas.id = "upgConfettiCanvas";
+            canvas.style.cssText = "position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:1001;";
+            modal.appendChild(canvas);
+
+            const ctx = canvas.getContext("2d");
+            if (!ctx) return;
+
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            ctx.scale(dpr, dpr);
+
+            const colors = ["#34d399", "#10b981", "#facc15", "#60a5fa", "#f472b6", "#ffffff"];
+            const pieces = Array.from({ length: 75 }, () => ({
+                x: width * (0.25 + Math.random() * 0.5),
+                y: height * (0.22 + Math.random() * 0.15),
+                vx: (Math.random() - 0.5) * 8,
+                vy: -3 - Math.random() * 5,
+                w: 6 + Math.random() * 6,
+                h: 4 + Math.random() * 5,
+                rot: Math.random() * Math.PI * 2,
+                vRot: (Math.random() - 0.5) * 0.25,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                alpha: 1
+            }));
+
+            let frame = 0;
+            const maxFrames = 110;
+
+            function tick() {
+                frame += 1;
+                ctx.clearRect(0, 0, width, height);
+
+                pieces.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.18;
+                    p.vx *= 0.985;
+                    p.rot += p.vRot;
+                    if (frame > maxFrames - 25) {
+                        p.alpha = Math.max(0, (maxFrames - frame) / 25);
+                    }
+
+                    ctx.save();
+                    ctx.globalAlpha = p.alpha;
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+
+                if (frame < maxFrames) {
+                    requestAnimationFrame(tick);
+                } else {
+                    canvas.remove();
+                }
+            }
+
+            requestAnimationFrame(tick);
+        }
 
         function getUpgradeInventoryList() {
             if (typeof loadInventory === "function") {
@@ -6348,7 +6454,7 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
             }
             if (ringEl) {
                 const deg = Math.round((chance / 100) * 360);
-                ringEl.style.background = `conic-gradient(#10b981 0deg ${deg}deg, rgba(255,255,255,0.12) ${deg}deg 360deg)`;
+                ringEl.style.background = `conic-gradient(from 0deg, #10b981 0deg ${deg}deg, rgba(255,255,255,0.12) ${deg}deg 360deg)`;
             }
         }
 
@@ -6416,6 +6522,7 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
                         <div style="font-size:11px; font-weight:800; color:#34d399;">${stars} ★</div>
                     `;
                     card.onclick = () => {
+                        clearUpgradeVerdict();
                         if (!Array.isArray(upgSelectedIndices)) upgSelectedIndices = [];
                         const pos = upgSelectedIndices.indexOf(idx);
                         if (pos >= 0) upgSelectedIndices.splice(pos, 1);
@@ -6441,6 +6548,7 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
                         <div style="font-size:11px; font-weight:800; color:#34d399;">${stars} ★</div>
                     `;
                     card.onclick = () => {
+                        clearUpgradeVerdict();
                         upgTargetGift = t;
                         if (typeof updateUpgradeUI === "function") updateUpgradeUI();
                         syncUpgradeCardsVisuals();
@@ -6501,9 +6609,6 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
             upgSelectedIndices = [idx];
             autoPickUpgradeTargetByMultiplier();
         }
-
-        let upgSelectedMult = 2;
-        let upgSpinFinishTimer = null;
 
         function getSelectedUpgradeInputStars() {
             const inv = typeof getUpgradeInventoryList === "function" ? getUpgradeInventoryList() : [];
@@ -6568,57 +6673,24 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
         }
 
         function selectUpgradeMultiplier(mult) {
+            clearUpgradeVerdict();
             const allowed = [2, 3, 5, 10];
             upgSelectedMult = allowed.includes(Number(mult)) ? Number(mult) : 2;
             autoPickUpgradeTargetByMultiplier();
         }
 
-        function openUpgradeModal() {
-            const modal = document.getElementById("upgradeModal");
-            if (!modal) return;
-            upgSelectedIndices = [];
-            upgTargetGift = null;
-            upgPickerMode = "inv";
-            upgBusy = false;
-            upgSelectedMult = 2;
-
-            if (upgSpinFinishTimer) {
-                clearTimeout(upgSpinFinishTimer);
-                upgSpinFinishTimer = null;
-            }
-
-            const btn = document.getElementById("upgRunBtn");
-            if (btn) btn.disabled = false;
-
-            const orbitEl = document.getElementById("upgPointerOrbit");
-            if (orbitEl) {
-                orbitEl.style.transition = "none";
-                orbitEl.style.transform = "rotate(0deg)";
-                void orbitEl.offsetWidth;
-                orbitEl.style.transition = "transform 2.4s cubic-bezier(0.16, 1, 0.3, 1)";
-            }
-
-            syncUpgradeMultButtonsUI();
-            if (typeof updateUpgradeUI === "function") updateUpgradeUI();
-            if (typeof switchUpgradePickerTab === "function") switchUpgradePickerTab("mine");
-            if (typeof syncUpgradeCardsVisuals === "function") syncUpgradeCardsVisuals();
-            modal.style.display = "block";
-        }
-
-        let upgSpinSpeedMode = "slow"; // "slow" | "fast"
-
         function getUpgradeSpinConfig() {
             if (upgSpinSpeedMode === "fast") {
                 return {
                     durationSec: 4,
-                    timeoutMs: 3800,
+                    timeoutMs: 4150,
                     easing: "cubic-bezier(0.22, 1, 0.36, 1)",
                     turns: 3
                 };
             }
             return {
                 durationSec: 9,
-                timeoutMs: 4000,
+                timeoutMs: 9150,
                 easing: "cubic-bezier(0.16, 1, 0.3, 1)",
                 turns: 7
             };
@@ -6663,6 +6735,7 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
             upgSelectedMult = 2;
             upgSpinSpeedMode = "slow";
 
+            clearUpgradeVerdict();
             if (upgSpinFinishTimer) {
                 clearTimeout(upgSpinFinishTimer);
                 upgSpinFinishTimer = null;
@@ -6708,6 +6781,7 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
                 return;
             }
 
+            clearUpgradeVerdict();
             upgBusy = true;
             const cfg = getUpgradeSpinConfig();
             const btn = document.getElementById("upgRunBtn");
@@ -6749,9 +6823,12 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
                         emoji: upgTargetGift.emoji || ""
                     });
                     if (hintEl) hintEl.textContent = "УЛУЧШЕНО";
+                    showUpgradeVerdict(true);
+                    launchUpgradeConfetti();
                     window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred?.("success");
                 } else {
                     if (hintEl) hintEl.textContent = "ПОТЕРЯЛ ПОДАРОК";
+                    showUpgradeVerdict(false);
                     window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred?.("error");
                 }
 
@@ -6851,12 +6928,7 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
                     </div>
                 </div>
 
-                <div id="upgPointerOrbit" style="position:absolute; inset:0; border-radius:50%; pointer-events:none; z-index:5; transform:rotate(0deg); transition:transform 2.4s cubic-bezier(0.16, 1, 0.3, 1);">
-                    <div id="upgArrowPointer" style="position:absolute; top:-6px; left:50%; transform:translateX(-50%); width:0; height:0; border-left:8px solid transparent; border-right:8px solid transparent; border-top:14px solid #34d399; filter:drop-shadow(0 2px 6px rgba(16,185,129,0.55));"></div>
-                </div>
-            </div>
-
-                <div id="upgPointerOrbit" style="position:absolute; inset:0; border-radius:50%; pointer-events:none; z-index:5; transform:rotate(0deg); transition:transform 2.4s cubic-bezier(0.16, 1, 0.3, 1);">
+                <div id="upgPointerOrbit" style="position:absolute; inset:0; border-radius:50%; pointer-events:none; z-index:5; transform:rotate(0deg); transition:transform 9s cubic-bezier(0.16, 1, 0.3, 1);">
                     <div id="upgArrowPointer" style="position:absolute; top:-6px; left:50%; transform:translateX(-50%); width:0; height:0; border-left:8px solid transparent; border-right:8px solid transparent; border-top:14px solid #34d399; filter:drop-shadow(0 2px 6px rgba(16,185,129,0.55));"></div>
                 </div>
             </div>
