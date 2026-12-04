@@ -5150,6 +5150,16 @@
             ]
         };
 
+        function pickVisualFillerItem(items, expensivePool, prevItemUid = null, boostExpensiveRatio = 0.68) {
+            const useExpensive = expensivePool.length > 0 && Math.random() < boostExpensiveRatio;
+            const sourcePool = useExpensive ? expensivePool : items;
+
+            // Стараемся не ставить два одинаковых предмета подряд в ленте
+            const candidates = sourcePool.filter(it => it.uid !== prevItemUid);
+            const finalPool = candidates.length > 0 ? candidates : sourcePool;
+            return finalPool[Math.floor(Math.random() * finalPool.length)];
+        }
+
         function buildReelTiles(items, forcedWinItem = null, isNearMiss = false) {
             const track = document.getElementById('reelTrack');
             if (!track || items.length === 0) return null;
@@ -5157,27 +5167,31 @@
             track.style.transition = 'none';
             track.style.transform = 'translateX(0px)';
 
-            // Выделяем топ-45% самых дорогих предметов кейса для драматической ленты
-            const sortedByPrice = [...items].sort((a, b) => b.reward - a.reward);
-            const expensivePool = sortedByPrice.slice(0, Math.max(1, Math.ceil(sortedByPrice.length * 0.45)));
+            // Выделяем дорогие призы (выше минимальной награды в кейсе)
+            const minReward = Math.min(...items.map(i => i.reward));
+            const expensivePool = items.filter(i => i.reward > Math.max(minReward, 20));
+            const fallbackExpensive = [...items].sort((a, b) => b.reward - a.reward).slice(0, Math.max(1, Math.ceil(items.length * 0.5)));
+            const richPool = expensivePool.length > 0 ? expensivePool : fallbackExpensive;
 
             const tilesHtml = [];
+            let prevUid = null;
+
             for (let i = 0; i < REEL_TOTAL_SLOTS; i++) {
                 let item;
                 if (i === REEL_WIN_INDEX && forcedWinItem) {
                     item = forcedWinItem;
-                } else if (forcedWinItem && isNearMiss) {
-                    // Заполняем соседние от центра ячейки (24 и 26) и большую часть ленты дорогими подарками
-                    if (i === REEL_WIN_INDEX - 1 || i === REEL_WIN_INDEX + 1 || Math.random() < 0.72) {
-                        item = expensivePool[Math.floor(Math.random() * expensivePool.length)];
-                    } else {
-                        item = pickWeightedItem(items);
-                    }
+                } else if (forcedWinItem && isNearMiss && (i === REEL_WIN_INDEX - 1 || i === REEL_WIN_INDEX + 1)) {
+                    // Вплотную к выигрышной ячейке при «Ну почти!» ставим топовый подарок
+                    item = pickVisualFillerItem(items, richPool, prevUid, 1.0);
                 } else if (forcedWinItem) {
-                    item = pickWeightedItem(items);
+                    // При ЛЮБОМ спине 68% ленты занимают дорогие NFT-подарки, чтобы лента не была жёлтой
+                    const richChance = isNearMiss ? 0.80 : 0.68;
+                    item = pickVisualFillerItem(items, richPool, prevUid, richChance);
                 } else {
                     item = items[i % items.length];
                 }
+
+                prevUid = item.uid;
                 tilesHtml.push(`
                     <div class="reel-tile ${item.tileBg}" data-slot="${i}">
                         ${buildItemMediaHtml(item, false)}
@@ -5188,7 +5202,7 @@
 
             if (isNearMiss) {
                 const leftNeighborSlot = track.querySelector(`.reel-tile[data-slot="${REEL_WIN_INDEX - 1}"]`);
-                return leftNeighborSlot?.querySelector('img')?.alt || expensivePool[0]?.name || "NFT";
+                return leftNeighborSlot?.querySelector('img')?.alt || richPool[0]?.name || "NFT";
             }
             return null;
         }
