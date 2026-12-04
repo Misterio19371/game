@@ -3180,6 +3180,85 @@
             }
         }
 
+        const GIFT_PRICES_CACHE_KEY = 'luxy_gift_prices_cache_v1';
+        const GIFT_PRICES_TTL_MS = 24 * 60 * 60 * 1000;
+
+        let liveGiftPrices = {};
+
+        function getItemRewardStars(item) {
+            if (!item) return 0;
+            const nameKey = String(item.name || '').trim();
+            if (nameKey && liveGiftPrices && Object.prototype.hasOwnProperty.call(liveGiftPrices, nameKey)) {
+                const val = Number(liveGiftPrices[nameKey]);
+                if (Number.isFinite(val) && val > 0) return Math.round(val);
+            }
+            const fallback = Number(item.reward);
+            return Number.isFinite(fallback) && fallback >= 0 ? Math.round(fallback) : 0;
+        }
+
+        function applyGiftPricesToCases(pricesMap) {
+            if (!pricesMap || typeof pricesMap !== 'object') return;
+            liveGiftPrices = { ...liveGiftPrices, ...pricesMap };
+
+            if (typeof CASE_SETTINGS === 'object' && CASE_SETTINGS) {
+                Object.values(CASE_SETTINGS).forEach(cfg => {
+                    if (!cfg || !Array.isArray(cfg.items)) return;
+                    cfg.items.forEach(item => {
+                        const nameKey = String(item?.name || '').trim();
+                        if (nameKey && Object.prototype.hasOwnProperty.call(liveGiftPrices, nameKey)) {
+                            const nextReward = Number(liveGiftPrices[nameKey]);
+                            if (Number.isFinite(nextReward) && nextReward > 0) {
+                                item.reward = Math.round(nextReward);
+                            }
+                        }
+                    });
+                });
+            }
+
+            if (typeof renderCaseItemsGrid === 'function') {
+                try { renderCaseItemsGrid(); } catch (_) {}
+            }
+            if (typeof initCaseVisuals === 'function') {
+                try { initCaseVisuals(); } catch (_) {}
+            }
+        }
+
+        async function syncGiftPricesFromCloud(force = false) {
+            try {
+                const rawCache = localStorage.getItem(GIFT_PRICES_CACHE_KEY);
+                if (rawCache && !force) {
+                    const parsed = JSON.parse(rawCache);
+                    if (parsed && parsed.prices && parsed.savedAt && (Date.now() - parsed.savedAt) < GIFT_PRICES_TTL_MS) {
+                        applyGiftPricesToCases(parsed.prices);
+                        return parsed.prices;
+                    }
+                }
+            } catch (_) {}
+
+            try {
+                const baseUrl = String(typeof SYNC_API_URL !== 'undefined' ? SYNC_API_URL : 'https://luxywin-sync.playegor897.workers.dev').replace(/\/+$/, '');
+                const res = await fetch(`${baseUrl}/prices`, { cache: 'no-store' });
+                if (!res.ok) return liveGiftPrices;
+                const data = await res.json();
+                if (data && data.ok && data.prices && typeof data.prices === 'object') {
+                    applyGiftPricesToCases(data.prices);
+                    localStorage.setItem(GIFT_PRICES_CACHE_KEY, JSON.stringify({
+                        savedAt: Date.now(),
+                        prices: data.prices
+                    }));
+                    return data.prices;
+                }
+            } catch (_) {}
+
+            return liveGiftPrices;
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => syncGiftPricesFromCloud());
+        } else {
+            syncGiftPricesFromCloud();
+        }
+
         function extractUrlParams() {
             const params = new URLSearchParams(window.location.search);
             const hashRaw = (window.location.hash || "").replace(/^#/, "");
