@@ -5287,7 +5287,7 @@
         }
 
         function isFree24Ready() {
-            const last = parseInt(localStorage.getItem('luxy_free24') || '0', 10);
+            const last = parseInt(localStorage.getItem('luxy_free24_case') || '0', 10);
             return (Date.now() - last) >= 86400000;
         }
 
