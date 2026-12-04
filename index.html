@@ -5516,6 +5516,115 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
             spinSelectedCase();
         }
 
+        // ================= ИНВЕНТАРЬ И ПРОДАЖА ПРЕДМЕТОВ =================
+        const INVENTORY_STORAGE_KEY = "luxy_inventory_v1";
+
+        function loadInventory() {
+            try {
+                const raw = localStorage.getItem(INVENTORY_STORAGE_KEY);
+                const arr = raw ? JSON.parse(raw) : [];
+                return Array.isArray(arr) ? arr : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function saveInventory(items, syncCloud = true) {
+            localStorage.setItem(INVENTORY_STORAGE_KEY, JSON.stringify(items));
+            if (syncCloud && SYNC_USER_ID && typeof SYNC_API_URL !== "undefined") {
+                fetch(`${SYNC_API_URL}/sync-inventory`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ user_id: SYNC_USER_ID, inventory: items })
+                }).catch(() => {});
+            }
+        }
+
+        function isPureStarsPrize(item) {
+            const name = String(item?.name || "").toLowerCase();
+            return name.includes("star") || name.includes("звезд") || name.includes("звёзд");
+        }
+
+        function addPrizeToInventory(item) {
+            const inv = loadInventory();
+            inv.unshift({
+                id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                uid: item.uid || "",
+                name: item.name || "Подарок",
+                reward: Math.max(1, Math.round(Number(item.reward) || 1)),
+                img: item.img || "",
+                emoji: item.emoji || "★",
+                frameClass: item.frameClass || "",
+                obtainedAt: Date.now()
+            });
+            saveInventory(inv, true);
+            if (currentScreenName === 'inventory') renderInventory();
+        }
+
+        function sellInventoryItem(itemId) {
+            const inv = loadInventory();
+            const idx = inv.findIndex(it => it.id === itemId);
+            if (idx === -1) return;
+            const [sold] = inv.splice(idx, 1);
+            saveInventory(inv, true);
+            updateBalance(balance + sold.reward);
+            renderInventory();
+            tg.HapticFeedback?.notificationOccurred('success');
+        }
+
+        function sellAllInventory() {
+            const inv = loadInventory();
+            if (inv.length === 0) return;
+            const totalStars = inv.reduce((sum, it) => sum + (Number(it.reward) || 0), 0);
+            saveInventory([], true);
+            updateBalance(balance + totalStars);
+            renderInventory();
+            tg.HapticFeedback?.notificationOccurred('success');
+            tg.showAlert?.(`Продано предметов: ${inv.length} шт. Начислено +${totalStars} звёзд!`);
+        }
+
+        function renderInventory() {
+            const grid = document.getElementById('inventoryGrid');
+            const emptyText = document.getElementById('inventoryEmptyText');
+            const countBadge = document.getElementById('inventoryCountBadge');
+            const sellAllBtn = document.getElementById('sellAllInvBtn');
+            if (!grid) return;
+
+            const inv = loadInventory();
+            if (countBadge) countBadge.innerText = `(${inv.length})`;
+
+            if (inv.length === 0) {
+                grid.innerHTML = '';
+                if (emptyText) emptyText.style.display = 'block';
+                if (sellAllBtn) sellAllBtn.style.display = 'none';
+                return;
+            }
+
+            if (emptyText) emptyText.style.display = 'none';
+            if (sellAllBtn) {
+                const total = inv.reduce((s, it) => s + (Number(it.reward) || 0), 0);
+                sellAllBtn.style.display = 'inline-flex';
+                sellAllBtn.innerHTML = `Продать всё (${total} ${starHtml(12)})`;
+            }
+
+            grid.innerHTML = inv.map(it => {
+                const media = it.img
+                    ? `<img src="${it.img}" alt="${it.name}" style="width:64px; height:64px; object-fit:contain; margin:0 auto 6px; display:block;">`
+                    : `<div style="font-size:42px; line-height:64px; text-align:center; margin-bottom:6px;">${it.emoji || '★'}</div>`;
+                return `
+                    <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:10px; text-align:center; display:flex; flex-direction:column; justify-content:space-between;">
+                        <div>
+                            ${media}
+                            <div style="font-size:13px; font-weight:700; color:#fff; margin-bottom:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${it.name}</div>
+                        </div>
+                        <button type="button" class="action-btn" style="padding:7px 8px; font-size:12px;" onclick="sellInventoryItem('${it.id}')">
+                            Продать ${it.reward} ${starHtml(12)}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
         function spinSelectedCase() {
             const cfg = CASE_SETTINGS[selectedCaseKey];
             const items = getNormalizedCaseItems(selectedCaseKey);
