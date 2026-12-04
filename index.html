@@ -3150,8 +3150,8 @@
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
                         user_id: SYNC_USER_ID,
-                        tx: String(txId),
-                        add: Math.max(0, Math.round(Number(addAmount) || 0))
+                        tx_id: String(txId),
+                        amount: Math.max(0, Math.round(Number(addAmount) || 0))
                     })
                 });
                 if (!res.ok) return null;
