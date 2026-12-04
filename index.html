@@ -3566,7 +3566,7 @@
         });
 
         // Навигация
-        function openScreen(name) {
+       function openScreen(name) {
             if (isCaseSpinning && name !== 'case-detail') return;
             if (isCoinFlipping && name !== 'coin') return;
             if (cupsState === 'shuffling' && name !== 'cups') return;
@@ -3588,6 +3588,7 @@
             if (name === 'case-detail') renderCaseDetailScreen();
             if (name === 'rewards') renderQuests();
             if (name === 'profile') renderProfile();
+            if (name === 'inventory') renderInventory();
             tg.HapticFeedback?.selectionChanged();
         }
         function navTo(name, btn) {
