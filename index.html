@@ -5465,7 +5465,9 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
                     tg.HapticFeedback?.notificationOccurred('error');
                     return;
                 }
-                incrementPromoUses(activeFreePromoCode);
+                const usedPromoNow = activeFreePromoCode;
+                incrementPromoUses(usedPromoNow);
+                syncPromoToCloud(usedPromoNow);
                 if (!isPromoCaseUnlocked(cfg)) {
                     activeFreePromoCode = null;
                     promoStatusMessage = { text: 'Промокод использован. Введи новый код для следующего открытия.', type: '' };
