@@ -3056,12 +3056,31 @@
         async function fetchCloudBalance() {
             if (!SYNC_USER_ID) return null;
             try {
-                const res = await fetch(`${SYNC_API_URL}/balance?user_id=${encodeURIComponent(SYNC_USER_ID)}`, {
+                const res = await fetch(`${SYNC_API_URL}/profile?user_id=${encodeURIComponent(SYNC_USER_ID)}`, {
                     cache: "no-store"
                 });
                 if (!res.ok) return null;
                 const data = await res.json();
                 if (data && data.ok && typeof data.balance === "number") {
+                    if (typeof data.total_deposited === "number" && typeof totalDeposited !== "undefined") {
+                        totalDeposited = Math.max(totalDeposited, data.total_deposited);
+                        localStorage.setItem("luxy_dep", String(totalDeposited));
+                    }
+                    if (typeof data.rocket_plays === "number" && typeof rocketPlays !== "undefined") {
+                        rocketPlays = Math.max(rocketPlays, data.rocket_plays);
+                        localStorage.setItem("luxy_rocket_plays", String(rocketPlays));
+                    }
+                    if (typeof data.cases_opened === "number" && typeof casesOpened !== "undefined") {
+                        casesOpened = Math.max(casesOpened, data.cases_opened);
+                        localStorage.setItem("luxy_cases_opened", String(casesOpened));
+                    }
+                    if (Array.isArray(data.used_promos)) {
+                        const saved = JSON.parse(localStorage.getItem("luxy_used_promos") || "{}");
+                        data.used_promos.forEach(code => {
+                            saved[code] = Math.max(saved[code] || 0, 1);
+                        });
+                        localStorage.setItem("luxy_used_promos", JSON.stringify(saved));
+                    }
                     return Math.max(0, Math.round(data.balance));
                 }
             } catch (_) {}
@@ -3073,10 +3092,16 @@
             const clean = Math.max(0, Math.round(Number(nextBal) || 0));
             if (!force && clean === lastPushedCloudBalance) return true;
             try {
-                const res = await fetch(`${SYNC_API_URL}/balance`, {
+                const res = await fetch(`${SYNC_API_URL}/profile`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ user_id: SYNC_USER_ID, balance: clean })
+                    body: JSON.stringify({
+                        user_id: SYNC_USER_ID,
+                        balance: clean,
+                        total_deposited: typeof totalDeposited !== "undefined" ? totalDeposited : 0,
+                        rocket_plays: typeof rocketPlays !== "undefined" ? rocketPlays : 0,
+                        cases_opened: typeof casesOpened !== "undefined" ? casesOpened : 0
+                    })
                 });
                 if (!res.ok) return false;
                 const data = await res.json();
