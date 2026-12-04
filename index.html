@@ -5348,6 +5348,80 @@
                 btn.innerHTML = `Открыть за ${cfg.price} ${starHtml(16)}`;
             }
         }
+let isChannelSubscribed = null; // null = не проверялось, true/false = статус
+        let isCheckingSub = false;
+
+        function openRequiredChannel() {
+            const cfg = CASE_SETTINGS[selectedCaseKey];
+            const url = cfg?.subChannelUrl || "https://t.me/LuxyWinChannel";
+            if (tg?.openTelegramLink) {
+                tg.openTelegramLink(url);
+            } else {
+                window.open(url, "_blank");
+            }
+        }
+
+        function renderSubGateUI(cfg) {
+            const box = document.getElementById("subGateBox");
+            if (!box) return;
+            if (!cfg || !cfg.requiresSubChannel) {
+                box.style.display = "none";
+                return;
+            }
+            box.style.display = "block";
+            const badge = document.getElementById("subGateBadge");
+            const status = document.getElementById("subGateStatus");
+
+            if (isChannelSubscribed === true) {
+                if (badge) { badge.innerText = "Подписан ✓"; badge.style.color = "#4ade80"; }
+                if (status) { status.innerText = "Подписка подтверждена! Можно открывать кейс."; status.style.color = "#4ade80"; }
+            } else if (isChannelSubscribed === false) {
+                if (badge) { badge.innerText = "Нет подписки"; badge.style.color = "#f87171"; }
+                if (status) { status.innerText = `Подпишись на ${cfg.requiresSubChannel} и нажми «Проверить».`; status.style.color = "#f87171"; }
+            } else {
+                if (badge) { badge.innerText = "Обязательно"; badge.style.color = "var(--muted)"; }
+                if (status) { status.innerText = `Подпишись на ${cfg.requiresSubChannel}, чтобы открыть бесплатный кейс.`; status.style.color = "var(--muted)"; }
+            }
+        }
+
+        async function verifyChannelSub(showFeedback = false) {
+            const cfg = CASE_SETTINGS[selectedCaseKey];
+            if (!cfg?.requiresSubChannel || isCheckingSub) return isChannelSubscribed === true;
+            if (!SYNC_USER_ID) {
+                if (showFeedback) tg.showAlert?.("Открой игру через Telegram, чтобы проверить подписку.");
+                return false;
+            }
+
+            isCheckingSub = true;
+            const btn = document.getElementById("subCheckBtn");
+            if (btn) btn.innerText = "Проверяем...";
+
+            try {
+                const res = await fetch(`${SYNC_API_URL}/check-sub?user_id=${encodeURIComponent(SYNC_USER_ID)}&channel=${encodeURIComponent(cfg.requiresSubChannel)}`, {
+                    cache: "no-store"
+                });
+                const data = await res.json();
+                isChannelSubscribed = Boolean(data && data.ok && data.subscribed);
+                renderSubGateUI(cfg);
+                updateCaseActionButton();
+
+                if (showFeedback) {
+                    if (isChannelSubscribed) {
+                        tg.HapticFeedback?.notificationOccurred("success");
+                    } else {
+                        tg.HapticFeedback?.notificationOccurred("error");
+                        tg.showAlert?.(`Ты ещё не подписан на ${cfg.requiresSubChannel}!`);
+                    }
+                }
+                return isChannelSubscribed;
+            } catch (_) {
+                if (showFeedback) tg.showAlert?.("Ошибка проверки подписки. Попробуй ещё раз.");
+                return false;
+            } finally {
+                isCheckingSub = false;
+                if (btn) btn.innerText = "Проверить";
+            }
+        }
 
         function renderCaseDetailScreen() {
             const cfg = CASE_SETTINGS[selectedCaseKey];
@@ -5358,6 +5432,10 @@
             document.getElementById('caseDetailTitle').innerText = cfg.title;
 
             renderPromoGateUI(cfg);
+            renderSubGateUI(cfg);
+            if (cfg.requiresSubChannel && isChannelSubscribed !== true) {
+                verifyChannelSub(false);
+            }
 
             const resEl = document.getElementById('caseDetailResult');
             if (resEl && !lastWonUid) {
@@ -5394,6 +5472,10 @@
             if (selectedCaseKey === 'free24') {
                 if (!isFree24Ready()) {
                     tg.showAlert("Бесплатный кейс FREE24 доступен раз в 24 часа!");
+                    return;
+                }
+                if (cfg.requiresSubChannel && isChannelSubscribed !== true) {
+                    verifyChannelSub(true);
                     return;
                 }
                 localStorage.setItem('luxy_free24', Date.now());
