@@ -6594,8 +6594,20 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
             </div>
         </div>
 
-        <!-- Список выбора (инвентарь или цель) -->
-        <div id="upgPickerBox" style="display:none; background:rgba(12,22,18,0.98); border:1px solid rgba(52,211,153,0.25); border-radius:14px; padding:10px; margin-bottom:14px; max-height:190px; overflow-y:auto; transition:all 0.2s ease;"></div>
+        <!-- Панель выбора над кнопкой "Улучшить": 1) Мои подарки -> 2) Желанные призы -->
+        <div id="upgDualPickerPanel" style="background:rgba(12,22,18,0.94); border:1px solid rgba(52,211,153,0.28); border-radius:16px; padding:10px; margin-bottom:12px;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:10px;">
+                <button id="upgTabMineBtn" type="button" onclick="switchUpgradePickerTab('mine')" style="padding:8px 10px; border-radius:10px; border:1px solid #10b981; background:#10b981; color:#052e16; font-size:12px; font-weight:800; cursor:pointer;">
+                    1. Мои подарки
+                </button>
+                <button id="upgTabTargetsBtn" type="button" onclick="switchUpgradePickerTab('targets')" style="padding:8px 10px; border-radius:10px; border:1px solid rgba(52,211,153,0.3); background:rgba(255,255,255,0.05); color:#ecfdf5; font-size:12px; font-weight:800; cursor:pointer;">
+                    2. Желанные призы
+                </button>
+            </div>
+
+            <!-- Сюда рендерятся карточки с картинками выбранной вкладки -->
+            <div id="upgPickerBox" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(125px, 1fr)); gap:8px; max-height:190px; overflow-y:auto;"></div>
+        </div>
 
         <!-- Кнопка запуска улучшения -->
         <button id="upgRunBtn" type="button" onclick="runUpgradeSpin()" style="width:100%; padding:13px; border:none; border-radius:14px; background:linear-gradient(90deg, #059669, #10b981); color:#ffffff; font-weight:900; font-size:15px; cursor:pointer; box-shadow:0 8px 20px rgba(16,185,129,0.3);">
