@@ -6506,24 +6506,35 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
             syncUpgradeCardsVisuals();
         }
 
+        let upgSpinFinishTimer = null;
+
         function openUpgradeModal() {
             const modal = document.getElementById("upgradeModal");
             if (!modal) return;
             upgSelectedIndices = [];
             upgTargetGift = null;
             upgPickerMode = "inv";
+            upgBusy = false;
 
-            const ringEl = document.getElementById("upgWheelRing");
-            if (ringEl) {
-                ringEl.style.transition = "none";
-                ringEl.style.transform = "rotate(0deg)";
-                void ringEl.offsetWidth;
-                ringEl.style.transition = "transform 2.4s cubic-bezier(0.16, 1, 0.3, 1)";
+            if (upgSpinFinishTimer) {
+                clearTimeout(upgSpinFinishTimer);
+                upgSpinFinishTimer = null;
+            }
+
+            const btn = document.getElementById("upgRunBtn");
+            if (btn) btn.disabled = false;
+
+            const orbitEl = document.getElementById("upgPointerOrbit");
+            if (orbitEl) {
+                orbitEl.style.transition = "none";
+                orbitEl.style.transform = "rotate(0deg)";
+                void orbitEl.offsetWidth;
+                orbitEl.style.transition = "transform 2.4s cubic-bezier(0.16, 1, 0.3, 1)";
             }
 
             if (typeof updateUpgradeUI === "function") updateUpgradeUI();
-            switchUpgradePickerTab("mine");
-            syncUpgradeCardsVisuals();
+            if (typeof switchUpgradePickerTab === "function") switchUpgradePickerTab("mine");
+            if (typeof syncUpgradeCardsVisuals === "function") syncUpgradeCardsVisuals();
             modal.style.display = "block";
         }
 
@@ -6550,25 +6561,34 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
             upgBusy = true;
             const btn = document.getElementById("upgRunBtn");
             const hintEl = document.getElementById("upgStatusHint");
-            const ringEl = document.getElementById("upgWheelRing");
+            const orbitEl = document.getElementById("upgPointerOrbit");
             if (btn) btn.disabled = true;
             if (hintEl) hintEl.textContent = "КРУТИМ УЛУЧШЕНИЕ...";
 
             const removeSet = new Set(upgSelectedIndices);
             const nextInventory = inv.filter((_, idx) => !removeSet.has(idx));
 
+            const clampedChance = Math.max(0, Math.min(100, Number(chance) || 0));
             const roll = Math.random() * 100;
-            const won = roll < chance;
+            const won = roll < clampedChance;
 
+            const winSpanDeg = (clampedChance / 100) * 360;
             const stopDeg = won
-                ? Math.max(2, Math.random() * Math.max(4, (chance / 100) * 360 - 4))
-                : Math.min(358, (chance / 100) * 360 + 8 + Math.random() * Math.max(10, 350 - (chance / 100) * 360));
+                ? Math.max(2, Math.random() * Math.max(4, winSpanDeg - 4))
+                : Math.min(358, winSpanDeg + 6 + Math.random() * Math.max(8, 352 - winSpanDeg));
             const extraTurns = 4 * 360;
-            if (ringEl) {
-                ringEl.style.transform = `rotate(${extraTurns + stopDeg}deg)`;
-            }
+            const finalDeg = extraTurns + stopDeg;
 
-            setTimeout(async () => {
+            let settled = false;
+            const finalizeSpin = async () => {
+                if (settled) return;
+                settled = true;
+                if (upgSpinFinishTimer) {
+                    clearTimeout(upgSpinFinishTimer);
+                    upgSpinFinishTimer = null;
+                }
+                if (orbitEl) orbitEl.removeEventListener("transitionend", onOrbitEnd);
+
                 if (won) {
                     nextInventory.push({
                         id: `upg_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
@@ -6577,10 +6597,10 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
                         img: upgTargetGift.img || "",
                         emoji: upgTargetGift.emoji || ""
                     });
-                    if (hintEl) hintEl.textContent = `УСПЕХ! ПОЛУЧЕН ${upgTargetGift.name.toUpperCase()}`;
+                    if (hintEl) hintEl.textContent = `УЛУЧШИЛ: ${String(upgTargetGift.name || "ПРИЗ").toUpperCase()}`;
                     window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred?.("success");
                 } else {
-                    if (hintEl) hintEl.textContent = "НЕ УДАЛОСЬ — ПОДАРКИ СГОРЕЛИ";
+                    if (hintEl) hintEl.textContent = "ПОТЕРЯЛ ПОДАРОК";
                     window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred?.("error");
                 }
 
@@ -6605,9 +6625,26 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
                 upgBusy = false;
                 if (btn) btn.disabled = false;
                 if (typeof updateUpgradeUI === "function") updateUpgradeUI();
-                switchUpgradePickerTab("mine");
-                syncUpgradeCardsVisuals();
-            }, 2450);
+                if (typeof switchUpgradePickerTab === "function") switchUpgradePickerTab("mine");
+                if (typeof syncUpgradeCardsVisuals === "function") syncUpgradeCardsVisuals();
+            };
+
+            const onOrbitEnd = (ev) => {
+                if (ev.target === orbitEl && ev.propertyName === "transform") {
+                    finalizeSpin();
+                }
+            };
+
+            if (orbitEl) {
+                orbitEl.style.transition = "none";
+                orbitEl.style.transform = "rotate(0deg)";
+                void orbitEl.offsetWidth;
+                orbitEl.style.transition = "transform 2.4s cubic-bezier(0.16, 1, 0.3, 1)";
+                orbitEl.addEventListener("transitionend", onOrbitEnd);
+                orbitEl.style.transform = `rotate(${finalDeg}deg)`;
+            }
+
+            upgSpinFinishTimer = setTimeout(finalizeSpin, 2550);
         }
     </script>
 <!-- ================= МОДАЛКА АПГРЕЙДЕРА ================= -->
@@ -6686,10 +6723,10 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
         <div id="upgDualPickerPanel" style="background:rgba(12,22,18,0.94); border:1px solid rgba(52,211,153,0.28); border-radius:16px; padding:10px; margin-bottom:12px;">
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:10px;">
                 <button id="upgTabMineBtn" type="button" onclick="switchUpgradePickerTab('mine')" style="padding:8px 10px; border-radius:10px; border:1px solid #10b981; background:#10b981; color:#052e16; font-size:12px; font-weight:800; cursor:pointer;">
-                    1. Мои подарки
+1. Мои подарки
                 </button>
                 <button id="upgTabTargetsBtn" type="button" onclick="switchUpgradePickerTab('targets')" style="padding:8px 10px; border-radius:10px; border:1px solid rgba(52,211,153,0.3); background:rgba(255,255,255,0.05); color:#ecfdf5; font-size:12px; font-weight:800; cursor:pointer;">
-                    2. Желанные призы
+2. Желанные призы
                 </button>
             </div>
 
