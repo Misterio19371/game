@@ -5400,7 +5400,7 @@
 
             // Останавливаемся на грани между дорогим NFT и дешёвым призом, затем в последние 4 шага дотягиваем до центра
             const edgeCreepPx = isNearMiss ? Math.min(34, tileRect.width * 0.44) : 0;
-            const targetShift = Math.min(REEL_MAX_SHIFT_PX, Math.max(0, rawOffset));
+            const targetShift = Math.max(0, rawOffset);
 
             let step = 0;
             const timer = setInterval(() => {
