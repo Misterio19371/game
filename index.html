@@ -3819,9 +3819,24 @@
             return weighted[weighted.length - 1].item;
         }
 
+        function getLiveGiftStars(gift) {
+            if (!gift) return 0;
+            const rawName = String(gift.name || '').trim();
+            const lowerName = rawName.toLowerCase();
+            // Обычные пакеты звёзд оставляем по заданному reward
+            if (lowerName === 'star' || lowerName === 'stars') {
+                const fallback = Number(gift.reward);
+                return Number.isFinite(fallback) && fallback >= 0 ? Math.round(fallback) : 0;
+            }
+            return typeof getItemRewardStars === 'function'
+                ? getItemRewardStars(gift)
+                : Math.round(Number(gift.reward) || 0);
+        }
+
         function createLiveGiftCard(gift, animateNew = false) {
             const div = document.createElement('div');
-            const isRare = (Number(gift.reward) || 0) >= (LIVE_GIFT_STREAM_CONFIG.rareThreshold || 120);
+            const rewardStars = getLiveGiftStars(gift);
+            const isRare = rewardStars >= (LIVE_GIFT_STREAM_CONFIG.rareThreshold || 120);
             div.className = `live-item${isRare ? ' rare-glow' : ''}${animateNew ? ' anim-new' : ''}`;
 
             const artWrap = document.createElement('div');
@@ -3844,7 +3859,7 @@
 
             const valEl = document.createElement('div');
             valEl.className = 'live-item-val';
-            valEl.innerHTML = `${gift.reward} ${starHtml(11)}`;
+            valEl.innerHTML = `${rewardStars} ${starHtml(11)}`;
 
             div.appendChild(artWrap);
             div.appendChild(valEl);
