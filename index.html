@@ -5154,9 +5154,10 @@
                 return;
             }
 
+            const cloudUsed = Array.isArray(window.__cloudUsedPromos) && window.__cloudUsedPromos.includes(code);
             const usedCount = getPromoUsesCount(code);
             const maxUses = Math.max(1, parseInt(promoEntry.maxUsesPerUser || 1, 10));
-            if (usedCount >= maxUses) {
+            if (cloudUsed || usedCount >= maxUses) {
                 activeFreePromoCode = null;
                 promoStatusMessage = { text: 'Этот промокод уже использован.', type: 'err' };
                 renderCaseDetailScreen();
