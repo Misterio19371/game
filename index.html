@@ -5284,9 +5284,65 @@
             }).join('');
         }
 
+        const FREE24_COOLDOWN_MS = 86400000;
+        let free24CountdownInterval = null;
+
         function isFree24Ready() {
             const last = parseInt(localStorage.getItem('luxy_free24_case') || '0', 10);
-            return (Date.now() - last) >= 86400000;
+            return !last || (Date.now() - last) >= FREE24_COOLDOWN_MS;
+        }
+
+        function getFree24RemainingMs() {
+            const last = parseInt(localStorage.getItem('luxy_free24_case') || '0', 10);
+            if (!last || !Number.isFinite(last) || last <= 0) return 0;
+            return Math.max(0, FREE24_COOLDOWN_MS - (Date.now() - last));
+        }
+
+        function formatFree24HMS(ms) {
+            const totalSec = Math.max(0, Math.floor(ms / 1000));
+            const h = Math.floor(totalSec / 3600);
+            const m = Math.floor((totalSec % 3600) / 60);
+            const s = totalSec % 60;
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${pad(h)}:${pad(m)}:${pad(s)}`;
+        }
+
+        function stopFree24Countdown() {
+            if (free24CountdownInterval) {
+                clearInterval(free24CountdownInterval);
+                free24CountdownInterval = null;
+            }
+        }
+
+        function tickFree24Countdown() {
+            const btn = document.getElementById('caseDetailActionBtn');
+            const badge = document.getElementById('caseDetailCostBadge');
+            const remaining = getFree24RemainingMs();
+
+            if (remaining <= 0) {
+                stopFree24Countdown();
+                if (selectedCaseKey === 'free24' && typeof updateCaseActionButton === 'function') {
+                    updateCaseActionButton();
+                }
+                return;
+            }
+
+            if (selectedCaseKey === 'free24') {
+                const hms = formatFree24HMS(remaining);
+                if (badge) badge.innerHTML = `КУЛДАУН ${hms}`;
+                if (btn) {
+                    btn.classList.remove('win-state', 'topup-orange');
+                    btn.classList.add('locked-state');
+                    btn.disabled = true;
+                    btn.innerText = `УЖЕ ПОЛУЧЕНО (${hms})`;
+                }
+            }
+        }
+
+        function startFree24Countdown() {
+            stopFree24Countdown();
+            tickFree24Countdown();
+            free24CountdownInterval = setInterval(tickFree24Countdown, 1000);
         }
 
         function isPromoCaseUnlocked(cfg) {
@@ -5314,32 +5370,14 @@
                 return;
             }
 
-            if (cfg.requiresPromo) {
-                const unlocked = isPromoCaseUnlocked(cfg);
-                if (badge) {
-                    badge.classList.add('promo-lock');
-                    badge.innerHTML = unlocked ? `PROMO: ${activeFreePromoCode}` : 'ТОЛЬКО ПО ПРОМОКОДУ';
-                }
-                if (!unlocked) {
-                    btn.classList.add('locked-state');
-                    btn.disabled = true;
-                    btn.innerText = 'ВВЕДИТЕ ПРОМОКОД ВЫШЕ';
-                    return;
-                }
-                btn.classList.add('win-state');
-                btn.innerHTML = 'ОТКРЫТЬ ПО ПРОМОКОДУ';
-                return;
-            }
-
             if (selectedCaseKey === 'free24') {
                 const ready = isFree24Ready();
-                if (badge) badge.innerHTML = ready ? 'FREE • ДОСТУПНО' : 'КУЛДАУН 24Ч';
                 if (!ready) {
-                    btn.classList.add('locked-state');
-                    btn.disabled = true;
-                    btn.innerText = 'УЖЕ ПОЛУЧЕНО (ЖДИ 24Ч)';
+                    startFree24Countdown();
                     return;
                 }
+                stopFree24Countdown();
+                if (badge) badge.innerHTML = 'FREE • ДОСТУПНО';
                 if (cfg.requiresSubChannel && isChannelSubscribed !== true) {
                     btn.classList.add('locked-state');
                     btn.innerHTML = 'ПОДПИШИСЬ НА КАНАЛ';
@@ -5348,6 +5386,8 @@
                 btn.classList.add('win-state');
                 btn.innerHTML = 'ОТКРЫТЬ БЕСПЛАТНО';
                 return;
+            } else {
+                stopFree24Countdown();
             }
 
             if (cfg.price === 0) {
