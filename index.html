@@ -6566,9 +6566,11 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
             setTimeout(async () => {
                 if (won) {
                     nextInventory.push({
+                        id: `upg_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
                         name: upgTargetGift.name,
                         reward: upgTargetGift.stars,
-                        img: upgTargetGift.img || ""
+                        img: upgTargetGift.img || "",
+                        emoji: upgTargetGift.emoji || ""
                     });
                     if (hintEl) hintEl.textContent = `УСПЕХ! ПОЛУЧЕН ${upgTargetGift.name.toUpperCase()}`;
                     window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred?.("success");
@@ -6585,7 +6587,9 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
                     inventory.push(...nextInventory);
                 }
 
-                if (typeof syncInventoryToCloud === "function") {
+                if (typeof saveInventory === "function") {
+                    try { await saveInventory(nextInventory, true); } catch (_) {}
+                } else if (typeof syncInventoryToCloud === "function") {
                     try { await syncInventoryToCloud(nextInventory); } catch (_) {}
                 }
                 if (typeof renderInventory === "function") {
