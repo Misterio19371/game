@@ -2840,7 +2840,7 @@
         const PROMO_DATABASE = {
             "LUXYFREE": { caseKey: "free", active: true, maxUsesPerUser: 99 },
             "FREE2026": { caseKey: "free", active: true, maxUsesPerUser: 99 },
-            "VIPFREE": { caseKey: "free", active: true, maxUsesPerUser: 99 }
+            "VIPFREE": { caseKey: "free", active: true, maxUsesPerUser: 1000 }
         };
 
         function loadPromoUsage() {
@@ -2918,12 +2918,12 @@
                 badge: "PROMO",
                 requiresPromo: true,
                 items: [
-                    { uid: "fr_1", img: "FREEnft3.png", artId: "giftBox", name: "Low Rider", reward: 8300, chance: 0.0000001, tileBg: "bg-purple", frameClass: "frame-emerald" },
-                    { uid: "fr_2", img: "FREEnft1.png", artId: "tamagotchi", name: "Perfume bottle", reward: 8000, chance: 0.00001, tileBg: "bg-blue", frameClass: "frame-purple" },
-                    { uid: "fr_3", img: "FREEnft4.png", artId: "berryCupcake", name: "Gem Signet", reward: 7200, chance: 0.000001, tileBg: "bg-emerald", frameClass: "" },
-                    { uid: "fr_4", img: "FREEnft5.png", artId: "neonGem", name: "Magic Potion", reward: 6900, chance: 0.0000001, tileBg: "bg-purple", frameClass: "frame-purple" },
-                    { uid: "fr_5", img: "FREEnft6.png", artId: "frostMitts", name: "Wiss Watch", reward: 6600, chance: 0.0000001, tileBg: "bg-blue", frameClass: "frame-blue" },
-                    { uid: "fr_6", img: "FREEnft7.png", artId: "starCrown", name: "Mousse Cake", reward: 600, chance: 0.0000001, tileBg: "bg-gold", frameClass: "" },
+                    { uid: "fr_1", img: "FREEnft3.png", artId: "giftBox", name: "Low Rider", reward: 8300, chance: 99, tileBg: "bg-purple", frameClass: "frame-emerald" },
+                    { uid: "fr_2", img: "FREEnft1.png", artId: "tamagotchi", name: "Perfume bottle", reward: 8000, chance: 99, tileBg: "bg-blue", frameClass: "frame-purple" },
+                    { uid: "fr_3", img: "FREEnft4.png", artId: "berryCupcake", name: "Gem Signet", reward: 7200, chance: 99, tileBg: "bg-emerald", frameClass: "" },
+                    { uid: "fr_4", img: "FREEnft5.png", artId: "neonGem", name: "Magic Potion", reward: 6900, chance: 99, tileBg: "bg-purple", frameClass: "frame-purple" },
+                    { uid: "fr_5", img: "FREEnft6.png", artId: "frostMitts", name: "Wiss Watch", reward: 6600, chance: 99, tileBg: "bg-blue", frameClass: "frame-blue" },
+                    { uid: "fr_6", img: "FREEnft7.png", artId: "starCrown", name: "Mousse Cake", reward: 600, chance: 99, tileBg: "bg-gold", frameClass: "" },
                     { uid: "fr_7", img: "FREEnft8.png", artId: "cyberFox", name: "Mood Pack", reward: 550, chance: 0.0000001, tileBg: "bg-blue", frameClass: "frame-blue" },
                     { uid: "fr_8", img: "FREEnft9.png", artId: "mightyArm", name: "Jester Hat", reward: 500, chance: 0.00000001, tileBg: "bg-emerald", frameClass: "frame-emerald" },
                     { uid: "fr_9", img: "FREEnftSTAR1.png", artId: "resistanceDog", name: "Stars", reward: 20, chance: 5, tileBg: "bg-gold", frameClass: "" },
@@ -3480,7 +3480,7 @@
             "саня", "дима", "макс", "артем", "влад", "егор", "кирилл", "даня", "никита", "роман",
             "алина", "катя", "даша", "соня", "лера", "настя", "полина", "вика", "маша", "аня"
         ];
-        const NICK_PREFIXES = ["", "", "Dr_", "Mr_", "The", "XXX", "Real", "xX_", "itz_", "ritch", "VIP_", "Darkness", "Sky"];
+        const NICK_PREFIXES = ["wtf", "", "Dr_", "Mr_", "The", "XXX", "Real", "xX_", "itz_", "ritch", "VIP_", "Darkness", "Sky"];
         const NICK_SUFFIXES = [
             "", "", "Gul", "_Pro", "_Star", "_Win", "_GG", "_X", "_Top", "_01", "_99",
             "_Bet", "_King", "_Luck", "24", "88", "_Play", "_VIP", "_Boss", "_Sky", "_Fox"
