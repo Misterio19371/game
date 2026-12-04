@@ -5503,7 +5503,7 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
                     verifyChannelSub(true);
                     return;
                 }
-                localStorage.setItem('luxy_free24', Date.now());
+                localStorage.setItem('luxy_free24_case', Date.now());
                 document.getElementById('free24Timer').innerText = "Получено ✓";
                 document.getElementById('rewardBadge').style.display = "none";
                 updateRewardBadge();
