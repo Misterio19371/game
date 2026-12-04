@@ -6605,6 +6605,89 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
             modal.style.display = "block";
         }
 
+        let upgSpinSpeedMode = "slow"; // "slow" | "fast"
+
+        function getUpgradeSpinConfig() {
+            if (upgSpinSpeedMode === "fast") {
+                return {
+                    durationSec: 0.85,
+                    timeoutMs: 1000,
+                    easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                    turns: 2
+                };
+            }
+            return {
+                durationSec: 2.4,
+                timeoutMs: 2550,
+                easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+                turns: 4
+            };
+        }
+
+        function syncUpgradeSpeedButtonsUI() {
+            const slowBtn = document.getElementById("upgSpeedSlowBtn");
+            const fastBtn = document.getElementById("upgSpeedFastBtn");
+            const isSlow = upgSpinSpeedMode !== "fast";
+
+            if (slowBtn) {
+                slowBtn.style.background = isSlow ? "#10b981" : "rgba(255,255,255,0.05)";
+                slowBtn.style.color = isSlow ? "#052e16" : "#ecfdf5";
+                slowBtn.style.borderColor = isSlow ? "#10b981" : "rgba(52,211,153,0.3)";
+            }
+            if (fastBtn) {
+                fastBtn.style.background = !isSlow ? "#10b981" : "rgba(255,255,255,0.05)";
+                fastBtn.style.color = !isSlow ? "#052e16" : "#ecfdf5";
+                fastBtn.style.borderColor = !isSlow ? "#10b981" : "rgba(52,211,153,0.3)";
+            }
+
+            const orbitEl = document.getElementById("upgPointerOrbit");
+            if (orbitEl && !upgBusy) {
+                const cfg = getUpgradeSpinConfig();
+                orbitEl.style.transition = `transform ${cfg.durationSec}s ${cfg.easing}`;
+            }
+        }
+
+        function setUpgradeSpinSpeed(mode) {
+            if (upgBusy) return;
+            upgSpinSpeedMode = mode === "fast" ? "fast" : "slow";
+            syncUpgradeSpeedButtonsUI();
+        }
+
+        function openUpgradeModal() {
+            const modal = document.getElementById("upgradeModal");
+            if (!modal) return;
+            upgSelectedIndices = [];
+            upgTargetGift = null;
+            upgPickerMode = "inv";
+            upgBusy = false;
+            upgSelectedMult = 2;
+            upgSpinSpeedMode = "slow";
+
+            if (upgSpinFinishTimer) {
+                clearTimeout(upgSpinFinishTimer);
+                upgSpinFinishTimer = null;
+            }
+
+            const btn = document.getElementById("upgRunBtn");
+            if (btn) btn.disabled = false;
+
+            const cfg = getUpgradeSpinConfig();
+            const orbitEl = document.getElementById("upgPointerOrbit");
+            if (orbitEl) {
+                orbitEl.style.transition = "none";
+                orbitEl.style.transform = "rotate(0deg)";
+                void orbitEl.offsetWidth;
+                orbitEl.style.transition = `transform ${cfg.durationSec}s ${cfg.easing}`;
+            }
+
+            syncUpgradeSpeedButtonsUI();
+            if (typeof syncUpgradeMultButtonsUI === "function") syncUpgradeMultButtonsUI();
+            if (typeof updateUpgradeUI === "function") updateUpgradeUI();
+            if (typeof switchUpgradePickerTab === "function") switchUpgradePickerTab("mine");
+            if (typeof syncUpgradeCardsVisuals === "function") syncUpgradeCardsVisuals();
+            modal.style.display = "block";
+        }
+
         function closeUpgradeModal() {
             if (upgBusy) return;
             const modal = document.getElementById("upgradeModal");
@@ -6626,6 +6709,7 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
             }
 
             upgBusy = true;
+            const cfg = getUpgradeSpinConfig();
             const btn = document.getElementById("upgRunBtn");
             const hintEl = document.getElementById("upgStatusHint");
             const orbitEl = document.getElementById("upgPointerOrbit");
@@ -6643,7 +6727,7 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
             const stopDeg = won
                 ? Math.max(2, Math.random() * Math.max(4, winSpanDeg - 4))
                 : Math.min(358, winSpanDeg + 6 + Math.random() * Math.max(8, 352 - winSpanDeg));
-            const extraTurns = 4 * 360;
+            const extraTurns = cfg.turns * 360;
             const finalDeg = extraTurns + stopDeg;
 
             let settled = false;
@@ -6691,7 +6775,8 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
                 upgSelectedIndices = [];
                 upgBusy = false;
                 if (btn) btn.disabled = false;
-                syncUpgradeMultButtonsUI();
+                syncUpgradeSpeedButtonsUI();
+                if (typeof syncUpgradeMultButtonsUI === "function") syncUpgradeMultButtonsUI();
                 if (typeof updateUpgradeUI === "function") updateUpgradeUI();
                 if (typeof switchUpgradePickerTab === "function") switchUpgradePickerTab("mine");
                 if (typeof syncUpgradeCardsVisuals === "function") syncUpgradeCardsVisuals();
@@ -6707,12 +6792,12 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
                 orbitEl.style.transition = "none";
                 orbitEl.style.transform = "rotate(0deg)";
                 void orbitEl.offsetWidth;
-                orbitEl.style.transition = "transform 2.4s cubic-bezier(0.16, 1, 0.3, 1)";
+                orbitEl.style.transition = `transform ${cfg.durationSec}s ${cfg.easing}`;
                 orbitEl.addEventListener("transitionend", onOrbitEnd);
                 orbitEl.style.transform = `rotate(${finalDeg}deg)`;
             }
 
-            upgSpinFinishTimer = setTimeout(finalizeSpin, 2550);
+            upgSpinFinishTimer = setTimeout(finalizeSpin, cfg.timeoutMs);
         }
     </script>
 <!-- ================= МОДАЛКА АПГРЕЙДЕРА ================= -->
@@ -6798,6 +6883,16 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
 
             <!-- Сюда рендерятся карточки с картинками выбранной вкладки -->
             <div id="upgPickerBox" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(125px, 1fr)); gap:8px; max-height:190px; overflow-y:auto;"></div>
+        </div>
+
+        <!-- Выбор скорости прокрута: по умолчанию выбрано Медленно -->
+        <div id="upgSpeedBar" style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:10px;">
+            <button id="upgSpeedSlowBtn" type="button" onclick="setUpgradeSpinSpeed('slow')" style="padding:8px 10px; border-radius:10px; border:1px solid #10b981; background:#10b981; color:#052e16; font-size:12px; font-weight:800; cursor:pointer; transition:all 0.18s ease;">
+                Медленно
+            </button>
+            <button id="upgSpeedFastBtn" type="button" onclick="setUpgradeSpinSpeed('fast')" style="padding:8px 10px; border-radius:10px; border:1px solid rgba(52,211,153,0.3); background:rgba(255,255,255,0.05); color:#ecfdf5; font-size:12px; font-weight:800; cursor:pointer; transition:all 0.18s ease;">
+                Быстро
+            </button>
         </div>
 
         <!-- Выбор множителя X2 - X3 - X5 - X10 с автоподбором подарка -->
@@ -6903,6 +6998,9 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
             }
         }
 
+        if (typeof syncUpgradeSpeedButtonsUI === "function") {
+            syncUpgradeSpeedButtonsUI();
+        }
         if (typeof syncUpgradeMultButtonsUI === "function") {
             syncUpgradeMultButtonsUI();
         }
@@ -6922,7 +7020,5 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
         setUpgradeTheme(saved);
     })();
 </script>
-</body>
-</html>
 </body>
 </html>
