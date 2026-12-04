@@ -5607,7 +5607,31 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
                         tg.HapticFeedback?.notificationOccurred("success");
                     } else {
                         tg.HapticFeedback?.notificationOccurred("error");
-                        tg.showAlert?.(`Ты ещё не подписан на ${cfg.requiresSubChannel}!`);
+                        const subUrl = cfg.subChannelUrl || `https://t.me/${String(cfg.requiresSubChannel || "").replace(/^@/, "")}`;
+                        const msgText = `Ты ещё не подписан на ${cfg.requiresSubChannel}!`;
+                        if (tg.showPopup) {
+                            tg.showPopup(
+                                {
+                                    title: "Подписка на канал",
+                                    message: msgText,
+                                    buttons: [
+                                        { id: "subscribe", type: "default", text: "Подписаться" },
+                                        { id: "close", type: "close" }
+                                    ]
+                                },
+                                (buttonId) => {
+                                    if (buttonId === "subscribe") {
+                                        if (tg.openTelegramLink) {
+                                            tg.openTelegramLink(subUrl);
+                                        } else {
+                                            window.open(subUrl, "_blank", "noopener,noreferrer");
+                                        }
+                                    }
+                                }
+                            );
+                        } else {
+                            tg.showAlert?.(msgText);
+                        }
                     }
                 }
                 return isChannelSubscribed;
