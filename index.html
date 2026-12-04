@@ -2569,8 +2569,14 @@
     <!-- ================= ДОПОЛНИТЕЛЬНЫЕ ВКЛАДКИ ================= -->
     <div id="screen-inventory" class="screen">
         <div class="panel-box">
-            <h3>Инвентарь</h3>
-            <p style="font-size:13px; color:var(--muted); margin:12px 0;">Здесь отображаются твои активные бонусы и призы.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+                <h3 style="margin:0;"> Инвентарь <span id="inventoryCountBadge" style="font-size:13px; color:var(--muted); font-weight:600;">(0)</span></h3>
+                <button type="button" id="sellAllInvBtn" class="action-btn" style="display:none; width:auto; padding:7px 12px; font-size:12px;" onclick="sellAllInventory()">Продать всё</button>
+            </div>
+            <div id="inventoryGrid" style="display:grid; grid-template-columns:repeat(2, 1fr); gap:10px;"></div>
+            <p id="inventoryEmptyText" style="font-size:13px; color:var(--muted); margin:12px 0; text-align:center;">
+                Инвентарь пуст. Открывай кейсы, чтобы выбить NFT-подарки!
+            </p>
         </div>
     </div>
 
