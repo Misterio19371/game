@@ -6265,6 +6265,10 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
         let upgBusy = false;
 
         function getUpgradeInventoryList() {
+            if (typeof loadInventory === "function") {
+                const list = loadInventory();
+                if (Array.isArray(list)) return list;
+            }
             if (Array.isArray(window.inventory)) return window.inventory;
             if (typeof inventory !== "undefined" && Array.isArray(inventory)) return inventory;
             return [];
