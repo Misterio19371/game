@@ -3077,11 +3077,15 @@
                         localStorage.setItem("luxy_cases_opened", String(casesOpened));
                     }
                     if (Array.isArray(data.used_promos)) {
-                        const saved = JSON.parse(localStorage.getItem("luxy_used_promos") || "{}");
-                        data.used_promos.forEach(code => {
-                            saved[code] = Math.max(saved[code] || 0, 1);
+                        window.__cloudUsedPromos = data.used_promos.map(c => String(c).trim().toUpperCase());
+                        const savedCasePromos = JSON.parse(localStorage.getItem("luxy_used_promos") || "{}");
+                        const savedBonusPromos = loadBonusPromoUsage();
+                        window.__cloudUsedPromos.forEach(code => {
+                            savedCasePromos[code] = Math.max(savedCasePromos[code] || 0, 1);
+                            savedBonusPromos[code] = Math.max(savedBonusPromos[code] || 0, 1);
                         });
-                        localStorage.setItem("luxy_used_promos", JSON.stringify(saved));
+                        localStorage.setItem("luxy_used_promos", JSON.stringify(savedCasePromos));
+                        localStorage.setItem(BONUS_PROMO_USAGE_KEY, JSON.stringify(savedBonusPromos));
                     }
                     return Math.max(0, Math.round(data.balance));
                 }
