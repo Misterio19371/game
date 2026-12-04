@@ -6399,6 +6399,47 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
             }
         }
 
+        function openUpgradeWithInventoryIndex(idx) {
+            const inv = getUpgradeInventoryList();
+            if (!Array.isArray(inv) || idx < 0 || idx >= inv.length) return;
+
+            openUpgradeModal();
+            upgSelectedIndices = [idx];
+            updateUpgradeUI();
+
+            const box = document.getElementById("upgPickerBox");
+            if (box) {
+                box.style.display = "none";
+                upgPickerMode = null;
+            }
+        }
+
+        function openUpgradeModal() {
+            const modal = document.getElementById("upgradeModal");
+            if (!modal) return;
+            upgSelectedIndices = [];
+            upgTargetGift = null;
+            upgPickerMode = null;
+
+            const ringEl = document.getElementById("upgWheelRing");
+            if (ringEl) {
+                ringEl.style.transition = "none";
+                ringEl.style.transform = "rotate(0deg)";
+                void ringEl.offsetWidth;
+                ringEl.style.transition = "transform 2.4s cubic-bezier(0.16, 1, 0.3, 1)";
+            }
+
+            const box = document.getElementById("upgPickerBox");
+            if (box) box.style.display = "none";
+            updateUpgradeUI();
+            modal.style.display = "block";
+        }
+
+        function closeUpgradeModal() {
+            if (upgBusy) return;
+            const modal = document.getElementById("upgradeModal");
+            if (modal) modal.style.display = "none";
+        }
         function openUpgradeModal() {
             const modal = document.getElementById("upgradeModal");
             if (!modal) return;
