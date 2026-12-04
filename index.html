@@ -6420,9 +6420,7 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
                         const pos = upgSelectedIndices.indexOf(idx);
                         if (pos >= 0) upgSelectedIndices.splice(pos, 1);
                         else upgSelectedIndices.push(idx);
-                        if (typeof updateUpgradeUI === "function") updateUpgradeUI();
-                        syncUpgradeCardsVisuals();
-                        renderUpgradePickerList();
+                        autoPickUpgradeTargetByMultiplier();
                     };
                     box.appendChild(card);
                 });
@@ -6501,12 +6499,79 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
 
             openUpgradeModal();
             upgSelectedIndices = [idx];
-            if (typeof updateUpgradeUI === "function") updateUpgradeUI();
-            switchUpgradePickerTab("mine");
-            syncUpgradeCardsVisuals();
+            autoPickUpgradeTargetByMultiplier();
         }
 
+        let upgSelectedMult = 2;
         let upgSpinFinishTimer = null;
+
+        function getSelectedUpgradeInputStars() {
+            const inv = typeof getUpgradeInventoryList === "function" ? getUpgradeInventoryList() : [];
+            if (!Array.isArray(upgSelectedIndices)) return 0;
+            return upgSelectedIndices.reduce((sum, idx) => {
+                const starVal = typeof getUpgradeItemStars === "function"
+                    ? getUpgradeItemStars(inv[idx])
+                    : Number(inv[idx]?.reward ?? inv[idx]?.stars ?? inv[idx]?.price ?? 0) || 0;
+                return sum + starVal;
+            }, 0);
+        }
+
+        function pickTargetGiftForMultiplier(mult) {
+            const catalog = typeof getUpgradeTargetsCatalog === "function" ? getUpgradeTargetsCatalog() : [];
+            if (!Array.isArray(catalog) || catalog.length === 0) return null;
+
+            const inputStars = getSelectedUpgradeInputStars();
+            const desiredStars = Math.max(1, inputStars * (Number(mult) || 2));
+
+            const sorted = [...catalog].sort((a, b) => {
+                const aStars = Number(a.stars ?? a.reward ?? a.price ?? 0) || 0;
+                const bStars = Number(b.stars ?? b.reward ?? b.price ?? 0) || 0;
+                return aStars - bStars;
+            });
+
+            let best = sorted.find(item => {
+                const s = Number(item.stars ?? item.reward ?? item.price ?? 0) || 0;
+                return s >= desiredStars;
+            });
+
+            if (!best) {
+                best = sorted[sorted.length - 1];
+            }
+            return best || null;
+        }
+
+        function syncUpgradeMultButtonsUI() {
+            const buttons = document.querySelectorAll("#upgMultBar [data-upg-mult]");
+            buttons.forEach(btn => {
+                const m = Number(btn.getAttribute("data-upg-mult"));
+                const active = m === upgSelectedMult;
+                btn.style.background = active ? "#10b981" : "rgba(255,255,255,0.05)";
+                btn.style.color = active ? "#052e16" : "#ecfdf5";
+                btn.style.borderColor = active ? "#10b981" : "rgba(52,211,153,0.3)";
+            });
+
+            const badge = document.getElementById("upgMultBadge");
+            if (badge) {
+                badge.textContent = `×${upgSelectedMult}`;
+            }
+        }
+
+        function autoPickUpgradeTargetByMultiplier() {
+            const inputStars = getSelectedUpgradeInputStars();
+            if (inputStars > 0) {
+                upgTargetGift = pickTargetGiftForMultiplier(upgSelectedMult);
+            }
+            syncUpgradeMultButtonsUI();
+            if (typeof updateUpgradeUI === "function") updateUpgradeUI();
+            if (typeof syncUpgradeCardsVisuals === "function") syncUpgradeCardsVisuals();
+            if (typeof renderUpgradePickerList === "function") renderUpgradePickerList();
+        }
+
+        function selectUpgradeMultiplier(mult) {
+            const allowed = [2, 3, 5, 10];
+            upgSelectedMult = allowed.includes(Number(mult)) ? Number(mult) : 2;
+            autoPickUpgradeTargetByMultiplier();
+        }
 
         function openUpgradeModal() {
             const modal = document.getElementById("upgradeModal");
@@ -6515,6 +6580,7 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
             upgTargetGift = null;
             upgPickerMode = "inv";
             upgBusy = false;
+            upgSelectedMult = 2;
 
             if (upgSpinFinishTimer) {
                 clearTimeout(upgSpinFinishTimer);
@@ -6532,6 +6598,7 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
                 orbitEl.style.transition = "transform 2.4s cubic-bezier(0.16, 1, 0.3, 1)";
             }
 
+            syncUpgradeMultButtonsUI();
             if (typeof updateUpgradeUI === "function") updateUpgradeUI();
             if (typeof switchUpgradePickerTab === "function") switchUpgradePickerTab("mine");
             if (typeof syncUpgradeCardsVisuals === "function") syncUpgradeCardsVisuals();
@@ -6597,7 +6664,7 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
                         img: upgTargetGift.img || "",
                         emoji: upgTargetGift.emoji || ""
                     });
-                    if (hintEl) hintEl.textContent = `УЛУЧШИЛ: ${String(upgTargetGift.name || "ПРИЗ").toUpperCase()}`;
+                    if (hintEl) hintEl.textContent = "УЛУЧШЕНО";
                     window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred?.("success");
                 } else {
                     if (hintEl) hintEl.textContent = "ПОТЕРЯЛ ПОДАРОК";
@@ -6624,6 +6691,7 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
                 upgSelectedIndices = [];
                 upgBusy = false;
                 if (btn) btn.disabled = false;
+                syncUpgradeMultButtonsUI();
                 if (typeof updateUpgradeUI === "function") updateUpgradeUI();
                 if (typeof switchUpgradePickerTab === "function") switchUpgradePickerTab("mine");
                 if (typeof syncUpgradeCardsVisuals === "function") syncUpgradeCardsVisuals();
@@ -6682,12 +6750,11 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
                 </div>
             </div>
 
-            <!-- Центральный круг прогресса: кольцо и текст стоят ровно, крутится стрелка -->
+            <!-- Центральный круг прогресса: кольцо и текст неподвижны, стрелка идёт по кругу -->
             <div style="position:relative; width:156px; height:156px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
                 <div id="upgOuterDashed" style="position:absolute; inset:0; border-radius:50%; border:1px dashed rgba(52,211,153,0.35); pointer-events:none;"></div>
 
-                <!-- Неподвижное кольцо шкалы и ровный текст внутри -->
-                <div id="upgWheelRing" style="width:144px; height:144px; border-radius:50%; background:conic-gradient(#10b981 0deg 0deg, rgba(16,185,129,0.14) 0deg 360deg); display:flex; align-items:center; justify-content:center; padding:10px; box-shadow:inset 0 0 18px rgba(0,0,0,0.45);">
+                <div id="upgWheelRing" style="width:144px; height:144px; border-radius:50%; background:conic-gradient(from 0deg, #10b981 0deg 0deg, rgba(16,185,129,0.14) 0deg 360deg); display:flex; align-items:center; justify-content:center; padding:10px; box-shadow:inset 0 0 18px rgba(0,0,0,0.45);">
                     <div id="upgWheelInner" style="width:100%; height:100%; border-radius:50%; background:#0c1512; border:1px solid rgba(52,211,153,0.18); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:6px; transform:none !important;">
                         <div id="upgChanceLabel" style="font-size:9px; font-weight:800; letter-spacing:0.6px; color:#a7f3d0; text-transform:uppercase;">ШАНС</div>
                         <div id="upgChanceText" style="font-size:20px; font-weight:900; color:#34d399; line-height:1.15; margin:2px 0;">0%</div>
@@ -6696,7 +6763,6 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
                     </div>
                 </div>
 
-                <!-- Вращающаяся орбита со стрелкой вокруг барабана -->
                 <div id="upgPointerOrbit" style="position:absolute; inset:0; border-radius:50%; pointer-events:none; z-index:5; transform:rotate(0deg); transition:transform 2.4s cubic-bezier(0.16, 1, 0.3, 1);">
                     <div id="upgArrowPointer" style="position:absolute; top:-6px; left:50%; transform:translateX(-50%); width:0; height:0; border-left:8px solid transparent; border-right:8px solid transparent; border-top:14px solid #34d399; filter:drop-shadow(0 2px 6px rgba(16,185,129,0.55));"></div>
                 </div>
@@ -6732,6 +6798,14 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
 
             <!-- Сюда рендерятся карточки с картинками выбранной вкладки -->
             <div id="upgPickerBox" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(125px, 1fr)); gap:8px; max-height:190px; overflow-y:auto;"></div>
+        </div>
+
+        <!-- Выбор множителя X2 - X3 - X5 - X10 с автоподбором подарка -->
+        <div id="upgMultBar" style="display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin-bottom:12px;">
+            <button type="button" data-upg-mult="2" onclick="selectUpgradeMultiplier(2)" style="padding:9px 6px; border-radius:11px; border:1px solid #10b981; background:#10b981; color:#052e16; font-size:12px; font-weight:900; cursor:pointer; transition:all 0.18s ease;">X2</button>
+            <button type="button" data-upg-mult="3" onclick="selectUpgradeMultiplier(3)" style="padding:9px 6px; border-radius:11px; border:1px solid rgba(52,211,153,0.3); background:rgba(255,255,255,0.05); color:#ecfdf5; font-size:12px; font-weight:900; cursor:pointer; transition:all 0.18s ease;">X3</button>
+            <button type="button" data-upg-mult="5" onclick="selectUpgradeMultiplier(5)" style="padding:9px 6px; border-radius:11px; border:1px solid rgba(52,211,153,0.3); background:rgba(255,255,255,0.05); color:#ecfdf5; font-size:12px; font-weight:900; cursor:pointer; transition:all 0.18s ease;">X5</button>
+            <button type="button" data-upg-mult="10" onclick="selectUpgradeMultiplier(10)" style="padding:9px 6px; border-radius:11px; border:1px solid rgba(52,211,153,0.3); background:rgba(255,255,255,0.05); color:#ecfdf5; font-size:12px; font-weight:900; cursor:pointer; transition:all 0.18s ease;">X10</button>
         </div>
 
         <!-- Кнопка запуска улучшения -->
@@ -6829,6 +6903,9 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
             }
         }
 
+        if (typeof syncUpgradeMultButtonsUI === "function") {
+            syncUpgradeMultButtonsUI();
+        }
         if (typeof switchUpgradePickerTab === "function") {
             switchUpgradePickerTab(upgActiveTab || "mine");
         }
@@ -6845,5 +6922,7 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
         setUpgradeTheme(saved);
     })();
 </script>
+</body>
+</html>
 </body>
 </html>
