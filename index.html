@@ -5683,20 +5683,28 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
                     isCaseSpinning = false;
                     lastWonUid = wonItem.uid;
 
-                    updateBalance(balance + wonItem.reward);
+                    const isStars = isPureStarsPrize(wonItem);
+                    if (isStars) {
+                        updateBalance(balance + wonItem.reward);
+                    } else {
+                        addPrizeToInventory(wonItem);
+                    }
                     renderCaseCollections(items);
                     renderPromoGateUI(cfg);
                     updateCaseActionButton();
 
                     if (resEl) {
+                        const prizeSuffix = isStars
+                            ? `+${wonItem.reward} ${starHtml(14)}`
+                            : `в инвентарь (${wonItem.reward} ${starHtml(14)})`;
                         if (isNearMiss && teasedItemName) {
                             const tpl = NEAR_MISS_CONFIG.phrases[Math.floor(Math.random() * NEAR_MISS_CONFIG.phrases.length)];
                             const nearText = tpl.replace("{item}", teasedItemName);
                             resEl.style.color = '#fbbf24';
-                            resEl.innerHTML = `${nearText} • Выпало +${wonItem.reward} ${starHtml(14)}`;
+                            resEl.innerHTML = `${nearText} • «${wonItem.name}» ${prizeSuffix}`;
                         } else {
                             resEl.style.color = 'var(--win)';
-                            resEl.innerHTML = `Выпал «${wonItem.name}»! +${wonItem.reward} ${starHtml(14)}`;
+                            resEl.innerHTML = `Выпал «${wonItem.name}»! ${prizeSuffix}`;
                         }
                     }
 
