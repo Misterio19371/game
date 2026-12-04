@@ -3182,15 +3182,43 @@
 
         const GIFT_PRICES_CACHE_KEY = 'luxy_gift_prices_cache_v1';
         const GIFT_PRICES_TTL_MS = 24 * 60 * 60 * 1000;
+        const MAX_GIFT_STARS = 9000;       // Максимум звёзд за подарок (поменяй на нужный лимит)
+        const GIFT_PRICE_MULTIPLIER = 0.5; // Множитель от цены с маркета (0.5 = 50%, 1 = без скидки)
 
         let liveGiftPrices = {};
+
+        async function claimCloudTx(txId, addAmount) {
+            if (!SYNC_USER_ID || !txId || addAmount <= 0) return null;
+            try {
+                const res = await fetch(`${SYNC_API_URL}/claim-tx`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        user_id: SYNC_USER_ID,
+                        tx_id: String(txId),
+                        amount: Math.max(0, Math.round(Number(addAmount) || 0))
+                    })
+                });
+                if (!res.ok) return null;
+                return await res.json();
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function normalizeGiftStars(rawValue) {
+            const num = Number(rawValue);
+            if (!Number.isFinite(num) || num <= 0) return 0;
+            const scaled = Math.round(num * GIFT_PRICE_MULTIPLIER);
+            return Math.max(1, Math.min(scaled, MAX_GIFT_STARS));
+        }
 
         function getItemRewardStars(item) {
             if (!item) return 0;
             const nameKey = String(item.name || '').trim();
             if (nameKey && liveGiftPrices && Object.prototype.hasOwnProperty.call(liveGiftPrices, nameKey)) {
-                const val = Number(liveGiftPrices[nameKey]);
-                if (Number.isFinite(val) && val > 0) return Math.round(val);
+                const normalized = normalizeGiftStars(liveGiftPrices[nameKey]);
+                if (normalized > 0) return normalized;
             }
             const fallback = Number(item.reward);
             return Number.isFinite(fallback) && fallback >= 0 ? Math.round(fallback) : 0;
@@ -3206,9 +3234,9 @@
                     cfg.items.forEach(item => {
                         const nameKey = String(item?.name || '').trim();
                         if (nameKey && Object.prototype.hasOwnProperty.call(liveGiftPrices, nameKey)) {
-                            const nextReward = Number(liveGiftPrices[nameKey]);
-                            if (Number.isFinite(nextReward) && nextReward > 0) {
-                                item.reward = Math.round(nextReward);
+                            const nextReward = normalizeGiftStars(liveGiftPrices[nameKey]);
+                            if (nextReward > 0) {
+                                item.reward = nextReward;
                             }
                         }
                     });
