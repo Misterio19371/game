@@ -5615,10 +5615,26 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
             return Math.max(0, parseInt(loadBonusPromoUsage()[code] || 0, 10) || 0);
         }
 
+        function syncPromoToCloud(code) {
+            const cleanCode = String(code || "").trim().toUpperCase();
+            if (!cleanCode) return;
+            if (!Array.isArray(window.__cloudUsedPromos)) window.__cloudUsedPromos = [];
+            if (!window.__cloudUsedPromos.includes(cleanCode)) {
+                window.__cloudUsedPromos.push(cleanCode);
+            }
+            if (!SYNC_USER_ID || typeof SYNC_API_URL === "undefined") return;
+            fetch(`${SYNC_API_URL}/redeem-promo`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ user_id: SYNC_USER_ID, code: cleanCode })
+            }).catch(() => {});
+        }
+
         function incrementBonusPromoUses(code) {
             const usage = loadBonusPromoUsage();
             usage[code] = getBonusPromoUses(code) + 1;
             localStorage.setItem(BONUS_PROMO_USAGE_KEY, JSON.stringify(usage));
+            syncPromoToCloud(code);
         }
 
         function setProfilePromoStatus(text, type = "") {
@@ -5628,7 +5644,7 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
             el.innerText = text;
         }
 
-        function redeemBonusPromo() {
+        async function redeemBonusPromo() {
             const input = document.getElementById('profilePromoInput');
             const code = normalizePromoCode(input?.value || '');
 
@@ -5645,10 +5661,27 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
                 return;
             }
 
-            if (getBonusPromoUses(code) >= Math.max(1, entry.maxUses || 1)) {
+            const cloudAlreadyUsed = Array.isArray(window.__cloudUsedPromos) && window.__cloudUsedPromos.includes(code);
+            if (cloudAlreadyUsed || getBonusPromoUses(code) >= Math.max(1, entry.maxUses || 1)) {
                 setProfilePromoStatus('Ты уже использовал этот промокод максимальное число раз.', 'err');
                 tg.HapticFeedback?.notificationOccurred('error');
                 return;
+            }
+
+            if ((entry.maxUses || 1) === 1 && SYNC_USER_ID && typeof SYNC_API_URL !== "undefined") {
+                try {
+                    const res = await fetch(`${SYNC_API_URL}/redeem-promo`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ user_id: SYNC_USER_ID, code })
+                    });
+                    const data = await res.json();
+                    if (data && data.error === "already_used") {
+                        setProfilePromoStatus('Этот промокод уже был активирован на твоём аккаунте.', 'err');
+                        tg.HapticFeedback?.notificationOccurred('error');
+                        return;
+                    }
+                } catch (_) {}
             }
 
             incrementBonusPromoUses(code);
