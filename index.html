@@ -6505,6 +6505,67 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
             setTimeout(async () => {
                 if (won) {
                     nextInventory.push({
+                        id: `upg_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                        name: upgTargetGift.name,
+                        reward: upgTargetGift.stars,
+                        img: upgTargetGift.img || "",
+                        emoji: upgTargetGift.emoji || ""
+                    });
+                    if (hintEl) hintEl.textContent = `УСПЕХ! ПОЛУЧЕН ${upgTargetGift.name.toUpperCase()}`;
+                    window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred?.("success");
+                } else {
+                    if (hintEl) hintEl.textContent = "НЕ УДАЛОСЬ — ПОДАРКИ СГОРЕЛИ";
+                    window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred?.("error");
+                }
+
+                if (Array.isArray(window.inventory)) {
+                    window.inventory.length = 0;
+                    window.inventory.push(...nextInventory);
+                } else if (typeof inventory !== "undefined" && Array.isArray(inventory)) {
+                    inventory.length = 0;
+                    inventory.push(...nextInventory);
+                }
+
+                if (typeof saveInventory === "function") {
+                    try { await saveInventory(nextInventory, true); } catch (_) {}
+                } else if (typeof syncInventoryToCloud === "function") {
+                    try { await syncInventoryToCloud(nextInventory); } catch (_) {}
+                }
+                if (typeof renderInventory === "function") {
+                    try { renderInventory(); } catch (_) {}
+                }
+
+                upgSelectedIndices = [];
+                upgBusy = false;
+                if (btn) btn.disabled = false;
+                updateUpgradeUI();
+            }, 2450);
+        }
+
+            upgBusy = true;
+            const btn = document.getElementById("upgRunBtn");
+            const hintEl = document.getElementById("upgStatusHint");
+            const ringEl = document.getElementById("upgWheelRing");
+            if (btn) btn.disabled = true;
+            if (hintEl) hintEl.textContent = "КРУТИМ УЛУЧШЕНИЕ...";
+
+            const removeSet = new Set(upgSelectedIndices);
+            const nextInventory = inv.filter((_, idx) => !removeSet.has(idx));
+
+            const roll = Math.random() * 100;
+            const won = roll < chance;
+
+            const stopDeg = won
+                ? Math.max(2, Math.random() * Math.max(4, (chance / 100) * 360 - 4))
+                : Math.min(358, (chance / 100) * 360 + 8 + Math.random() * Math.max(10, 350 - (chance / 100) * 360));
+            const extraTurns = 4 * 360;
+            if (ringEl) {
+                ringEl.style.transform = `rotate(${extraTurns + (360 - stopDeg)}deg)`;
+            }
+
+            setTimeout(async () => {
+                if (won) {
+                    nextInventory.push({
                         name: upgTargetGift.name,
                         reward: upgTargetGift.stars,
                         img: upgTargetGift.img || ""
