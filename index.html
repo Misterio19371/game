@@ -6542,19 +6542,19 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
         const UPG_DYNAMIC_CHANCE_CONFIG = {
             // Индекс = сколько побед подряд уже было перед текущим спином:
             // [0 побед (1-я катка), 1 победа (2-я катка), 2 победы (3-я катка), 3 победы (4-я катка), 4+ побед]
-            streakMultipliers: [1.0, 1.0, 0.55, 0.35, 0.25],
+            streakMultipliers: [1.0, 1.0, 0.55, 0.45, 0.35],
             // Дополнительное мягкое снижение при крупных входных ставках (в звёздах)
             stakeTiers: [
-                { minStars: 300, mult: 0.75 },
-                { minStars: 150, mult: 0.85 },
-                { minStars: 80,  mult: 0.92 }
+                { minStars: 400, mult: 0.75 },
+                { minStars: 300, mult: 0.85 },
+                { minStars: 200,  mult: 0.92 }
             ]
         };
 
         const UPG_ANTIWIN_CONFIG = {
             enabled: false, // Отключаем жёсткую блокировку, работает только плавное снижение процента
-            maxWinStreak: 2,
-            minInputStars: 100,
+            maxWinStreak: 3,
+            minInputStars: 400,
             hardBlockMult: 5
         };
 
