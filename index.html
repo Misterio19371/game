@@ -5823,6 +5823,103 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
             }
         }
 
+        const FREE24_SHARE_COUNT_KEY = 'luxy_free24_friends_shared_v1';
+        const FREE24_REQUIRED_SHARES = 3;
+        let free24PendingShareStart = 0;
+
+        function getFree24SharedCount() {
+            const raw = parseInt(localStorage.getItem(FREE24_SHARE_COUNT_KEY) || '0', 10) || 0;
+            return Math.max(0, Math.min(FREE24_REQUIRED_SHARES, raw));
+        }
+
+        function isFree24FriendsDone() {
+            return getFree24SharedCount() >= FREE24_REQUIRED_SHARES;
+        }
+
+        function renderFree24ShareGateUI() {
+            const box = document.getElementById('free24ShareGateBox');
+            if (!box) return;
+
+            if (selectedCaseKey !== 'free24') {
+                box.style.display = 'none';
+                return;
+            }
+
+            box.style.display = 'block';
+            const count = getFree24SharedCount();
+            const done = count >= FREE24_REQUIRED_SHARES;
+
+            const badge = document.getElementById('free24ShareCounterBadge');
+            const desc = document.getElementById('free24ShareDesc');
+            const btn = document.getElementById('free24ShareBtn');
+
+            if (badge) {
+                badge.textContent = done ? '3/3 ✓' : `${count}/${FREE24_REQUIRED_SHARES}`;
+                badge.style.background = done ? 'rgba(16,185,129,0.2)' : 'rgba(168,85,247,0.2)';
+                badge.style.color = done ? '#34d399' : '#c084fc';
+            }
+
+            if (desc) {
+                desc.textContent = done
+                    ? 'Задание выполнено навсегда — теперь доступно при каждом открытии FREE24.'
+                    : 'Выполняется 1 раз навсегда: выбери 3 друзей и отправь им заготовленное сообщение.';
+            }
+
+            if (btn) {
+                if (done) {
+                    btn.textContent = 'Выполнено ✓ (3/3)';
+                    btn.style.background = 'rgba(16,185,129,0.18)';
+                    btn.style.color = '#34d399';
+                    btn.style.cursor = 'default';
+                } else {
+                    btn.textContent = `Выбрать получателей (${count}/3)`;
+                    btn.style.background = 'linear-gradient(90deg, #7e22ce, #a855f7)';
+                    btn.style.color = '#ffffff';
+                    btn.style.cursor = 'pointer';
+                }
+            }
+        }
+
+        function triggerFree24FriendShare() {
+            if (isFree24FriendsDone()) return;
+
+            const botUsername = 'LuxyWinbot';
+            const refParam = (typeof SYNC_USER_ID !== 'undefined' && SYNC_USER_ID) ? `?start=ref_${SYNC_USER_ID}` : '';
+            const shareUrl = `https://t.me/${botUsername}${refParam}`;
+            const shareText = '🎁 Открывай бесплатный кейс с NFT-подарками каждые 24 часа в LuxyWin! Залетай по ссылке и забирай свой приз:';
+
+            const fullTgShareLink = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`;
+
+            free24PendingShareStart = Date.now();
+            if (tg?.openTelegramLink) {
+                tg.openTelegramLink(fullTgShareLink);
+            } else {
+                window.open(fullTgShareLink, '_blank');
+            }
+        }
+
+        function confirmPendingFree24Share() {
+            if (!free24PendingShareStart) return;
+            const elapsed = Date.now() - free24PendingShareStart;
+            free24PendingShareStart = 0;
+
+            if (elapsed < 1200) return;
+
+            const next = Math.min(FREE24_REQUIRED_SHARES, getFree24SharedCount() + 1);
+            localStorage.setItem(FREE24_SHARE_COUNT_KEY, String(next));
+
+            renderFree24ShareGateUI();
+            if (typeof updateCaseActionButton === 'function') updateCaseActionButton();
+            tg?.HapticFeedback?.notificationOccurred?.('success');
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                confirmPendingFree24Share();
+            }
+        });
+        window.addEventListener('focus', confirmPendingFree24Share);
+
         function renderCaseDetailScreen() {
             const cfg = CASE_SETTINGS[selectedCaseKey];
             if (!cfg) return;
@@ -5833,6 +5930,7 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
 
             renderPromoGateUI(cfg);
             renderSubGateUI(cfg);
+            renderFree24ShareGateUI();
             if (cfg.requiresSubChannel && isChannelSubscribed !== true) {
                 verifyChannelSub(false);
             }
@@ -5878,6 +5976,10 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
                 }
                 if (cfg.requiresSubChannel && isChannelSubscribed !== true) {
                     verifyChannelSub(true);
+                    return;
+                }
+                if (!isFree24FriendsDone()) {
+                    triggerFree24FriendShare();
                     return;
                 }
                 localStorage.setItem('luxy_free24_case', Date.now());
