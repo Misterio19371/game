@@ -2524,6 +2524,73 @@
     </div>
 
     <!-- ================= ЭКРАН 5: ОТДЕЛЬНОЕ МЕНЮ КЕЙСА ================= -->
+    <div id="screen-cases" class="screen">
+        <div class="back-bar">
+            <div class="back-left">
+                <button class="back-btn" onclick="openScreen('home')">← Назад</button>
+                <h3>Кейсы</h3>
+            </div>
+            <div class="online-pill">
+                <span class="live-dot"></span>
+                <span>4 кейса</span>
+            </div>
+        </div>
+
+        <div class="panel-box">
+            <div class="cases-grid-2x2">
+                <div class="case-card-v2 theme-gold" onclick="openCaseDetail('free24')">
+                    <div class="case-art-zone">
+                        <div class="case-watermark">FREE24</div>
+                        <div class="case-top-title gold-txt">FREE24</div>
+                        <div class="case-visual-holder" id="caseVisual-free24"></div>
+                    </div>
+                    <div class="case-footer-bar">
+                        <div class="case-footer-label">Free<br>24h</div>
+                        <button type="button" class="case-pill-btn amber" id="casePill-free24">FREE</button>
+                    </div>
+                </div>
+
+                <div class="case-card-v2 theme-purple" onclick="openCaseDetail('free')">
+                    <div class="case-art-zone">
+                        <div class="case-watermark">FREE</div>
+                        <div class="case-top-title violet-txt">FREE</div>
+                        <div class="case-visual-holder" id="caseVisual-free"></div>
+                    </div>
+                    <div class="case-footer-bar">
+                        <div class="case-footer-label">Free<br>Promo</div>
+                        <button type="button" class="case-pill-btn violet" id="casePill-free">PROMO</button>
+                    </div>
+                </div>
+
+                <div class="case-card-v2 theme-green" onclick="openCaseDetail('farm')">
+                    <div class="case-art-zone">
+                        <div class="case-watermark">FARM</div>
+                        <div class="case-top-title mint-txt">FARM</div>
+                        <div class="case-visual-holder" id="caseVisual-farm"></div>
+                    </div>
+                    <div class="case-footer-bar">
+                        <div class="case-footer-label">Farm</div>
+                        <button type="button" class="case-pill-btn emerald" id="casePill-farm">15 <span class="star-slot" data-size="12"></span></button>
+                    </div>
+                </div>
+
+                <div class="case-card-v2 theme-ice" onclick="openCaseDetail('limited')">
+                    <div class="case-snow-cap"></div>
+                    <div class="case-art-zone">
+                        <div class="case-watermark">НА СДАЧУ</div>
+                        <div class="case-top-title sky-txt">НА СДАЧУ</div>
+                        <div class="case-visual-holder" id="caseVisual-limited"></div>
+                    </div>
+                    <div class="case-footer-bar">
+                        <div class="case-footer-label">На сдачу</div>
+                        <button type="button" class="case-pill-btn sky" id="casePill-limited">50 <span class="star-slot" data-size="12"></span></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= ЭКРАН 5: ОТДЕЛЬНОЕ МЕНЮ КЕЙСА ================= -->
     <div id="screen-case-detail" class="screen">
         <div class="back-bar">
             <div class="back-left">
@@ -2533,7 +2600,7 @@
             <div class="online-pill" id="caseDetailCostBadge">FREE</div>
         </div>
 
-        <div class="case-heading-title" id="caseDetailTitle">Winter Кейс</div>
+        <div class="case-heading-title" id="caseDetailTitle">На сдачу Кейс</div>
 
         <div class="reel-window" id="reelWindow">
             <div class="reel-center-marker"></div>
@@ -2563,6 +2630,20 @@
         <div class="case-result-banner" id="caseDetailResult"></div>
 
         <button class="action-btn" id="caseDetailActionBtn" onclick="handleCaseDetailAction()"></button>
+
+        <!-- Разовая плашка: переслать 3 друзьям для FREE24 -->
+        <div id="free24ShareGateBox" style="display:none; margin-top:12px; padding:12px 14px; border-radius:16px; background:rgba(255,255,255,0.04); border:1px solid rgba(168,85,247,0.28);">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+                <span style="font-size:13px; font-weight:800; color:#f3f4f6;">📨 Переслать 3 друзьям</span>
+                <span id="free24ShareCounterBadge" style="font-size:12px; font-weight:900; padding:3px 9px; border-radius:8px; background:rgba(168,85,247,0.2); color:#c084fc;">0/3</span>
+            </div>
+            <div id="free24ShareDesc" style="font-size:12px; color:#9ca3af; line-height:1.35; margin-bottom:10px;">
+                Выполняется 1 раз навсегда: выбери 3 друзей и отправь им приглашение в бот.
+            </div>
+            <button type="button" id="free24ShareBtn" onclick="triggerFree24FriendShare()" style="width:100%; padding:10px 12px; border:none; border-radius:11px; background:linear-gradient(90deg, #7e22ce, #a855f7); color:#ffffff; font-size:13px; font-weight:800; cursor:pointer;">
+                Выбрать получателей
+            </button>
+        </div>
 
         <div class="collections-section-title">
             <div class="collections-title-left">
