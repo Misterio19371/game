@@ -6454,17 +6454,6 @@ let free24CountdownInterval = null;
             spinSelectedCase();
         }
 
-            if (cfg.price > 0) {
-                if (balance < cfg.price) {
-                    openTopup();
-                    return;
-                }
-                updateBalance(balance - cfg.price);
-            }
-
-            spinSelectedCase();
-        }
-
         // ================= ИНВЕНТАРЬ И ПРОДАЖА ПРЕДМЕТОВ =================
         const INVENTORY_STORAGE_KEY = "luxy_inventory_v1";
 
