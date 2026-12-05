@@ -6349,10 +6349,55 @@ let free24CountdownInterval = null;
             updateCaseActionButton();
         }
 
+        function updateCaseDemoUi() {
+            const isDemo = Boolean(typeof isDemoCaseMode !== 'undefined' && isDemoCaseMode);
+            const btn = document.getElementById('caseDemoToggleBtn');
+            const hint = document.getElementById('caseDemoHint');
+            const actionBtn = document.getElementById('caseDetailActionBtn');
+            const cfg = CASE_SETTINGS[selectedCaseKey];
+
+            if (btn) {
+                btn.innerText = isDemo ? 'Обычный' : 'Демо';
+                btn.style.background = isDemo ? 'rgba(168,85,247,0.22)' : 'rgba(250,204,21,0.12)';
+                btn.style.borderColor = isDemo ? 'rgba(192,132,252,0.55)' : 'rgba(250,204,21,0.38)';
+                btn.style.color = isDemo ? '#e9d5ff' : '#facc15';
+            }
+
+            if (hint) {
+                hint.style.opacity = isDemo ? '1' : '0';
+            }
+
+            if (actionBtn && cfg && !isCaseSpinning) {
+                if (isDemo) {
+                    actionBtn.disabled = false;
+                    actionBtn.innerHTML = 'Открыть бесплатно <span style="opacity:0.85;">(DEMO)</span>';
+                } else if (typeof updateCaseActionButton === 'function') {
+                    updateCaseActionButton();
+                }
+            }
+        }
+
+        function toggleCaseDemoMode() {
+            if (isCaseSpinning) return;
+            isDemoCaseMode = !isDemoCaseMode;
+            updateCaseDemoUi();
+            if (typeof safeHapticSelection === 'function') safeHapticSelection();
+        }
+
+        function resetCaseDemoMode() {
+            isDemoCaseMode = false;
+            updateCaseDemoUi();
+        }
+
         function handleCaseDetailAction() {
             if (isCaseSpinning) return;
             const cfg = CASE_SETTINGS[selectedCaseKey];
             if (!cfg) return;
+
+            if (typeof isDemoCaseMode !== 'undefined' && isDemoCaseMode) {
+                spinSelectedCase();
+                return;
+            }
 
             if (cfg.requiresPromo) {
                 if (!isPromoCaseUnlocked(cfg)) {
@@ -6397,6 +6442,17 @@ let free24CountdownInterval = null;
                 spinSelectedCase();
                 return;
             }
+
+            if (cfg.price > 0) {
+                if (balance < cfg.price) {
+                    openTopup();
+                    return;
+                }
+                updateBalance(balance - cfg.price);
+            }
+
+            spinSelectedCase();
+        }
 
             if (cfg.price > 0) {
                 if (balance < cfg.price) {
