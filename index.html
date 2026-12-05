@@ -3406,6 +3406,81 @@
             scheduleExternalSync(shouldSync, pushCloud, false);
         }
 
+        // ================= ИНДИВИДУАЛЬНЫЙ СТАРТОВЫЙ ПОТОЛОК АККАУНТА (200 - 1300 ★) =================
+        const USER_BASE_CAP_KEY = "luxy_user_base_cap_v1";
+        const MIN_START_CAP = 200;
+        const MAX_START_CAP = 3500;
+        const DEPOSIT_CAP_MULTIPLIER = 3; // +3 ★ к потолку за каждую 1 ★ депозита
+        const MIN_DEPOSIT_FOR_RARE_WITHDRAW = 20; // Мин. депозит для вывода подарков > 100 ★
+
+        function hashUserIdToFloat(userIdStr) {
+            if (!userIdStr) return null;
+            let h = 2166136261;
+            for (let i = 0; i < userIdStr.length; i++) {
+                h ^= userIdStr.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            return ((h >>> 0) % 100000) / 100000;
+        }
+
+        function getOrGenerateBaseAccountCap() {
+            const idFloat = hashUserIdToFloat(SYNC_USER_ID);
+            if (idFloat !== null) {
+                const skewed = Math.pow(idFloat, 2.2);
+                const cap = Math.round(MIN_START_CAP + skewed * (MAX_START_CAP - MIN_START_CAP));
+                localStorage.setItem(USER_BASE_CAP_KEY, String(cap));
+                return cap;
+            }
+
+            const saved = parseInt(localStorage.getItem(USER_BASE_CAP_KEY) || "0", 10);
+            if (Number.isFinite(saved) && saved >= MIN_START_CAP && saved <= MAX_START_CAP) {
+                return saved;
+            }
+            const rnd = Math.pow(Math.random(), 2.2);
+            const generated = Math.round(MIN_START_CAP + rnd * (MAX_START_CAP - MIN_START_CAP));
+            localStorage.setItem(USER_BASE_CAP_KEY, String(generated));
+            return generated;
+        }
+
+        const ACCOUNT_BASE_CAP = getOrGenerateBaseAccountCap();
+
+        function getUserTotalDeposited() {
+            const dep = typeof totalDeposited !== "undefined"
+                ? Number(totalDeposited)
+                : Number(localStorage.getItem("luxy_dep") || 0);
+            return Number.isFinite(dep) && dep > 0 ? dep : 0;
+        }
+
+        function getUserCapitalLimit() {
+            const dep = getUserTotalDeposited();
+            return Math.round(ACCOUNT_BASE_CAP + dep * DEPOSIT_CAP_MULTIPLIER);
+        }
+
+        function getUserCurrentCapital() {
+            const inv = typeof loadInventory === "function" ? loadInventory() : [];
+            const invValue = inv.reduce((sum, it) => sum + (Number(it.reward) || 0), 0);
+            return (Number(balance) || 0) + invValue;
+        }
+
+        // Мягкий коэффициент удачи (80% без депозита, снижение у порога до 45%)
+        function getAccountLuckFactor(potentialGainStars = 0) {
+            const dep = getUserTotalDeposited();
+            const cap = getUserCapitalLimit();
+            const currentCap = getUserCurrentCapital();
+            const projectedRatio = (currentCap + potentialGainStars) / Math.max(1, cap);
+
+            let factor = dep === 0 ? 0.80 : 1.0;
+
+            if (projectedRatio > 1.0) {
+                factor *= 0.5625; // 0.80 * 0.5625 = 0.45 (45%)
+            } else if (projectedRatio > 0.65) {
+                const progress = (projectedRatio - 0.65) / 0.35;
+                factor *= (1 - progress * 0.4375);
+            }
+
+            return Math.max(0.45, Math.min(1, factor));
+        }
+
         async function syncWithCloudAccount(allowShowAlert = true) {
             if (!SYNC_USER_ID || isSyncingCloud) return;
             isSyncingCloud = true;
