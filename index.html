@@ -2754,8 +2754,32 @@
     <div id="screen-invite" class="screen">
         <div class="panel-box">
             <h3>Пригласить друзей</h3>
-            <p style="font-size:13px; color:var(--muted); margin:10px 0;">Делись ссылкой и получай бонусы за друзей!</p>
+            <p style="font-size:13px; color:var(--muted); margin:10px 0;">Делись ссылкой и получай 10% с каждого депозита приглашённых друзей!</p>
             <button class="action-btn" onclick="shareInvite()">Отправить ссылку другу</button>
+
+            <div style="margin-top:14px; display:flex; flex-direction:column; gap:10px;">
+                <div style="display:flex; gap:8px; align-items:center;">
+                    <input id="refLinkValue" type="text" readonly value="https://t.me/LuxyWinbot"
+                        style="flex:1; min-width:0; padding:10px 12px; border-radius:12px; border:1px solid rgba(255,255,255,0.1); background:rgba(255,255,255,0.04); color:#fff; font-size:12px; outline:none;" />
+                    <button type="button" class="action-btn" onclick="copyReferralLink()"
+                        style="width:auto; padding:10px 14px; font-size:12px; white-space:nowrap;">Копировать</button>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <div style="padding:12px; border-radius:12px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08);">
+                        <div style="font-size:12px; color:var(--muted);">Приглашено друзей</div>
+                        <div id="refInvitedCount" style="font-size:20px; font-weight:800; margin-top:4px;">0</div>
+                    </div>
+                    <div style="padding:12px; border-radius:12px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08);">
+                        <div style="font-size:12px; color:var(--muted);">Заработано бонусов</div>
+                        <div id="refEarnedBonus" style="font-size:20px; font-weight:800; color:#facc15; margin-top:4px;">+0 ⭐</div>
+                    </div>
+                </div>
+
+                <div id="refBonusRateNote" style="font-size:12px; color:var(--muted); text-align:center;">
+                    Начисляется 10% от суммы депозита каждого приглашённого друга.
+                </div>
+            </div>
         </div>
     </div>
 
