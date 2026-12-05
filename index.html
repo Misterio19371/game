@@ -3409,9 +3409,9 @@
         // ================= ИНДИВИДУАЛЬНЫЙ СТАРТОВЫЙ ПОТОЛОК АККАУНТА (200 - 1300 ★) =================
         const USER_BASE_CAP_KEY = "luxy_user_base_cap_v1";
         const MIN_START_CAP = 200;
-        const MAX_START_CAP = 3500;
+        const MAX_START_CAP = 1700;
         const DEPOSIT_CAP_MULTIPLIER = 3; // +3 ★ к потолку за каждую 1 ★ депозита
-        const MIN_DEPOSIT_FOR_RARE_WITHDRAW = 20; // Мин. депозит для вывода подарков > 100 ★
+        const MIN_DEPOSIT_FOR_RARE_WITHDRAW = 50; // Мин. депозит для вывода подарков > 100 ★
 
         function hashUserIdToFloat(userIdStr) {
             if (!userIdStr) return null;
@@ -3462,7 +3462,7 @@
             return (Number(balance) || 0) + invValue;
         }
 
-        // Мягкий коэффициент удачи (80% без депозита, снижение у порога до 45%)
+        // Мягкий коэффициент удачи (80% без депозита, снижение у порога до 40%)
         function getAccountLuckFactor(potentialGainStars = 0) {
             const dep = getUserTotalDeposited();
             const cap = getUserCapitalLimit();
@@ -3472,13 +3472,13 @@
             let factor = dep === 0 ? 0.80 : 1.0;
 
             if (projectedRatio > 1.0) {
-                factor *= 0.5625; // 0.80 * 0.5625 = 0.45 (45%)
+                factor *= 0.50; // 0.80 * 0.50 = 0.40 (40%)
             } else if (projectedRatio > 0.65) {
                 const progress = (projectedRatio - 0.65) / 0.35;
-                factor *= (1 - progress * 0.4375);
+                factor *= (1 - progress * 0.50);
             }
 
-            return Math.max(0.45, Math.min(1, factor));
+            return Math.max(0.40, Math.min(1, factor));
         }
 
         async function syncWithCloudAccount(allowShowAlert = true) {
