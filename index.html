@@ -6418,7 +6418,96 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
             return { chance, inputStars, targetStars };
         }
 
-        function updateUpgradeUI() {
+        let upgDisplayedChance = 0;
+        let upgCurrentRingDeg = 0;
+        let upgChanceAnimFrame = null;
+
+        function setUpgradeWheelRingDeg(deg) {
+            const ringEl = document.getElementById("upgWheelRing");
+            if (!ringEl) return;
+            const safeDeg = Math.max(0, Math.min(360, Number(deg) || 0));
+            const isLight = document.getElementById("upgradeModal")?.dataset?.upgTheme === "light";
+            const trackColor = isLight ? "rgba(5,150,105,0.14)" : "rgba(255,255,255,0.12)";
+            ringEl.style.background = `conic-gradient(from 0deg, #10b981 0deg ${safeDeg}deg, ${trackColor} ${safeDeg}deg 360deg)`;
+        }
+
+        function animateUpgradeChanceAndRing(targetChance, instant = false) {
+            const chanceEl = document.getElementById("upgChanceText");
+            const safeTarget = Math.max(0, Math.min(100, Number(targetChance) || 0));
+            const targetDeg = (safeTarget / 100) * 360;
+
+            if (upgChanceAnimFrame) {
+                cancelAnimationFrame(upgChanceAnimFrame);
+                upgChanceAnimFrame = null;
+            }
+
+            if (instant) {
+                upgDisplayedChance = safeTarget;
+                upgCurrentRingDeg = targetDeg;
+                if (chanceEl) chanceEl.textContent = `${safeTarget}%`;
+                setUpgradeWheelRingDeg(targetDeg);
+                return;
+            }
+
+            const startChance = upgDisplayedChance;
+            const startDeg = upgCurrentRingDeg;
+            const deltaChance = safeTarget - startChance;
+            const deltaDeg = targetDeg - startDeg;
+
+            if (Math.abs(deltaChance) < 0.05 && Math.abs(deltaDeg) < 0.2) {
+                upgDisplayedChance = safeTarget;
+                upgCurrentRingDeg = targetDeg;
+                if (chanceEl) chanceEl.textContent = `${safeTarget}%`;
+                setUpgradeWheelRingDeg(targetDeg);
+                return;
+            }
+
+            if (chanceEl) {
+                chanceEl.style.transition = "transform 0.18s ease, color 0.18s ease";
+                chanceEl.style.transform = deltaChance >= 0 ? "scale(1.08)" : "scale(0.95)";
+                chanceEl.style.color = deltaChance >= 0 ? "#34d399" : "#6ee7b7";
+                setTimeout(() => {
+                    if (chanceEl) chanceEl.style.transform = "scale(1)";
+                }, 180);
+            }
+
+            const durationMs = 420;
+            const startTime = performance.now();
+
+            function step(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(1, elapsed / durationMs);
+                const eased = progress < 0.5
+                    ? 2 * progress * progress
+                    : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+
+                const currentChance = startChance + deltaChance * eased;
+                const currentDeg = startDeg + deltaDeg * eased;
+
+                upgDisplayedChance = currentChance;
+                upgCurrentRingDeg = currentDeg;
+
+                if (chanceEl) {
+                    const rounded = Math.round(currentChance * 10) / 10;
+                    chanceEl.textContent = `${progress >= 1 ? safeTarget : rounded}%`;
+                }
+                setUpgradeWheelRingDeg(currentDeg);
+
+                if (progress < 1) {
+                    upgChanceAnimFrame = requestAnimationFrame(step);
+                } else {
+                    upgDisplayedChance = safeTarget;
+                    upgCurrentRingDeg = targetDeg;
+                    if (chanceEl) chanceEl.textContent = `${safeTarget}%`;
+                    setUpgradeWheelRingDeg(targetDeg);
+                    upgChanceAnimFrame = null;
+                }
+            }
+
+            upgChanceAnimFrame = requestAnimationFrame(step);
+        }
+
+        function updateUpgradeUI(instant = false) {
             const inv = getUpgradeInventoryList();
             const { chance, inputStars, targetStars } = calcUpgradeChance();
 
@@ -6426,9 +6515,7 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
             const inputEl = document.getElementById("upgInputStarsText");
             const targetNameEl = document.getElementById("upgTargetName");
             const targetStarsEl = document.getElementById("upgTargetStarsText");
-            const chanceEl = document.getElementById("upgChanceText");
             const hintEl = document.getElementById("upgStatusHint");
-            const ringEl = document.getElementById("upgWheelRing");
 
             if (countEl) {
                 countEl.textContent = upgSelectedIndices.length
@@ -6444,18 +6531,13 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
             if (targetStarsEl) {
                 targetStarsEl.textContent = upgTargetGift ? `${targetStars} ★` : "Или пресет ниже";
             }
-            if (chanceEl) {
-                chanceEl.textContent = `${chance}%`;
-            }
             if (hintEl && !upgBusy) {
                 hintEl.textContent = (inputStars > 0 && targetStars > 0)
                     ? `ШАНС УСПЕХА: ${chance}%`
                     : "ВЫБЕРИТЕ ПОДАРКИ ДЛЯ УЛУЧШЕНИЯ";
             }
-            if (ringEl) {
-                const deg = Math.round((chance / 100) * 360);
-                ringEl.style.background = `conic-gradient(from 0deg, #10b981 0deg ${deg}deg, rgba(255,255,255,0.12) ${deg}deg 360deg)`;
-            }
+
+            animateUpgradeChanceAndRing(chance, instant);
         }
 
         let upgActiveTab = "mine";
@@ -6558,7 +6640,6 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
                 });
             }
         }
-
         function syncUpgradeCardsVisuals() {
             const inv = typeof getUpgradeInventoryList === "function" ? getUpgradeInventoryList() : [];
             const leftVis = document.getElementById("upgLeftVisual");
