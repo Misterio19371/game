@@ -5766,17 +5766,76 @@
             }).join('');
         }
 
-        const FREE24_COOLDOWN_MS = 86400000;
-        let free24CountdownInterval = null;
+let free24CountdownInterval = null;
+        const FREE24_CASE_STORAGE_KEY = 'luxy_free24_case';
+
+        function getFree24CaseUserId() {
+            return (
+                (typeof SYNC_USER_ID !== 'undefined' && SYNC_USER_ID) ||
+                window.Telegram?.WebApp?.initDataUnsafe?.user?.id ||
+                null
+            );
+        }
+
+        function getLocalFree24CaseTs() {
+            const v = parseInt(localStorage.getItem(FREE24_CASE_STORAGE_KEY) || '0', 10);
+            return Number.isFinite(v) && v > 0 ? v : 0;
+        }
+
+        function setLocalFree24CaseTs(ts) {
+            const safeTs = Math.max(0, Number(ts) || 0);
+            try {
+                localStorage.setItem(FREE24_CASE_STORAGE_KEY, String(safeTs));
+            } catch (_) {}
+            return safeTs;
+        }
+
+        async function syncFree24CaseToCloud(lastClaimTs) {
+            if (typeof SYNC_API_URL === 'undefined' || !SYNC_API_URL) return;
+            const userId = getFree24CaseUserId();
+            if (!userId) return;
+
+            try {
+                await fetch(`${SYNC_API_URL}/sync-free24`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_id: String(userId),
+                        case_last_claim_at: Number(lastClaimTs) || 0
+                    })
+                });
+            } catch (_) {}
+        }
+
+        async function pullFree24CaseFromCloud() {
+            const localTs = getLocalFree24CaseTs();
+            if (typeof SYNC_API_URL === 'undefined' || !SYNC_API_URL) return localTs;
+            const userId = getFree24CaseUserId();
+            if (!userId) return localTs;
+
+            try {
+                const res = await fetch(
+                    `${SYNC_API_URL}/sync-free24?user_id=${encodeURIComponent(String(userId))}`
+                );
+                if (!res.ok) return localTs;
+                const data = await res.json();
+                const cloudTs = Number(data?.case_last_claim_at ?? data?.caseLastClaimAt ?? 0) || 0;
+                const mergedTs = Math.max(localTs, cloudTs);
+                if (mergedTs > 0) setLocalFree24CaseTs(mergedTs);
+                return mergedTs;
+            } catch (_) {
+                return localTs;
+            }
+        }
 
         function isFree24Ready() {
-            const last = parseInt(localStorage.getItem('luxy_free24_case') || '0', 10);
+            const last = getLocalFree24CaseTs();
             return !last || (Date.now() - last) >= FREE24_COOLDOWN_MS;
         }
 
         function getFree24RemainingMs() {
-            const last = parseInt(localStorage.getItem('luxy_free24_case') || '0', 10);
-            if (!last || !Number.isFinite(last) || last <= 0) return 0;
+            const last = getLocalFree24CaseTs();
+            if (!last || last <= 0) return 0;
             return Math.max(0, FREE24_COOLDOWN_MS - (Date.now() - last));
         }
 
@@ -5829,68 +5888,6 @@
             free24CountdownInterval = setInterval(tickFree24Countdown, 1000);
         }
 
-        function updateCaseActionButton() {
-            const cfg = CASE_SETTINGS[selectedCaseKey];
-            const btn = document.getElementById('caseDetailActionBtn');
-            const badge = document.getElementById('caseDetailCostBadge');
-            if (!cfg || !btn) return;
-
-            btn.classList.remove('win-state', 'locked-state', 'topup-orange');
-            btn.disabled = false;
-            if (badge) badge.classList.remove('promo-lock');
-
-            if (isCaseSpinning) {
-                btn.classList.add('locked-state');
-                btn.disabled = true;
-                btn.innerText = 'ОТКРЫВАЕМ КЕЙС...';
-                return;
-            }
-
-            if (selectedCaseKey === 'free24') {
-                const ready = isFree24Ready();
-                if (!ready) {
-                    startFree24Countdown();
-                    return;
-                }
-                stopFree24Countdown();
-                if (badge) badge.innerHTML = 'FREE • ДОСТУПНО';
-                if (cfg.requiresSubChannel && isChannelSubscribed !== true) {
-                    btn.classList.add('locked-state');
-                    btn.innerHTML = 'ПОДПИШИСЬ НА КАНАЛ';
-                    return;
-                }
-                if (!isFree24FriendsDone()) {
-                    btn.classList.add('locked-state');
-                    btn.innerHTML = `ПЕРЕСЛАТЬ 3 ДРУЗЬЯМ (${getFree24SharedCount()}/3)`;
-                    return;
-                }
-                btn.classList.add('win-state');
-                btn.innerHTML = 'ОТКРЫТЬ БЕСПЛАТНО';
-                return;
-            } else {
-                stopFree24Countdown();
-            }
-
-            if (cfg.price === 0) {
-                if (badge) badge.innerHTML = 'FREE';
-                btn.classList.add('win-state');
-                btn.innerHTML = 'ОТКРЫТЬ БЕСПЛАТНО';
-                return;
-            }
-
-            if (badge) {
-                badge.innerHTML = `${cfg.price} ${starHtml(12)}`;
-            }
-
-            if (balance < cfg.price) {
-                const missing = cfg.price - balance;
-                btn.classList.add('topup-orange');
-                btn.innerHTML = `Пополнить баланс +${missing} ${starHtml(16)}`;
-            } else {
-                btn.innerHTML = `Открыть за ${cfg.price} ${starHtml(16)}`;
-            }
-        }
-
         function isPromoCaseUnlocked(cfg) {
             if (!cfg.requiresPromo) return true;
             if (!activeFreePromoCode) return false;
@@ -5929,12 +5926,43 @@
                     btn.innerHTML = 'ПОДПИШИСЬ НА КАНАЛ';
                     return;
                 }
+                if (typeof isFree24FriendsDone === 'function' && !isFree24FriendsDone()) {
+                    btn.classList.add('locked-state');
+                    btn.innerHTML = `ПЕРЕСЛАТЬ 3 ДРУЗЬЯМ (${typeof getFree24SharedCount === 'function' ? getFree24SharedCount() : 0}/3)`;
+                    return;
+                }
                 btn.classList.add('win-state');
                 btn.innerHTML = 'ОТКРЫТЬ БЕСПЛАТНО';
                 return;
             } else {
                 stopFree24Countdown();
             }
+
+            if (cfg.price === 0) {
+                if (badge) badge.innerHTML = 'FREE';
+                btn.classList.add('win-state');
+                btn.innerHTML = 'ОТКРЫТЬ БЕСПЛАТНО';
+                return;
+            }
+
+            if (badge) {
+                badge.innerHTML = `${cfg.price} ${starHtml(12)}`;
+            }
+
+            if (balance < cfg.price) {
+                const missing = cfg.price - balance;
+                btn.classList.add('topup-orange');
+                btn.innerHTML = `Пополнить баланс +${missing} ${starHtml(16)}`;
+            } else {
+                btn.innerHTML = `Открыть за ${cfg.price} ${starHtml(16)}`;
+            }
+        }
+
+        pullFree24CaseFromCloud().then(() => {
+            if (selectedCaseKey === 'free24' && typeof updateCaseActionButton === 'function') {
+                updateCaseActionButton();
+            }
+        });
 
             if (cfg.price === 0) {
                 if (badge) badge.innerHTML = 'FREE';
