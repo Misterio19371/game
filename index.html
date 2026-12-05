@@ -5403,7 +5403,7 @@
 
                 prevUid = item.uid;
                 tilesHtml.push(`
-                    <div class="reel-tile ${item.tileBg}" data-slot="${i}">
+                    <div class="reel-tile ${item.tileBg}" data-slot="${i}" data-uid="${item.uid}">
                         ${buildItemMediaHtml(item, false)}
                     </div>
                 `);
