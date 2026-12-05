@@ -6408,14 +6408,86 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
             return Array.from(map.values()).sort((a, b) => a.stars - b.stars);
         }
 
+        const UPG_DYNAMIC_CHANCE_CONFIG = {
+            // Множители реального шанса по количеству побед подряд (0 побед = без штрафа)
+            streakMultipliers: [1.0, 0.78, 0.55, 0.35],
+            // Дополнительное снижение реального шанса при крупных входных ставках (в звёздах)
+            stakeTiers: [
+                { minStars: 300, mult: 0.68 },
+                { minStars: 150, mult: 0.80 },
+                { minStars: 80,  mult: 0.90 }
+            ]
+        };
+
+        const UPG_ANTIWIN_CONFIG = {
+            enabled: true,
+            maxWinStreak: 2,     // После скольких побед подряд срабатывает анти-вин при крупной ставке
+            minInputStars: 100,  // Минимальная ставка (★), от которой включается анти-вин
+            hardBlockMult: 5     // На X5 и X10 при крупной ставке режет уже после 1-й победы подряд
+        };
+
+        function getUpgWinStreak() {
+            try {
+                const v = Number(localStorage.getItem("upg_win_streak"));
+                return Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0;
+            } catch (_) {
+                return 0;
+            }
+        }
+
+        function setUpgWinStreak(val) {
+            try {
+                localStorage.setItem("upg_win_streak", String(Math.max(0, Math.floor(val))));
+            } catch (_) {}
+        }
+
+        function getUpgradeDynamicPenalty(inputStars) {
+            const streak = getUpgWinStreak();
+            const tiers = UPG_DYNAMIC_CHANCE_CONFIG.streakMultipliers;
+            const streakMult = tiers[Math.min(streak, tiers.length - 1)] ?? 1.0;
+
+            let stakeMult = 1.0;
+            for (const tier of UPG_DYNAMIC_CHANCE_CONFIG.stakeTiers) {
+                if (inputStars >= tier.minStars) {
+                    stakeMult = tier.mult;
+                    break;
+                }
+            }
+
+            return streakMult * stakeMult;
+        }
+
+        function shouldTriggerUpgradeAntiWin(inputStars, mult) {
+            if (!UPG_ANTIWIN_CONFIG.enabled) return false;
+            const streak = getUpgWinStreak();
+            const isBigStake = Number(inputStars) >= UPG_ANTIWIN_CONFIG.minInputStars;
+
+            if (!isBigStake) return false;
+
+            if (Number(mult) >= UPG_ANTIWIN_CONFIG.hardBlockMult && streak >= 1) {
+                return true;
+            }
+
+            return streak >= UPG_ANTIWIN_CONFIG.maxWinStreak;
+        }
+
         function calcUpgradeChance() {
             const inv = getUpgradeInventoryList();
             const inputStars = upgSelectedIndices.reduce((sum, idx) => sum + getUpgradeItemStars(inv[idx]), 0);
             const targetStars = upgTargetGift ? getUpgradeItemStars(upgTargetGift) : 0;
-            if (inputStars <= 0 || targetStars <= 0) return { chance: 0, inputStars, targetStars };
-            const rawChance = (inputStars / targetStars) * 100 * 0.85;
-            const chance = Math.max(1, Math.min(85, Math.round(rawChance * 10) / 10));
-            return { chance, inputStars, targetStars };
+            if (inputStars <= 0 || targetStars <= 0) {
+                return { chance: 0, realChance: 0, inputStars, targetStars };
+            }
+
+            const multFactor = { 2: 0.82, 3: 0.68, 5: 0.45, 10: 0.25 }[upgSelectedMult] ?? 0.82;
+            const baseRaw = (inputStars / targetStars) * 100 * multFactor;
+            const chance = Math.max(1, Math.min(75, Math.round(baseRaw * 10) / 10));
+
+            // Скрытое снижение только для реального броска (визуальная дуга и процент не меняются)
+            const dynamicPenalty = getUpgradeDynamicPenalty(inputStars);
+            const realChance = Math.max(1, Math.min(75, Math.round(baseRaw * dynamicPenalty * 10) / 10));
+
+            return { chance, realChance, inputStars, targetStars };
         }
 
         let upgDisplayedChance = 0;
@@ -6439,69 +6511,6 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
             if (upgChanceAnimFrame) {
                 cancelAnimationFrame(upgChanceAnimFrame);
                 upgChanceAnimFrame = null;
-            }
-
-            if (instant) {
-                upgDisplayedChance = safeTarget;
-                upgCurrentRingDeg = targetDeg;
-                if (chanceEl) chanceEl.textContent = `${safeTarget}%`;
-                setUpgradeWheelRingDeg(targetDeg);
-                return;
-            }
-
-            const startChance = upgDisplayedChance;
-            const startDeg = upgCurrentRingDeg;
-            const deltaChance = safeTarget - startChance;
-            const deltaDeg = targetDeg - startDeg;
-
-            if (Math.abs(deltaChance) < 0.05 && Math.abs(deltaDeg) < 0.2) {
-                upgDisplayedChance = safeTarget;
-                upgCurrentRingDeg = targetDeg;
-                if (chanceEl) chanceEl.textContent = `${safeTarget}%`;
-                setUpgradeWheelRingDeg(targetDeg);
-                return;
-            }
-
-            if (chanceEl) {
-                chanceEl.style.transition = "transform 0.18s ease, color 0.18s ease";
-                chanceEl.style.transform = deltaChance >= 0 ? "scale(1.08)" : "scale(0.95)";
-                chanceEl.style.color = deltaChance >= 0 ? "#34d399" : "#6ee7b7";
-                setTimeout(() => {
-                    if (chanceEl) chanceEl.style.transform = "scale(1)";
-                }, 180);
-            }
-
-            const durationMs = 420;
-            const startTime = performance.now();
-
-            function step(now) {
-                const elapsed = now - startTime;
-                const progress = Math.min(1, elapsed / durationMs);
-                const eased = progress < 0.5
-                    ? 2 * progress * progress
-                    : 1 - Math.pow(-2 * progress + 2, 2) / 2;
-
-                const currentChance = startChance + deltaChance * eased;
-                const currentDeg = startDeg + deltaDeg * eased;
-
-                upgDisplayedChance = currentChance;
-                upgCurrentRingDeg = currentDeg;
-
-                if (chanceEl) {
-                    const rounded = Math.round(currentChance * 10) / 10;
-                    chanceEl.textContent = `${progress >= 1 ? safeTarget : rounded}%`;
-                }
-                setUpgradeWheelRingDeg(currentDeg);
-
-                if (progress < 1) {
-                    upgChanceAnimFrame = requestAnimationFrame(step);
-                } else {
-                    upgDisplayedChance = safeTarget;
-                    upgCurrentRingDeg = targetDeg;
-                    if (chanceEl) chanceEl.textContent = `${safeTarget}%`;
-                    setUpgradeWheelRingDeg(targetDeg);
-                    upgChanceAnimFrame = null;
-                }
             }
 
             upgChanceAnimFrame = requestAnimationFrame(step);
