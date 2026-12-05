@@ -5645,7 +5645,7 @@
 
             if (selectedCaseKey === 'free24') {
                 const hms = formatFree24HMS(remaining);
-                if (badge) badge.innerHTML = `КУЛДАУН ${hms}`;
+                if (badge) badge.innerHTML = hms;
                 if (typeof renderFree24ShareGateUI === 'function') renderFree24ShareGateUI();
                 if (btn) {
                     btn.classList.remove('win-state', 'topup-orange');
