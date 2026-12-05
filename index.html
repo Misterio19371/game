@@ -4167,21 +4167,98 @@
         }
         setInterval(() => pushLiveItem(false), LIVE_GIFT_STREAM_CONFIG.intervalMs);
 
-        // FREE24
-        function claimFree24() {
-            const last = parseInt(localStorage.getItem('luxy_free24') || '0', 10);
-            if (Date.now() - last < 86400000) {
-                tg.showAlert("Бонус уже получен! Возвращайся через 24 часа.");
+        // FREE24 (облачная синхронизация кулдауна между устройствами)
+        const FREE24_COOLDOWN_MS = 86400000;
+        const FREE24_STORAGE_KEY = 'luxy_free24';
+
+        function getFree24UserId() {
+            return (
+                (typeof SYNC_USER_ID !== 'undefined' && SYNC_USER_ID) ||
+                window.Telegram?.WebApp?.initDataUnsafe?.user?.id ||
+                null
+            );
+        }
+
+        function getLocalFree24Ts() {
+            const v = parseInt(localStorage.getItem(FREE24_STORAGE_KEY) || '0', 10);
+            return Number.isFinite(v) && v > 0 ? v : 0;
+        }
+
+        function setLocalFree24Ts(ts) {
+            const safeTs = Math.max(0, Number(ts) || 0);
+            try {
+                localStorage.setItem(FREE24_STORAGE_KEY, String(safeTs));
+            } catch (_) {}
+            return safeTs;
+        }
+
+        async function syncFree24ToCloud(lastClaimTs) {
+            if (typeof SYNC_API_URL === 'undefined' || !SYNC_API_URL) return;
+            const userId = getFree24UserId();
+            if (!userId) return;
+
+            try {
+                await fetch(`${SYNC_API_URL}/sync-free24`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_id: String(userId),
+                        last_claim_at: Number(lastClaimTs) || 0
+                    })
+                });
+            } catch (_) {}
+        }
+
+        async function pullFree24FromCloud() {
+            const localTs = getLocalFree24Ts();
+            if (typeof SYNC_API_URL === 'undefined' || !SYNC_API_URL) return localTs;
+            const userId = getFree24UserId();
+            if (!userId) return localTs;
+
+            try {
+                const res = await fetch(
+                    `${SYNC_API_URL}/sync-free24?user_id=${encodeURIComponent(String(userId))}`
+                );
+                if (!res.ok) return localTs;
+                const data = await res.json();
+                const cloudTs = Number(data?.last_claim_at ?? data?.lastClaimAt ?? 0) || 0;
+                const mergedTs = Math.max(localTs, cloudTs);
+                if (mergedTs > 0) setLocalFree24Ts(mergedTs);
+                return mergedTs;
+            } catch (_) {
+                return localTs;
+            }
+        }
+
+        async function claimFree24() {
+            const latestLastTs = await pullFree24FromCloud();
+            const now = Date.now();
+
+            if (now - latestLastTs < FREE24_COOLDOWN_MS) {
+                const remainMs = FREE24_COOLDOWN_MS - (now - latestLastTs);
+                const hours = Math.floor(remainMs / 3600000);
+                const mins = Math.floor((remainMs % 3600000) / 60000);
+                tg.showAlert(`Бонус уже получен! Возвращайся через ${hours}ч ${mins}м.`);
+                if (typeof updateRewardBadge === 'function') updateRewardBadge();
                 return;
             }
-            localStorage.setItem('luxy_free24', Date.now());
+
+            setLocalFree24Ts(now);
+            await syncFree24ToCloud(now);
+
             updateBalance(balance + 3);
-            document.getElementById('free24Timer').innerText = "Получено ✓";
-            document.getElementById('rewardBadge').style.display = "none";
+            const timerEl = document.getElementById('free24Timer');
+            const badgeEl = document.getElementById('rewardBadge');
+            if (timerEl) timerEl.innerText = 'Получено ✓';
+            if (badgeEl) badgeEl.style.display = 'none';
             tg.HapticFeedback?.notificationOccurred('success');
-            tg.showAlert("Начислено +3 бесплатные звезды!");
-            updateRewardBadge();
+            tg.showAlert('Начислено +3 бесплатные звезды!');
+            if (typeof updateRewardBadge === 'function') updateRewardBadge();
         }
+
+        pullFree24FromCloud().then(() => {
+            if (typeof updateRewardBadge === 'function') updateRewardBadge();
+        });
 
         // ================= ЛЕНТА ПОСЛЕДНИХ X ВНИЗУ РАКЕТКИ =================
         function renderRocketHistory() {
