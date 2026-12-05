@@ -6977,6 +6977,51 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
             if (modal) modal.style.display = "none";
         }
 
+        const PENDING_UPGRADE_PRIZE_KEY = "luxy_pending_upgrade_prize_v1";
+
+        function flushInventorySnapshot(itemsList) {
+            if (Array.isArray(window.inventory)) {
+                window.inventory.length = 0;
+                window.inventory.push(...itemsList);
+            } else if (typeof inventory !== "undefined" && Array.isArray(inventory)) {
+                inventory.length = 0;
+                inventory.push(...itemsList);
+            }
+
+            if (typeof saveInventory === "function") {
+                try { saveInventory(itemsList, true); } catch (_) {}
+            } else if (typeof syncInventoryToCloud === "function") {
+                try { syncInventoryToCloud(itemsList); } catch (_) {}
+            }
+        }
+
+        function recoverInterruptedUpgradePrize() {
+            try {
+                const raw = localStorage.getItem(PENDING_UPGRADE_PRIZE_KEY);
+                if (!raw) return;
+                localStorage.removeItem(PENDING_UPGRADE_PRIZE_KEY);
+                const prize = JSON.parse(raw);
+                if (!prize || !prize.name) return;
+
+                const inv = typeof getUpgradeInventoryList === "function" ? getUpgradeInventoryList() : loadInventory();
+                inv.unshift(prize);
+                flushInventorySnapshot(inv);
+                if (typeof renderInventory === "function") renderInventory();
+                window.Telegram?.WebApp?.showAlert?.(`Апгрейд завершился победой! «${prize.name}» добавлен в инвентарь.`);
+            } catch (_) {}
+        }
+
+        // Гарантированная отправка уже списанного инвентаря при закрытии Mini App крестиком
+        window.addEventListener("pagehide", () => {
+            if (!SYNC_USER_ID || typeof SYNC_API_URL === "undefined") return;
+            const currentInv = typeof getUpgradeInventoryList === "function" ? getUpgradeInventoryList() : loadInventory();
+            const payload = JSON.stringify({ user_id: SYNC_USER_ID, inventory: currentInv });
+            navigator.sendBeacon?.(
+                `${SYNC_API_URL}/sync-inventory`,
+                new Blob([payload], { type: "application/json" })
+            );
+        });
+
         async function runUpgradeSpin() {
             if (upgBusy) return;
             const inv = getUpgradeInventoryList();
@@ -7007,6 +7052,25 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
             const roll = Math.random() * 100;
             const won = roll < clampedChance;
 
+            const wonPrizeObj = won ? {
+                id: `upg_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                name: upgTargetGift.name,
+                reward: upgTargetGift.stars,
+                img: upgTargetGift.img || "",
+                emoji: upgTargetGift.emoji || ""
+            } : null;
+
+            // 1. МГНОВЕННО списываем ставку ДО начала вращения колеса (закрывает дюп при закрытии окна)
+            if (wonPrizeObj) {
+                localStorage.setItem(PENDING_UPGRADE_PRIZE_KEY, JSON.stringify(wonPrizeObj));
+            } else {
+                localStorage.removeItem(PENDING_UPGRADE_PRIZE_KEY);
+            }
+            flushInventorySnapshot(nextInventory);
+            if (typeof renderInventory === "function") {
+                try { renderInventory(); } catch (_) {}
+            }
+
             const winSpanDeg = (clampedChance / 100) * 360;
             const stopDeg = won
                 ? Math.max(2, Math.random() * Math.max(4, winSpanDeg - 4))
@@ -7024,14 +7088,12 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
                 }
                 if (orbitEl) orbitEl.removeEventListener("transitionend", onOrbitEnd);
 
-                if (won) {
-                    nextInventory.push({
-                        id: `upg_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-                        name: upgTargetGift.name,
-                        reward: upgTargetGift.stars,
-                        img: upgTargetGift.img || "",
-                        emoji: upgTargetGift.emoji || ""
-                    });
+                localStorage.removeItem(PENDING_UPGRADE_PRIZE_KEY);
+
+                if (won && wonPrizeObj) {
+                    const latestInv = typeof getUpgradeInventoryList === "function" ? getUpgradeInventoryList() : nextInventory;
+                    latestInv.unshift(wonPrizeObj);
+                    flushInventorySnapshot(latestInv);
                     if (hintEl) hintEl.textContent = "УЛУЧШЕНО";
                     showUpgradeVerdict(true);
                     launchUpgradeConfetti();
@@ -7042,19 +7104,6 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
                     window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred?.("error");
                 }
 
-                if (Array.isArray(window.inventory)) {
-                    window.inventory.length = 0;
-                    window.inventory.push(...nextInventory);
-                } else if (typeof inventory !== "undefined" && Array.isArray(inventory)) {
-                    inventory.length = 0;
-                    inventory.push(...nextInventory);
-                }
-
-                if (typeof saveInventory === "function") {
-                    try { await saveInventory(nextInventory, true); } catch (_) {}
-                } else if (typeof syncInventoryToCloud === "function") {
-                    try { await syncInventoryToCloud(nextInventory); } catch (_) {}
-                }
                 if (typeof renderInventory === "function") {
                     try { renderInventory(); } catch (_) {}
                 }
