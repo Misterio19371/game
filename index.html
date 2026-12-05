@@ -5858,16 +5858,40 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
             }).join('');
         }
 
+        let caseReelAnimFrame = null;
+
+        function getLandedReelSlot(track, reelWin) {
+            const winRect = reelWin.getBoundingClientRect();
+            const centerX = winRect.left + winRect.width / 2;
+            const tiles = Array.from(track.querySelectorAll('.reel-tile'));
+
+            let bestTile = null;
+            let minDistance = Infinity;
+
+            for (const tile of tiles) {
+                const rect = tile.getBoundingClientRect();
+                if (centerX >= rect.left && centerX <= rect.right) {
+                    return tile;
+                }
+                const dist = Math.abs(centerX - (rect.left + rect.width / 2));
+                if (dist < minDistance) {
+                    minDistance = dist;
+                    bestTile = tile;
+                }
+            }
+            return bestTile;
+        }
+
         function spinSelectedCase() {
             const cfg = CASE_SETTINGS[selectedCaseKey];
             const items = getNormalizedCaseItems(selectedCaseKey);
             if (!cfg || items.length === 0) return;
 
-            const wonItem = pickWeightedItem(items);
-            if (!wonItem) return;
+            const plannedWinItem = pickWeightedItem(items);
+            if (!plannedWinItem) return;
 
             const minReward = Math.min(...items.map(i => i.reward));
-            const isCheapDrop = wonItem.reward <= Math.max(cfg.price, minReward, 20);
+            const isCheapDrop = plannedWinItem.reward <= Math.max(cfg.price, minReward, 20);
             const isNearMiss = NEAR_MISS_CONFIG.enabled && isCheapDrop && (Math.random() * 100 < NEAR_MISS_CONFIG.chancePercent);
 
             isCaseSpinning = true;
@@ -5881,46 +5905,66 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
                 resEl.innerText = 'Крутим рулетку...';
             }
 
-            const teasedItemName = buildReelTiles(items, wonItem, isNearMiss);
+            const teasedItemName = buildReelTiles(items, plannedWinItem, isNearMiss);
 
             const track = document.getElementById('reelTrack');
             const reelWin = document.getElementById('reelWindow');
-            const winTile = track.querySelector(`.reel-tile[data-slot="${REEL_WIN_INDEX}"]`);
+            const targetTile = track.querySelector(`.reel-tile[data-slot="${REEL_WIN_INDEX}"]`);
+
+            // Сбрасываем позицию ленты перед расчётом координат
+            track.style.transition = 'none';
+            track.style.transform = 'translate3d(0px, 0px, 0px)';
 
             const winRect = reelWin.getBoundingClientRect();
-            const tileRect = winTile.getBoundingClientRect();
+            const tileRect = targetTile.getBoundingClientRect();
             const rawOffset = (tileRect.left + tileRect.width / 2) - (winRect.left + winRect.width / 2);
 
-            // Останавливаемся на грани между дорогим NFT и дешёвым призом, затем в последние 4 шага дотягиваем до центра
-            const edgeCreepPx = isNearMiss ? Math.min(34, tileRect.width * 0.44) : 0;
-            const targetShift = Math.max(0, rawOffset);
+            // Случайное смещение внутри карточки: без статичной остановки строго по центру!
+            // При isNearMiss линия замирает в миллиметре от края (эффект "нуу почти!"), без доводки назад
+            const maxJitter = tileRect.width * 0.43;
+            const randomJitter = isNearMiss
+                ? -(tileRect.width * (0.34 + Math.random() * 0.11))
+                : ((Math.random() * 2 - 1) * maxJitter);
 
-            let step = 0;
-            const timer = setInterval(() => {
-                step++;
-                const t = step / REEL_TOTAL_STEPS;
-                const easeOut = 1 - Math.pow(1 - t, 3.2);
+            const targetShift = Math.max(0, rawOffset + randomJitter);
 
-                let currentShift = (targetShift - edgeCreepPx) * easeOut;
+            if (caseReelAnimFrame) {
+                cancelAnimationFrame(caseReelAnimFrame);
+                caseReelAnimFrame = null;
+            }
 
-                if (isNearMiss && step > REEL_TOTAL_STEPS - 4) {
-                    const finalSnapProgress = (step - (REEL_TOTAL_STEPS - 4)) / 4;
-                    currentShift += edgeCreepPx * Math.pow(finalSnapProgress, 2);
-                }
+            const durationMs = 5400; // Единый плавный выбег 5.4 сек, как в апгрейдере
+            const startTime = performance.now();
 
-                track.style.transform = `translateX(-${currentShift}px)`;
+            function step(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(1, elapsed / durationMs);
+                // Плавное затухание скорости без рывков на финише
+                const easeOut = 1 - Math.pow(1 - progress, 4.6);
+                const currentShift = targetShift * easeOut;
 
-                if (step >= REEL_TOTAL_STEPS) {
-                    clearInterval(timer);
-                    winTile.classList.add('won-center');
+                track.style.transform = `translate3d(-${currentShift.toFixed(2)}px, 0px, 0px)`;
+
+                if (progress < 1) {
+                    caseReelAnimFrame = requestAnimationFrame(step);
+                } else {
+                    caseReelAnimFrame = null;
+
+                    // Определяем по факту, какая карточка реально оказалась под центральной линией
+                    const landedTile = getLandedReelSlot(track, reelWin) || targetTile;
+                    landedTile.classList.add('won-center');
+
+                    const landedUid = landedTile.dataset.uid;
+                    const actualWonItem = items.find(it => it.uid === landedUid) || plannedWinItem;
+
                     isCaseSpinning = false;
-                    lastWonUid = wonItem.uid;
+                    lastWonUid = actualWonItem.uid;
 
-                    const isStars = isPureStarsPrize(wonItem);
+                    const isStars = isPureStarsPrize(actualWonItem);
                     if (isStars) {
-                        updateBalance(balance + wonItem.reward);
+                        updateBalance(balance + actualWonItem.reward);
                     } else {
-                        addPrizeToInventory(wonItem);
+                        addPrizeToInventory(actualWonItem);
                     }
                     renderCaseCollections(items);
                     renderPromoGateUI(cfg);
@@ -5928,22 +5972,24 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
 
                     if (resEl) {
                         const prizeSuffix = isStars
-                            ? `+${wonItem.reward} ${starHtml(14)}`
-                            : `в инвентарь (${wonItem.reward} ${starHtml(14)})`;
+                            ? `+${actualWonItem.reward} ${starHtml(14)}`
+                            : `в инвентарь (${actualWonItem.reward} ${starHtml(14)})`;
                         if (isNearMiss && teasedItemName) {
                             const tpl = NEAR_MISS_CONFIG.phrases[Math.floor(Math.random() * NEAR_MISS_CONFIG.phrases.length)];
                             const nearText = tpl.replace("{item}", teasedItemName);
                             resEl.style.color = '#fbbf24';
-                            resEl.innerHTML = `${nearText} • «${wonItem.name}» ${prizeSuffix}`;
+                            resEl.innerHTML = `${nearText} • «${actualWonItem.name}» ${prizeSuffix}`;
                         } else {
                             resEl.style.color = 'var(--win)';
-                            resEl.innerHTML = `Выпал «${wonItem.name}»! ${prizeSuffix}`;
+                            resEl.innerHTML = `Выпал «${actualWonItem.name}»! ${prizeSuffix}`;
                         }
                     }
 
                     tg.HapticFeedback?.notificationOccurred(isNearMiss ? 'warning' : 'success');
                 }
-            }, REEL_STEP_MS);
+            }
+
+            caseReelAnimFrame = requestAnimationFrame(step);
         }
 
         isCaseSystemReady = true;
