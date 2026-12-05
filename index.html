@@ -6241,7 +6241,9 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
                     triggerFree24FriendShare();
                     return;
                 }
-                localStorage.setItem('luxy_free24_case', Date.now());
+                const claimNow = Date.now();
+                setLocalFree24CaseTs(claimNow);
+                syncFree24CaseToCloud(claimNow);
                 document.getElementById('free24Timer').innerText = "Получено ✓";
                 document.getElementById('rewardBadge').style.display = "none";
                 updateRewardBadge();
