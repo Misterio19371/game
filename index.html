@@ -6625,31 +6625,40 @@ let free24CountdownInterval = null;
                     lastWonUid = actualWonItem.uid;
 
                     const isStars = isPureStarsPrize(actualWonItem);
-                    if (isStars) {
-                        updateBalance(balance + actualWonItem.reward);
-                    } else {
-                        addPrizeToInventory(actualWonItem);
-                    }
-                    renderCaseCollections(items);
-                    renderPromoGateUI(cfg);
-                    updateCaseActionButton();
 
-                    if (resEl) {
-                        const prizeSuffix = isStars
-                            ? `+${actualWonItem.reward} ${starHtml(14)}`
-                            : `в инвентарь (${actualWonItem.reward} ${starHtml(14)})`;
-                        if (isNearMiss && teasedItemName) {
-                            const tpl = NEAR_MISS_CONFIG.phrases[Math.floor(Math.random() * NEAR_MISS_CONFIG.phrases.length)];
-                            const nearText = tpl.replace("{item}", teasedItemName);
-                            resEl.style.color = '#fbbf24';
-                            resEl.innerHTML = `${nearText} • «${actualWonItem.name}» ${prizeSuffix}`;
+                    if (isDemo) {
+                        if (resEl) {
+                            resEl.style.color = '#facc15';
+                            resEl.innerHTML = `DEMO: выпал «${actualWonItem.name}» (${actualWonItem.reward} ${starHtml(14)}) — забрать нельзя, открой кейс за звёзды`;
+                        }
+                    } else {
+                        if (isStars) {
+                            updateBalance(balance + actualWonItem.reward);
                         } else {
-                            resEl.style.color = 'var(--win)';
-                            resEl.innerHTML = `Выпал «${actualWonItem.name}»! ${prizeSuffix}`;
+                            addPrizeToInventory(actualWonItem);
+                        }
+                        renderCaseCollections(items);
+                        renderPromoGateUI(cfg);
+
+                        if (resEl) {
+                            const prizeSuffix = isStars
+                                ? `+${actualWonItem.reward} ${starHtml(14)}`
+                                : `в инвентарь (${actualWonItem.reward} ${starHtml(14)})`;
+                            if (isNearMiss && teasedItemName) {
+                                const tpl = NEAR_MISS_CONFIG.phrases[Math.floor(Math.random() * NEAR_MISS_CONFIG.phrases.length)];
+                                const nearText = tpl.replace("{item}", teasedItemName);
+                                resEl.style.color = '#fbbf24';
+                                resEl.innerHTML = `${nearText} • «${actualWonItem.name}» ${prizeSuffix}`;
+                            } else {
+                                resEl.style.color = 'var(--win)';
+                                resEl.innerHTML = `Выпал «${actualWonItem.name}»! ${prizeSuffix}`;
+                            }
                         }
                     }
 
-                    tg.HapticFeedback?.notificationOccurred(isNearMiss ? 'warning' : 'success');
+                    updateCaseActionButton();
+
+                    tg.HapticFeedback?.notificationOccurred(isDemo ? 'warning' : (isNearMiss ? 'warning' : 'success'));
                 }
             }
 
