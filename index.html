@@ -6425,8 +6425,11 @@ let free24CountdownInterval = null;
         }
 
         function addPrizeToInventory(item) {
+            if (!item || item.isDemo || isDemoCaseMode) {
+                return null;
+            }
             const inv = loadInventory();
-            inv.unshift({
+            const created = {
                 id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
                 uid: item.uid || "",
                 name: item.name || "Подарок",
@@ -6435,15 +6438,21 @@ let free24CountdownInterval = null;
                 emoji: item.emoji || "★",
                 frameClass: item.frameClass || "",
                 obtainedAt: Date.now()
-            });
+            };
+            inv.unshift(created);
             saveInventory(inv, true);
             if (currentScreenName === 'inventory') renderInventory();
+            return created;
         }
 
         function sellInventoryItem(itemId) {
             const inv = loadInventory();
             const idx = inv.findIndex(it => it.id === itemId);
             if (idx === -1) return;
+            if (inv[idx]?.isDemo) {
+                tg.showAlert?.("DEMO-предмет нельзя продать или забрать!");
+                return;
+            }
             const [sold] = inv.splice(idx, 1);
             saveInventory(inv, true);
             updateBalance(balance + sold.reward);
@@ -6452,7 +6461,7 @@ let free24CountdownInterval = null;
         }
 
         function sellAllInventory() {
-            const inv = loadInventory();
+            const inv = loadInventory().filter(it => !it?.isDemo);
             if (inv.length === 0) return;
             const totalStars = inv.reduce((sum, it) => sum + (Number(it.reward) || 0), 0);
             saveInventory([], true);
@@ -6539,8 +6548,9 @@ let free24CountdownInterval = null;
             if (!cfg || items.length === 0) return;
 
             const isDemo = Boolean(typeof isDemoCaseMode !== 'undefined' && isDemoCaseMode);
-            const plannedWinItem = pickWeightedItem(items, selectedCaseKey, isDemo);
-            if (!plannedWinItem) return;
+            const rawWinItem = pickWeightedItem(items, selectedCaseKey, isDemo);
+            if (!rawWinItem) return;
+            const plannedWinItem = isDemo ? { ...rawWinItem, isDemo: true } : rawWinItem;
 
             const minReward = Math.min(...items.map(i => i.reward));
             const isCheapDrop = plannedWinItem.reward <= Math.max(cfg.price, minReward, 20);
