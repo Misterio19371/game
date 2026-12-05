@@ -5769,12 +5769,43 @@
 let free24CountdownInterval = null;
         const FREE24_CASE_STORAGE_KEY = 'luxy_free24_case';
 
+        function safeShowAlert(message) {
+            const text = String(message ?? '');
+            try {
+                if (tg && typeof tg.showAlert === 'function') {
+                    const res = tg.showAlert(text);
+                    if (res && typeof res.catch === 'function') {
+                        res.catch(() => alert(text));
+                    }
+                    return;
+                }
+            } catch (_) {}
+            alert(text);
+        }
+
+        function safeHapticNotify(type = 'success') {
+            try {
+                if (tg && tg.HapticFeedback && typeof tg.HapticFeedback.notificationOccurred === 'function') {
+                    const res = tg.HapticFeedback.notificationOccurred(type);
+                    if (res && typeof res.catch === 'function') {
+                        res.catch(() => {});
+                    }
+                }
+            } catch (_) {}
+        }
+
         function getFree24CaseUserId() {
-            return (
+            const urlParams = new URLSearchParams(window.location.search);
+            const raw =
                 (typeof SYNC_USER_ID !== 'undefined' && SYNC_USER_ID) ||
                 window.Telegram?.WebApp?.initDataUnsafe?.user?.id ||
-                null
-            );
+                urlParams.get('user_id') ||
+                urlParams.get('tg_id') ||
+                localStorage.getItem('luxy_user_id') ||
+                localStorage.getItem('user_id') ||
+                '';
+            const digits = String(raw).replace(/[^\d]/g, '');
+            return digits || null;
         }
 
         function getLocalFree24CaseTs() {
@@ -5815,7 +5846,8 @@ let free24CountdownInterval = null;
 
             try {
                 const res = await fetch(
-                    `${SYNC_API_URL}/sync-free24?user_id=${encodeURIComponent(String(userId))}`
+                    `${SYNC_API_URL}/sync-free24?user_id=${encodeURIComponent(String(userId))}`,
+                    { cache: 'no-store' }
                 );
                 if (!res.ok) return localTs;
                 const data = await res.json();
@@ -5969,52 +6001,53 @@ let free24CountdownInterval = null;
 
         function openRequiredChannel() {
             const cfg = CASE_SETTINGS[selectedCaseKey];
-            const url = cfg?.subChannelUrl || "https://t.me/LuxyWinChannel";
+            const url = cfg?.subChannelUrl || 'https://t.me/LuxyWinChannel';
             if (tg?.openTelegramLink) {
                 tg.openTelegramLink(url);
             } else {
-                window.open(url, "_blank");
+                window.open(url, '_blank');
             }
         }
 
         function renderSubGateUI(cfg) {
-            const box = document.getElementById("subGateBox");
+            const box = document.getElementById('subGateBox');
             if (!box) return;
             if (!cfg || !cfg.requiresSubChannel) {
-                box.style.display = "none";
+                box.style.display = 'none';
                 return;
             }
-            box.style.display = "block";
-            const badge = document.getElementById("subGateBadge");
-            const status = document.getElementById("subGateStatus");
+            box.style.display = 'block';
+            const badge = document.getElementById('subGateBadge');
+            const status = document.getElementById('subGateStatus');
 
             if (isChannelSubscribed === true) {
-                if (badge) { badge.innerText = "Подписан ✓"; badge.style.color = "#4ade80"; }
-                if (status) { status.innerText = "Подписка подтверждена! Можно открывать кейс."; status.style.color = "#4ade80"; }
+                if (badge) { badge.innerText = 'Подписан ✓'; badge.style.color = '#4ade80'; }
+                if (status) { status.innerText = 'Подписка подтверждена! Можно открывать кейс.'; status.style.color = '#4ade80'; }
             } else if (isChannelSubscribed === false) {
-                if (badge) { badge.innerText = "Нет подписки"; badge.style.color = "#f87171"; }
-                if (status) { status.innerText = `Подпишись на ${cfg.requiresSubChannel} и нажми «Проверить».`; status.style.color = "#f87171"; }
+                if (badge) { badge.innerText = 'Нет подписки'; badge.style.color = '#f87171'; }
+                if (status) { status.innerText = `Подпишись на ${cfg.requiresSubChannel} и нажми «Проверить».`; status.style.color = '#f87171'; }
             } else {
-                if (badge) { badge.innerText = "Обязательно"; badge.style.color = "var(--muted)"; }
-                if (status) { status.innerText = `Подпишись на ${cfg.requiresSubChannel}, чтобы открыть бесплатный кейс.`; status.style.color = "var(--muted)"; }
+                if (badge) { badge.innerText = 'Обязательно'; badge.style.color = 'var(--muted)'; }
+                if (status) { status.innerText = `Подпишись на ${cfg.requiresSubChannel}, чтобы открыть бесплатный кейс.`; status.style.color = 'var(--muted)'; }
             }
         }
 
         async function verifyChannelSub(showFeedback = false) {
             const cfg = CASE_SETTINGS[selectedCaseKey];
             if (!cfg?.requiresSubChannel || isCheckingSub) return isChannelSubscribed === true;
-            if (!SYNC_USER_ID) {
-                if (showFeedback) tg.showAlert?.("Открой игру через Telegram, чтобы проверить подписку.");
+            const subUserId = getFree24CaseUserId();
+            if (!subUserId) {
+                if (showFeedback) safeShowAlert('Открой игру через Telegram, чтобы проверить подписку.');
                 return false;
             }
 
             isCheckingSub = true;
-            const btn = document.getElementById("subCheckBtn");
-            if (btn) btn.innerText = "Проверяем...";
+            const btn = document.getElementById('subCheckBtn');
+            if (btn) btn.innerText = 'Проверяем...';
 
             try {
-                const res = await fetch(`${SYNC_API_URL}/check-sub?user_id=${encodeURIComponent(SYNC_USER_ID)}&channel=${encodeURIComponent(cfg.requiresSubChannel)}`, {
-                    cache: "no-store"
+                const res = await fetch(`${SYNC_API_URL}/check-sub?user_id=${encodeURIComponent(subUserId)}&channel=${encodeURIComponent(cfg.requiresSubChannel)}`, {
+                    cache: 'no-store'
                 });
                 const data = await res.json();
                 isChannelSubscribed = Boolean(data && data.ok && data.subscribed);
@@ -6023,43 +6056,51 @@ let free24CountdownInterval = null;
 
                 if (showFeedback) {
                     if (isChannelSubscribed) {
-                        tg.HapticFeedback?.notificationOccurred("success");
+                        safeHapticNotify('success');
                     } else {
-                        tg.HapticFeedback?.notificationOccurred("error");
-                        const subUrl = cfg.subChannelUrl || `https://t.me/${String(cfg.requiresSubChannel || "").replace(/^@/, "")}`;
+                        safeHapticNotify('error');
+                        const subUrl = cfg.subChannelUrl || `https://t.me/${String(cfg.requiresSubChannel || '').replace(/^@/, '')}`;
                         const msgText = `Ты ещё не подписан на ${cfg.requiresSubChannel}!`;
-                        if (tg.showPopup) {
-                            tg.showPopup(
-                                {
-                                    title: "Подписка на канал",
-                                    message: msgText,
-                                    buttons: [
-                                        { id: "subscribe", type: "default", text: "Подписаться" },
-                                        { id: "close", type: "close" }
-                                    ]
-                                },
-                                (buttonId) => {
-                                    if (buttonId === "subscribe") {
-                                        if (tg.openTelegramLink) {
-                                            tg.openTelegramLink(subUrl);
-                                        } else {
-                                            window.open(subUrl, "_blank", "noopener,noreferrer");
+                        let popupUsed = false;
+                        if (typeof tg?.showPopup === 'function') {
+                            try {
+                                const p = tg.showPopup(
+                                    {
+                                        title: 'Подписка на канал',
+                                        message: msgText,
+                                        buttons: [
+                                            { id: 'subscribe', type: 'default', text: 'Подписаться' },
+                                            { id: 'close', type: 'close' }
+                                        ]
+                                    },
+                                    (buttonId) => {
+                                        if (buttonId === 'subscribe') {
+                                            if (tg.openTelegramLink) {
+                                                tg.openTelegramLink(subUrl);
+                                            } else {
+                                                window.open(subUrl, '_blank', 'noopener,noreferrer');
+                                            }
                                         }
                                     }
+                                );
+                                popupUsed = true;
+                                if (p && typeof p.catch === 'function') {
+                                    p.catch(() => safeShowAlert(msgText));
                                 }
-                            );
-                        } else {
-                            tg.showAlert?.(msgText);
+                            } catch (_) {
+                                popupUsed = false;
+                            }
                         }
+                        if (!popupUsed) safeShowAlert(msgText);
                     }
                 }
                 return isChannelSubscribed;
             } catch (_) {
-                if (showFeedback) tg.showAlert?.("Ошибка проверки подписки. Попробуй ещё раз.");
+                if (showFeedback) safeShowAlert('Ошибка проверки подписки. Попробуй ещё раз.');
                 return false;
             } finally {
                 isCheckingSub = false;
-                if (btn) btn.innerText = "Проверить";
+                if (btn) btn.innerText = 'Проверить';
             }
         }
 
@@ -6124,7 +6165,8 @@ let free24CountdownInterval = null;
             if (isFree24FriendsDone()) return;
 
             const botUsername = 'LuxyWinbot';
-            const refParam = (typeof SYNC_USER_ID !== 'undefined' && SYNC_USER_ID) ? `?start=ref_${SYNC_USER_ID}` : '';
+            const uid = getFree24CaseUserId();
+            const refParam = uid ? `?start=ref_${uid}` : '';
             const shareUrl = `https://t.me/${botUsername}${refParam}`;
             const fullText = `🎁 Открывай бесплатный кейс с NFT-подарками каждые 24 часа в LuxyWin! Залетай по ссылке и забирай свой приз:\n\n${shareUrl}`;
 
@@ -6150,7 +6192,7 @@ let free24CountdownInterval = null;
 
             renderFree24ShareGateUI();
             if (typeof updateCaseActionButton === 'function') updateCaseActionButton();
-            tg?.HapticFeedback?.notificationOccurred?.('success');
+            safeHapticNotify('success');
         }
 
         document.addEventListener('visibilitychange', () => {
@@ -6182,6 +6224,13 @@ let free24CountdownInterval = null;
 
             buildReelTiles(items, null, false);
             renderCaseCollections(items);
+            if (selectedCaseKey === 'free24') {
+                pullFree24CaseFromCloud().then(() => {
+                    if (selectedCaseKey === 'free24' && typeof updateCaseActionButton === 'function') {
+                        updateCaseActionButton();
+                    }
+                });
+            }
             updateCaseActionButton();
         }
 
@@ -6194,7 +6243,7 @@ let free24CountdownInterval = null;
                 if (!isPromoCaseUnlocked(cfg)) {
                     promoStatusMessage = { text: 'Сначала введи и активируй рабочий промокод!', type: 'err' };
                     renderPromoGateUI(cfg);
-                    tg.HapticFeedback?.notificationOccurred('error');
+                    safeHapticNotify('error');
                     return;
                 }
                 const usedPromoNow = activeFreePromoCode;
@@ -6211,7 +6260,7 @@ let free24CountdownInterval = null;
 
             if (selectedCaseKey === 'free24') {
                 if (!isFree24Ready()) {
-                    tg.showAlert("Бесплатный кейс FREE24 доступен раз в 24 часа!");
+                    safeShowAlert('Бесплатный кейс FREE24 доступен раз в 24 часа!');
                     return;
                 }
                 if (cfg.requiresSubChannel && isChannelSubscribed !== true) {
@@ -6225,9 +6274,11 @@ let free24CountdownInterval = null;
                 const claimNow = Date.now();
                 setLocalFree24CaseTs(claimNow);
                 syncFree24CaseToCloud(claimNow);
-                document.getElementById('free24Timer').innerText = "Получено ✓";
-                document.getElementById('rewardBadge').style.display = "none";
-                updateRewardBadge();
+                const timerEl = document.getElementById('free24Timer');
+                if (timerEl) timerEl.innerText = 'Получено ✓';
+                const badgeEl = document.getElementById('rewardBadge');
+                if (badgeEl) badgeEl.style.display = 'none';
+                if (typeof updateRewardBadge === 'function') updateRewardBadge();
                 spinSelectedCase();
                 return;
             }
