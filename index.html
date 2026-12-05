@@ -5950,9 +5950,9 @@ let isChannelSubscribed = null; // null = не проверялось, true/fals
             const botUsername = 'LuxyWinbot';
             const refParam = (typeof SYNC_USER_ID !== 'undefined' && SYNC_USER_ID) ? `?start=ref_${SYNC_USER_ID}` : '';
             const shareUrl = `https://t.me/${botUsername}${refParam}`;
-            const shareText = '🎁 Открывай бесплатный кейс с NFT-подарками каждые 24 часа в LuxyWin! Залетай по ссылке и забирай свой приз:';
+            const fullText = `🎁 Открывай бесплатный кейс с NFT-подарками каждые 24 часа в LuxyWin! Залетай по ссылке и забирай свой приз:\n\n${shareUrl}`;
 
-            const fullTgShareLink = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`;
+            const fullTgShareLink = `https://t.me/share/url?url=&text=${encodeURIComponent(fullText)}`;
 
             free24PendingShareStart = Date.now();
             if (tg?.openTelegramLink) {
