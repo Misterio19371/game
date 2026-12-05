@@ -4045,8 +4045,27 @@
             tg.close();
         }
         function shareInvite() {
-            const link = `https://t.me/${BOT_USERNAME}?start=ref_${user?.id || 1}`;
-            tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent('Залетай в LuxyWin и забирай бонус!')}`);
+            const botUsername = (typeof BOT_USERNAME !== 'undefined' && BOT_USERNAME)
+                ? String(BOT_USERNAME).replace(/^@/, '')
+                : 'LuxyWinbot';
+            const uid = (typeof getFree24CaseUserId === 'function' && getFree24CaseUserId())
+                || (typeof user !== 'undefined' && user?.id)
+                || null;
+            const link = uid
+                ? `https://t.me/${botUsername}?start=ref_${encodeURIComponent(String(uid))}`
+                : `https://t.me/${botUsername}`;
+            const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent('Залетай в LuxyWin и забирай бонус!')}`;
+
+            try {
+                if (typeof tg !== 'undefined' && typeof tg?.openTelegramLink === 'function') {
+                    const res = tg.openTelegramLink(shareUrl);
+                    if (res && typeof res.catch === 'function') {
+                        res.catch(() => window.open(shareUrl, '_blank', 'noopener,noreferrer'));
+                    }
+                    return;
+                }
+            } catch (_) {}
+            window.open(shareUrl, '_blank', 'noopener,noreferrer');
         }
 
         // ================= LIVE-ЛЕНТА (ЛАВБАР) — 40 NFT-ИЗОБРАЖЕНИЙ И НАСТРОЙКА ШАНСОВ =================
