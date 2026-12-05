@@ -5964,26 +5964,7 @@ let free24CountdownInterval = null;
             }
         });
 
-            if (cfg.price === 0) {
-                if (badge) badge.innerHTML = 'FREE';
-                btn.classList.add('win-state');
-                btn.innerHTML = 'ОТКРЫТЬ БЕСПЛАТНО';
-                return;
-            }
-
-            if (badge) {
-                badge.innerHTML = `${cfg.price} ${starHtml(12)}`;
-            }
-
-            if (balance < cfg.price) {
-                const missing = cfg.price - balance;
-                btn.classList.add('topup-orange');
-                btn.innerHTML = `Пополнить баланс +${missing} ${starHtml(16)}`;
-            } else {
-                btn.innerHTML = `Открыть за ${cfg.price} ${starHtml(16)}`;
-            }
-        }
-let isChannelSubscribed = null; // null = не проверялось, true/false = статус
+        let isChannelSubscribed = null; // null = не проверялось, true/false = статус
         let isCheckingSub = false;
 
         function openRequiredChannel() {
