@@ -2706,21 +2706,21 @@
 
         <div class="case-result-banner" id="caseDetailResult"></div>
 
-        <button class="action-btn" id="caseDetailActionBtn" onclick="handleCaseDetailAction()"></button>
-
-        <div id="caseDemoToggleRow" style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px;">
-            <span id="caseDemoHint" style="font-size:11px; color:#facc15; font-weight:700; opacity:0;">
+        <div id="caseDemoToggleRow" style="display:flex; justify-content:flex-end; align-items:center; gap:8px; margin:0 0 8px 0;">
+            <span id="caseDemoHint" style="font-size:11px; color:#facc15; font-weight:700; opacity:0; transition:opacity .15s;">
                 DEMO: призы не зачисляются
             </span>
             <button
                 type="button"
                 id="caseDemoToggleBtn"
                 onclick="toggleCaseDemoMode()"
-                style="padding:7px 14px; border-radius:11px; border:1px solid rgba(250,204,21,0.38); background:rgba(250,204,21,0.12); color:#facc15; font-size:12px; font-weight:800; cursor:pointer; margin-left:auto;"
+                style="padding:6px 13px; border-radius:10px; border:1px solid rgba(250,204,21,0.38); background:rgba(250,204,21,0.12); color:#facc15; font-size:12px; font-weight:800; cursor:pointer; line-height:1.1;"
             >
                 Демо
             </button>
         </div>
+
+        <button class="action-btn" id="caseDetailActionBtn" onclick="handleCaseDetailAction()"></button>
 
         <!-- Разовая плашка: переслать 3 друзьям для FREE24 -->
         <div id="free24ShareGateBox" style="display:none; margin-top:12px; padding:12px 14px; border-radius:16px; background:rgba(255,255,255,0.04); border:1px solid rgba(168,85,247,0.28);">
