@@ -6538,22 +6538,25 @@ let free24CountdownInterval = null;
             const items = getNormalizedCaseItems(selectedCaseKey);
             if (!cfg || items.length === 0) return;
 
-            const plannedWinItem = pickWeightedItem(items);
+            const isDemo = Boolean(typeof isDemoCaseMode !== 'undefined' && isDemoCaseMode);
+            const plannedWinItem = pickWeightedItem(items, selectedCaseKey, isDemo);
             if (!plannedWinItem) return;
 
             const minReward = Math.min(...items.map(i => i.reward));
             const isCheapDrop = plannedWinItem.reward <= Math.max(cfg.price, minReward, 20);
-            const isNearMiss = NEAR_MISS_CONFIG.enabled && isCheapDrop && (Math.random() * 100 < NEAR_MISS_CONFIG.chancePercent);
+            const isNearMiss = !isDemo && NEAR_MISS_CONFIG.enabled && isCheapDrop && (Math.random() * 100 < NEAR_MISS_CONFIG.chancePercent);
 
             isCaseSpinning = true;
             lastWonUid = null;
-            registerCaseOpen();
+            if (!isDemo && typeof registerCaseOpen === 'function') {
+                registerCaseOpen();
+            }
             updateCaseActionButton();
 
             const resEl = document.getElementById('caseDetailResult');
             if (resEl) {
-                resEl.style.color = 'var(--muted)';
-                resEl.innerText = 'Крутим рулетку...';
+                resEl.style.color = isDemo ? '#facc15' : 'var(--muted)';
+                resEl.innerText = isDemo ? 'Крутим рулетку (DEMO)...' : 'Крутим рулетку...';
             }
 
             const teasedItemName = buildReelTiles(items, plannedWinItem, isNearMiss);
