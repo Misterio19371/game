@@ -6677,12 +6677,9 @@ let free24CountdownInterval = null;
 
                     const isStars = isPureStarsPrize(actualWonItem);
 
-                    if (isDemo) {
-                        if (resEl) {
-                            resEl.style.color = '#facc15';
-                            resEl.innerHTML = `DEMO: выпал «${actualWonItem.name}» (${actualWonItem.reward} ${starHtml(14)}) — забрать нельзя, открой кейс за звёзды`;
-                        }
-                    } else {
+                    const isStars = isPureStarsPrize(actualWonItem);
+
+                    if (!isDemo) {
                         if (isStars) {
                             updateBalance(balance + actualWonItem.reward);
                         } else {
@@ -6705,6 +6702,8 @@ let free24CountdownInterval = null;
                                 resEl.innerHTML = `Выпал «${actualWonItem.name}»! ${prizeSuffix}`;
                             }
                         }
+                    } else if (resEl) {
+                        resEl.innerHTML = '';
                     }
 
                     updateCaseActionButton();
