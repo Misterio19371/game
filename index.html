@@ -6349,7 +6349,6 @@ let free24CountdownInterval = null;
         function updateCaseDemoUi() {
             const isDemo = Boolean(typeof isDemoCaseMode !== 'undefined' && isDemoCaseMode);
             const btn = document.getElementById('caseDemoToggleBtn');
-            const hint = document.getElementById('caseDemoHint');
             const actionBtn = document.getElementById('caseDetailActionBtn');
             const cfg = CASE_SETTINGS[selectedCaseKey];
 
@@ -6358,10 +6357,6 @@ let free24CountdownInterval = null;
                 btn.style.background = isDemo ? 'rgba(168,85,247,0.22)' : 'rgba(250,204,21,0.12)';
                 btn.style.borderColor = isDemo ? 'rgba(192,132,252,0.55)' : 'rgba(250,204,21,0.38)';
                 btn.style.color = isDemo ? '#e9d5ff' : '#facc15';
-            }
-
-            if (hint) {
-                hint.style.opacity = isDemo ? '1' : '0';
             }
 
             if (actionBtn && cfg && !isCaseSpinning) {
